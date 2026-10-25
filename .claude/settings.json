@@ -1,8 +1,7 @@
 {
   "permissions": {
     "allow": [
-      "Bash(docker run *)",
-      "Bash(rm -f /tmp/bogcha-shots/*.png)"
+      "Bash(docker run *)"
     ]
   }
 }
