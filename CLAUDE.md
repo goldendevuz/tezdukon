@@ -1,11 +1,11 @@
-# Tezdukon (repo: eltir)
+# Tezdukon
 
 Multi-tenant SaaS: Telegram bot + Mini App do'kon + ombor/buyurtma/yetkazib berish web paneli. Brend: Tezdukon, domen tezdukon.uz. Birinchi tenant — Qo'qondagi diler (Azizon, Al-Safi, Melek, Cream Cheese...).
 
 ## Buyruqlar
 - Postgres: `docker compose up -d postgres` (localhost:5433)
 - Backend (`backend/`): `uv sync`, `uv run alembic upgrade head`, `uv run uvicorn app.main:app --reload`
-- Tekshiruv: `uv run ruff check . && uv run ruff format --check . && uv run pytest` (testlar `eltir_test` bazasini o'zi yaratadi)
+- Tekshiruv: `uv run ruff check . && uv run ruff format --check . && uv run pytest` (testlar `tezdukon_test` bazasini o'zi yaratadi)
 - Migratsiya: `uv run alembic revision --autogenerate -m "..."`, keyin faylni ko'zdan kechiring
 - Frontend (`frontend/`): `npm run dev` (proxy `API_URL`, standart :8000), `npm run build` (tsc + vite)
 - CLI: `uv run python -m app.cli --help` (create-tenant, set-bot, import-catalog, polling, setup-platform-bot)

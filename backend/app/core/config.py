@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=(".env", "../.env"), extra="ignore")
 
     env: str = "dev"
-    database_url: str = "postgresql+asyncpg://eltir:eltir@localhost:5433/eltir"
+    database_url: str = "postgresql+asyncpg://tezdukon:tezdukon@localhost:5433/tezdukon"
 
     secret_key: str = "change-me"
     access_token_minutes: int = 60 * 12
