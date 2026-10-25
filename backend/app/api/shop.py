@@ -84,6 +84,7 @@ async def catalog(tenant: ShopTenant, session: Session):
             Product.is_active.is_(True),
             Product.show_in_shop.is_(True),
             Product.price > 0,
+            Product.image_url.is_not(None),
         )
         .order_by(Product.sort, Product.name_ru)
     )
