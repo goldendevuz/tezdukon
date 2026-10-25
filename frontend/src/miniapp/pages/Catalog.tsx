@@ -144,8 +144,11 @@ export function Catalog({
 
 function ProductCard({ product: p, qty, tint }: { product: ShopProduct; qty: number; tint: string }) {
   const { t } = useTranslation();
+  const [imgFailed, setImgFailed] = useState(false);
   const step = p.unit === "kg" ? 0.5 : 1;
   const name = pick(p);
+  // Rasmi yuklanmagan mahsulot ko'rsatilmaydi
+  if (!p.image_url || imgFailed) return null;
   const change = (n: number) => {
     haptic();
     setQty(p.id, n);
@@ -154,13 +157,7 @@ function ProductCard({ product: p, qty, tint }: { product: ShopProduct; qty: num
   return (
     <div className={clsx("flex flex-col overflow-hidden rounded-2xl bg-[var(--mx-bg)]", !p.in_stock && "opacity-55")}>
       <div className={clsx("relative", p.image_url ? "aspect-square" : "aspect-[5/3]")} style={{ background: tint }}>
-        {p.image_url ? (
-          <img src={p.image_url} alt={name} loading="lazy" className="size-full object-cover" />
-        ) : (
-          <span className="absolute inset-0 flex items-center justify-center text-3xl font-extrabold text-black/15">
-            {name.slice(0, 1)}
-          </span>
-        )}
+        <img src={p.image_url} alt={name} loading="lazy" onError={() => setImgFailed(true)} className="size-full object-cover" />
       </div>
       <div className="flex flex-1 flex-col gap-2 p-3">
         <p className="line-clamp-2 text-[13px] leading-snug font-medium">{name}</p>

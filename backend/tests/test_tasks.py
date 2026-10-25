@@ -246,3 +246,14 @@ async def test_bulk_is_atomic_and_validated(client, owner):
     courier = await login(client, KEEPER)
     ok = {"mode": "count", "items": [{"product_id": a["id"], "qty": "1"}]}
     assert (await client.post("/api/stock/bulk", json=ok, headers=courier)).status_code == 403
+
+
+async def test_shop_hides_products_without_image(client, owner):
+    _, staff = owner
+    a, b = await _products(client, staff, 2)
+    r = await client.patch(
+        f"/api/products/{a['id']}", json={"image_url": "/media/products/1/x.webp"}, headers=staff
+    )
+    assert r.status_code == 200
+    shown = {p["id"] for p in (await client.get("/api/shop/azizon/catalog")).json()["products"]}
+    assert a["id"] in shown and b["id"] not in shown
