@@ -11,6 +11,7 @@ from app.models.order import (
     PaymentMethod,
     PaymentStatus,
 )
+from app.models.tasks import TaskState
 from app.models.tenant import Customer, Role, Tenant, User
 
 __all__ = [
@@ -35,6 +36,7 @@ __all__ = [
     "Role",
     "StockLevel",
     "StockMovement",
+    "TaskState",
     "Tenant",
     "Unit",
     "User",

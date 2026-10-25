@@ -2,8 +2,9 @@ from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import func, select
 
 from app.api.deps import Session, Staff, StaffCtx, require_roles
-from app.models import MovementKind, Product, Role, StockLevel, StockMovement
+from app.models import Category, MovementKind, Product, Role, StockLevel, StockMovement
 from app.schemas import MovementIn, MovementOut, StockRow
+from app.schemas.tasks import BulkIn, BulkOut, CategoryProgress, StockProgressOut
 from app.services import inventory
 
 router = APIRouter(prefix="/api/stock", tags=["inventory"])
@@ -88,3 +89,107 @@ async def create_movement(body: MovementIn, session: Session, ctx: StaffCtx = ke
         product.cost_price = body.unit_cost
     await session.commit()
     return movement
+
+
+@router.get("/progress", response_model=StockProgressOut)
+async def stock_progress(ctx: Staff, session: Session):
+    """Qaysi toifada nechta mahsulot sanalgan — ombor to'ldirishni bo'lib olish uchun."""
+    wh = await inventory.default_warehouse(session, ctx.tenant.id)
+    counted_ids = set(
+        await session.scalars(
+            select(StockLevel.product_id).where(
+                StockLevel.tenant_id == ctx.tenant.id, StockLevel.warehouse_id == wh.id
+            )
+        )
+    )
+    products = await session.execute(
+        select(Product.id, Product.category_id).where(
+            Product.tenant_id == ctx.tenant.id, Product.is_active.is_(True)
+        )
+    )
+    per_cat: dict[int | None, list[int]] = {}
+    for pid, cid in products:
+        per_cat.setdefault(cid, []).append(pid)
+    cats = {
+        c.id: c
+        for c in await session.scalars(
+            select(Category).where(Category.tenant_id == ctx.tenant.id).order_by(Category.sort)
+        )
+    }
+    out = []
+    for cid, ids in per_cat.items():
+        cat = cats.get(cid)
+        out.append(
+            CategoryProgress(
+                category_id=cid,
+                name_uz=cat.name_uz if cat else "Toifasiz",
+                name_ru=cat.name_ru if cat else "Без категории",
+                total=len(ids),
+                counted=sum(1 for i in ids if i in counted_ids),
+            )
+        )
+    out.sort(key=lambda c: (cats[c.category_id].sort if c.category_id in cats else 10**6, c.category_id or 0))
+    return StockProgressOut(
+        total=sum(c.total for c in out), counted=sum(c.counted for c in out), categories=out
+    )
+
+
+@router.post("/bulk", response_model=BulkOut)
+async def bulk_movements(body: BulkIn, session: Session, ctx: StaffCtx = keeper):
+    """
+    Ko'p mahsulotni bir tranzaksiyada kiritadi: yo'q mahsulot bo'lsa hech narsa saqlanmaydi.
+    `count` — sanalgan qoldiq (farq jurnalga yoziladi); `receipt` — kirim.
+    """
+    ids = [i.product_id for i in body.items]
+    if len(set(ids)) != len(ids):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "duplicate_product")
+    products = {
+        p.id: p
+        for p in await session.scalars(
+            select(Product).where(Product.tenant_id == ctx.tenant.id, Product.id.in_(ids))
+        )
+    }
+    if missing := set(ids) - set(products):
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, {"code": "product_not_found", "detail": str(sorted(missing)[0])}
+        )
+    if body.mode == "receipt" and any(i.qty <= 0 for i in body.items):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "qty_must_be_positive")
+
+    wh = await inventory.default_warehouse(session, ctx.tenant.id)
+    current = {
+        pid: qty
+        for pid, qty in await session.execute(
+            select(StockLevel.product_id, StockLevel.qty).where(
+                StockLevel.warehouse_id == wh.id, StockLevel.product_id.in_(ids)
+            )
+        )
+    }
+    saved = unchanged = 0
+    # Id tartibida — bir vaqtda ishlayotgan yordamchilar bir-birini qulflab qo'ymasligi uchun
+    for item in sorted(body.items, key=lambda i: i.product_id):
+        if body.mode == "receipt":
+            delta, kind = item.qty, MovementKind.RECEIPT
+        else:
+            delta, kind = item.qty - current.get(item.product_id, 0), MovementKind.ADJUSTMENT
+        if delta == 0:
+            await inventory.ensure_level(session, ctx.tenant, warehouse_id=wh.id, product_id=item.product_id)
+            unchanged += 1
+            continue
+        await inventory.apply_movement(
+            session,
+            ctx.tenant,
+            warehouse_id=wh.id,
+            product_id=item.product_id,
+            kind=kind,
+            qty=delta,
+            unit_cost=item.unit_cost if body.mode == "receipt" else None,
+            expires_on=item.expires_on if body.mode == "receipt" else None,
+            note=body.note or ("Boshlang'ich qoldiq" if body.mode == "count" else None),
+            user_id=ctx.user.id,
+        )
+        if body.mode == "receipt" and item.unit_cost:
+            products[item.product_id].cost_price = item.unit_cost  # yagona kirim endpointi bilan bir xil
+        saved += 1
+    await session.commit()
+    return BulkOut(saved=saved, unchanged=unchanged)
