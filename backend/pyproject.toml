@@ -1,88 +1,43 @@
 [project]
-name = "bogcha-crm"
-version = "1.0.0"
-description = "O'quv Markazi CRM/ERP Platform"
-requires-python = ">=3.11"
-
+name = "eltir-backend"
+version = "0.1.0"
+description = "Eltir — multi-tenant ombor, buyurtma va yetkazib berish tizimi (API + Telegram bot)"
+requires-python = ">=3.13"
 dependencies = [
-    # Django Core
-    "django>=4.2.13,<5.0",
-    "djangorestframework>=3.15.1",
-    "djangorestframework-simplejwt>=5.3.1",
-    "django-cors-headers>=4.3.1",
-    "django-filter>=24.2",
-    "django-environ>=0.11.2",
-    "django-extensions>=3.2.3",
-
-    # Database
-    "psycopg2-binary>=2.9.9",
-    "dj-database-url>=2.1.0",
-
-    # Celery / Redis
-    "celery>=5.3.6",
-    "django-celery-beat>=2.6.0",
-    "django-celery-results>=2.5.1",
-    "redis>=5.0.3",
-
-    # Telegram Bot
-    "aiogram>=3.4.1",
-
-    # Server
-    "gunicorn>=21.2.0",
-    "uvicorn[standard]>=0.27.1",
-
-    # Channels (WebSocket)
-    "channels>=4.0.0",
-    "channels-redis>=4.2.0",
-
-    # File / Excel / PDF
-    "openpyxl>=3.1.2",
-    "reportlab>=4.1.0",
-    "Pillow>=10.2.0",
-
-    # Utilities
-    "python-dateutil>=2.9.0",
-    "pytz>=2024.1",
-    "phonenumbers>=8.13.31",
-
-    # API Docs
-    "drf-spectacular>=0.27.1",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30",
+    "alembic>=1.14",
+    "pydantic>=2.10",
+    "pydantic-settings>=2.6",
+    "pyjwt>=2.10",
+    "bcrypt>=4.2",
+    "aiogram>=3.15",
+    "python-multipart>=0.0.18",
 ]
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
-    "pytest>=8.0.0",
-    "pytest-django>=4.8.0",
-    "pytest-asyncio>=0.23.5",
-    "factory-boy>=3.3.0",
-    "faker>=23.3.0",
-    "black>=24.1.1",
-    "ruff>=0.3.0",
-]
-
-[tool.uv]
-dev-dependencies = [
-    "pytest>=8.0.0",
-    "pytest-django>=4.8.0",
-    "pytest-asyncio>=0.23.5",
-    "factory-boy>=3.3.0",
-    "faker>=23.3.0",
-    "black>=24.1.1",
-    "ruff>=0.3.0",
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "httpx>=0.28",
+    "ruff>=0.8",
 ]
 
 [tool.ruff]
-line-length = 100
-target-version = "py311"
+line-length = 110
+target-version = "py313"
 
 [tool.ruff.lint]
-select = ["E", "F", "I"]
-
-[tool.black]
-line-length = 100
-target-version = ["py311"]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]
 
 [tool.pytest.ini_options]
-DJANGO_SETTINGS_MODULE = "config.settings"
-python_files = ["tests.py", "test_*.py", "*_tests.py"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
+
+[tool.ruff.lint.per-file-ignores]
+"alembic/versions/*" = ["E501"]

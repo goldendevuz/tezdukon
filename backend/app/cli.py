@@ -1,0 +1,133 @@
+"""
+Boshqaruv buyruqlari:
+
+    uv run python -m app.cli create-tenant <slug> "<nomi>" --owner-phone ... --owner-password ...
+    uv run python -m app.cli set-bot <slug> <bot_token>          # token + webhook o'rnatadi
+    uv run python -m app.cli import-catalog <slug> data/catalog_azizon_quqon.csv
+    uv run python -m app.cli polling <slug>                      # lokal test uchun (webhooksiz)
+    uv run python -m app.cli setup-platform-bot                  # @tez_dukon_bot profili (uz/ru)
+"""
+
+import argparse
+import asyncio
+import secrets
+
+from sqlalchemy import select
+
+from app.bot import runtime
+from app.core.config import get_settings
+from app.core.db import SessionLocal
+from app.core.security import hash_password, normalize_phone
+from app.models import Role, Tenant, User
+from app.services.catalog_import import import_csv
+
+
+async def _tenant(session, slug: str) -> Tenant:
+    tenant = await session.scalar(select(Tenant).where(Tenant.slug == slug))
+    if tenant is None:
+        raise SystemExit(f"tenant topilmadi: {slug}")
+    return tenant
+
+
+async def create_tenant(a) -> None:
+    async with SessionLocal() as session:
+        tenant = Tenant(slug=a.slug, name=a.name)
+        session.add(tenant)
+        await session.flush()
+        session.add(
+            User(
+                tenant_id=tenant.id,
+                phone=normalize_phone(a.owner_phone),
+                full_name=a.owner_name,
+                password_hash=hash_password(a.owner_password),
+                roles=[Role.OWNER.value],
+            )
+        )
+        await session.commit()
+        print(f"tenant #{tenant.id} {tenant.slug} yaratildi")
+
+
+async def set_bot(a) -> None:
+    async with SessionLocal() as session:
+        tenant = await _tenant(session, a.slug)
+        bot = runtime.get_bot(a.token)
+        me = await bot.get_me()
+        tenant.bot_token = a.token
+        tenant.bot_username = me.username
+        tenant.webhook_secret = secrets.token_urlsafe(32)
+        await session.commit()
+        if not a.no_webhook:
+            url = f"{get_settings().public_url.rstrip('/')}/tg/{tenant.slug}"
+            await bot.set_webhook(url, secret_token=tenant.webhook_secret, drop_pending_updates=True)
+            print(f"@{me.username} -> {url}")
+        await runtime.close_all()
+
+
+async def catalog(a) -> None:
+    async with SessionLocal() as session:
+        tenant = await _tenant(session, a.slug)
+        stats = await import_csv(session, tenant, a.path)
+        await session.commit()
+        print(stats)
+
+
+async def polling(a) -> None:
+    async with SessionLocal() as session:
+        tenant = await _tenant(session, a.slug)
+    if not tenant.bot_token:
+        raise SystemExit("avval set-bot")
+    runtime.setup()
+    bot = runtime.get_bot(tenant.bot_token)
+    await bot.delete_webhook()
+    await runtime.dp.start_polling(bot, tenant_id=tenant.id)
+
+
+async def setup_platform_bot(_a) -> None:
+    from app.bot.platform_profile import apply_profile
+
+    token = get_settings().platform_bot_token
+    if not token:
+        raise SystemExit("PLATFORM_BOT_TOKEN .env'da yo'q")
+    bot = runtime.get_bot(token)
+    await apply_profile(bot)
+    me = await bot.get_me()
+    print(f"@{me.username} profili yangilandi")
+    await runtime.close_all()
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(prog="app.cli")
+    sub = p.add_subparsers(required=True)
+
+    c = sub.add_parser("create-tenant")
+    c.add_argument("slug")
+    c.add_argument("name")
+    c.add_argument("--owner-phone", required=True)
+    c.add_argument("--owner-password", required=True)
+    c.add_argument("--owner-name", default="Egasi")
+    c.set_defaults(fn=create_tenant)
+
+    c = sub.add_parser("set-bot")
+    c.add_argument("slug")
+    c.add_argument("token")
+    c.add_argument("--no-webhook", action="store_true")
+    c.set_defaults(fn=set_bot)
+
+    c = sub.add_parser("import-catalog")
+    c.add_argument("slug")
+    c.add_argument("path")
+    c.set_defaults(fn=catalog)
+
+    c = sub.add_parser("polling")
+    c.add_argument("slug")
+    c.set_defaults(fn=polling)
+
+    c = sub.add_parser("setup-platform-bot")
+    c.set_defaults(fn=setup_platform_bot)
+
+    a = p.parse_args()
+    asyncio.run(a.fn(a))
+
+
+if __name__ == "__main__":
+    main()

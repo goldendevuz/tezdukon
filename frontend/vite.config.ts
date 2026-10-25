@@ -1,21 +1,24 @@
-import { defineConfig } from "vite";
+import { resolve } from "node:path";
+import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import path from "path";
+import { defineConfig } from "vite";
 
+// Bitta loyiha — uch sahifa: landing (/), xodimlar paneli (/panel), Telegram Mini App (/app)
 export default defineConfig({
-  plugins: [react()],
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
+  plugins: [react(), tailwindcss()],
+  build: {
+    rollupOptions: {
+      input: {
+        landing: resolve(import.meta.dirname, "index.html"),
+        panel: resolve(import.meta.dirname, "panel/index.html"),
+        app: resolve(import.meta.dirname, "app/index.html"),
+      },
     },
   },
   server: {
-    port: 3000,
     proxy: {
-      "/api": {
-        target: process.env.VITE_API_URL || "http://localhost:8000",
-        changeOrigin: true,
-      },
+      "/api": process.env.API_URL ?? "http://localhost:8000",
+      "/tg": process.env.API_URL ?? "http://localhost:8000",
     },
   },
 });

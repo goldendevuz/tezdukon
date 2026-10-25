@@ -1,0 +1,32 @@
+"""Muhit sozlamalari (.env yoki environment orqali)."""
+
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=(".env", "../.env"), extra="ignore")
+
+    env: str = "dev"
+    database_url: str = "postgresql+asyncpg://eltir:eltir@localhost:5433/eltir"
+
+    secret_key: str = "change-me"
+    access_token_minutes: int = 60 * 12
+    refresh_token_days: int = 30
+
+    # Mini App va webhook uchun tashqi manzil (masalan https://tezdukon.uz)
+    public_url: str = "http://localhost:5173"
+    cors_origins: list[str] = ["http://localhost:5173"]
+
+    # Telegram initData necha soniyagacha amal qiladi
+    tg_init_data_ttl: int = 60 * 60 * 24
+
+    # Tezdukon'ning o'z boti (@tez_dukon_bot) va platforma administratorlari (Telegram ID)
+    platform_bot_token: str | None = None
+    platform_admin_ids: list[int] = []
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

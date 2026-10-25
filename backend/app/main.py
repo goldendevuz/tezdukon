@@ -1,0 +1,36 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api import auth, catalog, inventory, orders, shop, telegram, users
+from app.bot import runtime
+from app.core.config import get_settings
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    s = get_settings()
+    if s.env != "dev" and (s.secret_key == "change-me" or len(s.secret_key) < 32):
+        raise RuntimeError("SECRET_KEY production uchun kamida 32 belgili tasodifiy qator bo'lishi kerak")
+    runtime.setup()
+    yield
+    await runtime.close_all()
+
+
+app = FastAPI(title="Tezdukon API", version="0.1.0", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=get_settings().cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+for r in (auth, catalog, inventory, orders, users, shop, telegram):
+    app.include_router(r.router)
+
+
+@app.get("/api/health")
+async def health():
+    return {"ok": True}

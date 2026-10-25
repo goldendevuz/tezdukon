@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /panel/
+Disallow: /app/
+Disallow: /api/
+
+Sitemap: https://tezdukon.uz/sitemap.xml
