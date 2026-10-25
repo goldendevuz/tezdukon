@@ -95,13 +95,13 @@ export function Shell() {
   return (
     <div className="min-h-dvh lg:pl-64">
       {/* Desktop: yon panel */}
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-zinc-200/70 bg-white px-4 py-5 lg:flex dark:border-ink-800 dark:bg-ink-900">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-zinc-200/70 bg-white px-4 py-4 lg:flex dark:border-ink-800 dark:bg-ink-900">
         <Logo className="px-2" />
-        <div className="mt-6 rounded-xl bg-mist px-3 py-2.5 dark:bg-ink-800">
+        <div className="mt-4 shrink-0 rounded-xl bg-mist px-3 py-2 dark:bg-ink-800">
           <p className="truncate text-sm font-semibold">{tenant.name}</p>
           <p className="truncate text-xs text-zinc-500">{user.full_name}</p>
         </div>
-        <nav className="mt-6 flex flex-1 flex-col gap-1">
+        <nav className="mt-4 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto pr-1">
           {nav.map(({ to, key, icon: Icon, end }) => (
             <NavLink
               key={to}
@@ -109,7 +109,7 @@ export function Shell() {
               end={end}
               className={({ isActive }) =>
                 clsx(
-                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition",
+                  "flex shrink-0 items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition",
                   isActive
                     ? "bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200"
                     : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-ink-800",
@@ -126,7 +126,7 @@ export function Shell() {
             </NavLink>
           ))}
         </nav>
-        <div className="flex items-center gap-1 border-t border-zinc-200/70 pt-4 dark:border-ink-800">
+        <div className="flex shrink-0 items-center gap-1 border-t border-zinc-200/70 pt-3 dark:border-ink-800">
           <LocaleSwitch />
           <button
             type="button"
