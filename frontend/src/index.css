@@ -26,8 +26,7 @@
   --color-mist: #f4f3f8;
 }
 
-/* Scrollbar: ingichka, yumaloq, mavzuga mos. Standart xususiyatlar (Chrome 121+, Firefox, Safari 18.2+),
-   eski brauzerlar uchun -webkit- variant. Mini App o'z rangini --sb-thumb orqali beradi. */
+/* Scrollbar: ingichka, yumaloq, mavzuga mos. Mini App o'z rangini --sb-thumb orqali beradi. */
 :root {
   --sb-thumb: color-mix(in srgb, var(--color-zinc-500) 45%, transparent);
   --sb-thumb-hover: color-mix(in srgb, var(--color-brand-500) 75%, transparent);
@@ -38,16 +37,22 @@
 }
 
 @layer base {
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: var(--sb-thumb) transparent;
-  }
-  @supports not (scrollbar-color: auto) {
+  /* Chromium/Safari: yumaloq, o'qsiz. Standart scrollbar-color berilsa Chromium -webkit- ni e'tiborsiz
+     qoldiradi, shuning uchun standart xususiyatlar faqat -webkit- yo'q brauzerlarda (Firefox) ishlatiladi. */
+  @supports selector(::-webkit-scrollbar) {
     ::-webkit-scrollbar {
-      width: 10px;
-      height: 10px;
+      width: 12px;
+      height: 12px;
     }
     ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    ::-webkit-scrollbar-corner {
       background: transparent;
     }
     ::-webkit-scrollbar-thumb {
@@ -58,7 +63,14 @@
     }
     ::-webkit-scrollbar-thumb:hover {
       background: var(--sb-thumb-hover);
+      border: 3px solid transparent;
       background-clip: content-box;
+    }
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--sb-thumb) transparent;
     }
   }
   html {

@@ -32,6 +32,15 @@ async def default_warehouse(session: AsyncSession, tenant_id: int) -> Warehouse:
     return wh
 
 
+async def ensure_level(session: AsyncSession, tenant: Tenant, *, warehouse_id: int, product_id: int) -> None:
+    """Qoldiq qatorini yaratadi (0 bilan). Mahsulot «sanalgan» hisoblanishi uchun, harakatsiz."""
+    await session.execute(
+        insert(StockLevel)
+        .values(tenant_id=tenant.id, warehouse_id=warehouse_id, product_id=product_id, qty=0)
+        .on_conflict_do_nothing(index_elements=["warehouse_id", "product_id"])
+    )
+
+
 async def apply_movement(
     session: AsyncSession,
     tenant: Tenant,
