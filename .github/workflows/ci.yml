@@ -60,3 +60,24 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker build -t tezdukon-backend backend
       - run: docker build -t tezdukon-web frontend
+
+  # CD: main'ga push bo'lganda, barcha tekshiruvlar o'tsa — serverga deploy
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [backend, frontend, docker]
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - name: Deploy over SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          SSH_HOST: ${{ secrets.DEPLOY_HOST }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "$SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy root@"$SSH_HOST" "/root/projects/tezdukon/scripts/deploy.sh ${{ github.sha }}"

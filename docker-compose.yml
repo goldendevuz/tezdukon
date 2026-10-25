@@ -1,3 +1,7 @@
+name: tezdukon
+
+# Lokal: `docker compose up -d postgres`
+# Server: .env'da COMPOSE_PROFILES=full,tunnel → `docker compose up -d --build`
 services:
   postgres:
     image: postgres:17-alpine
@@ -23,17 +27,35 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      retries: 6
     restart: unless-stopped
     profiles: ["full"]
 
   web:
     build: ./frontend
+    # Faqat localhost'da — tashqariga Cloudflare tunnel orqali chiqadi
     ports:
-      - "${WEB_PORT:-8080}:80"
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     restart: unless-stopped
     profiles: ["full"]
+
+  # Cloudflare Tunnel: tezdukon.uz → web:80. Token: Zero Trust → Networks → Tunnels.
+  # Public hostname'lar (tezdukon.uz, *.tezdukon.uz) dashboard'da http://web:80 ga yo'naltiriladi.
+  cloudflared:
+    image: cloudflare/cloudflared:2026.10.3
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      - web
+    restart: unless-stopped
+    profiles: ["tunnel"]
 
 volumes:
   postgres_data:
