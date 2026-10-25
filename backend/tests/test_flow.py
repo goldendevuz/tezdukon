@@ -58,6 +58,10 @@ async def test_full_order_flow(client, owner):
     _, staff = owner
     p = await _product(client, staff)
     hidden = await _product(client, staff, name_ru="Без цены", price=0)
+    # Do'konda faqat rasmi bor mahsulot ko'rinadi
+    await client.patch(
+        f"/api/products/{p['id']}", json={"image_url": "/media/products/1/test.webp"}, headers=staff
+    )
 
     r = await client.post(
         "/api/stock/movements",
