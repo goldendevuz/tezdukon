@@ -89,7 +89,7 @@ export function Catalog({
             className="h-10 w-full rounded-xl bg-[var(--mx-bg2)] pr-3 pl-9 text-[15px] outline-none placeholder:text-[var(--mx-hint)]"
           />
         </div>
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
+        <div className="flex flex-wrap gap-1.5">
           {[null, ...categories.map((c) => c.id)].map((id) => {
             const c = categories.find((x) => x.id === id);
             return (
@@ -98,7 +98,7 @@ export function Catalog({
                 type="button"
                 onClick={() => setCategory(id)}
                 className={clsx(
-                  "shrink-0 rounded-full px-3.5 py-1.5 text-sm font-semibold transition",
+                  "rounded-full px-3 py-1 text-[13px] font-semibold leading-5 transition",
                   category === id
                     ? "bg-[var(--mx-accent)] text-[var(--mx-accent-text)]"
                     : "bg-[var(--mx-bg2)] text-[var(--mx-text)]",
