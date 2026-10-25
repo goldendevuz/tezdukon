@@ -45,6 +45,8 @@ class TenantOut(ORM):
     delivery_fee: int
     min_order_total: int
     allow_negative_stock: bool
+    work_days_per_month: int
+    timezone: str
 
 
 class TenantUpdate(BaseModel):
@@ -55,6 +57,7 @@ class TenantUpdate(BaseModel):
     delivery_fee: int | None = Field(None, ge=0)
     min_order_total: int | None = Field(None, ge=0)
     allow_negative_stock: bool | None = None
+    work_days_per_month: int | None = Field(None, ge=1, le=31)
 
 
 class ShopInfoOut(ORM):
@@ -92,6 +95,9 @@ class UserCreate(BaseModel):
 
 class UserUpdate(BaseModel):
     phone: str | None = Field(None, min_length=7, max_length=20)
+    base_salary: int | None = Field(None, ge=0, le=10_000_000_000)
+    per_delivery_bonus: int | None = Field(None, ge=0, le=100_000_000)
+    revenue_percent: Decimal | None = Field(None, ge=0, le=100)
     full_name: str | None = None
     password: str | None = Field(None, min_length=6)
     roles: list[Role] | None = None

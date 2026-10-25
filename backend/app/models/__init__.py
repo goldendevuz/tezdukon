@@ -1,5 +1,6 @@
 from app.models.base import Base
 from app.models.catalog import Brand, Category, Product, Unit
+from app.models.hr import Attendance, Expense, ExpenseCategory, PayrollEntry, PayrollKind
 from app.models.inventory import MovementKind, StockLevel, StockMovement, Warehouse
 from app.models.order import (
     TRANSITIONS,
@@ -13,6 +14,11 @@ from app.models.order import (
 from app.models.tenant import Customer, Role, Tenant, User
 
 __all__ = [
+    "Attendance",
+    "Expense",
+    "ExpenseCategory",
+    "PayrollEntry",
+    "PayrollKind",
     "TRANSITIONS",
     "Base",
     "Brand",

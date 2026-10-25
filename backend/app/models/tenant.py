@@ -1,6 +1,7 @@
+from decimal import Decimal
 from enum import StrEnum
 
-from sqlalchemy import BigInteger, Boolean, String, UniqueConstraint
+from sqlalchemy import BigInteger, Boolean, Integer, Numeric, String, UniqueConstraint
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -31,6 +32,11 @@ class Tenant(IdMixin, TimestampMixin, Base):
     #: Inventarizatsiya tugaguncha qoldiq manfiyga tushishiga ruxsat
     allow_negative_stock: Mapped[bool] = mapped_column(Boolean, default=True)
 
+    #: Davomat sanasi va hisobotlar shu vaqt zonasida hisoblanadi (IANA nomi)
+    timezone: Mapped[str] = mapped_column(String(40), default="Asia/Tashkent", server_default="Asia/Tashkent")
+    #: Oylik oklad shu kunlar soniga bo'linadi (ishlangan kun / norma)
+    work_days_per_month: Mapped[int] = mapped_column(Integer, default=26, server_default="26")
+
 
 class Role(StrEnum):
     OWNER = "owner"
@@ -55,6 +61,13 @@ class User(IdMixin, TenantMixin, TimestampMixin, Base):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     #: Bot orqali bildirishnoma olish uchun
     telegram_id: Mapped[int | None] = mapped_column(BigInteger)
+
+    # Ish haqi shartlari (so'mda). Faqat ega/administrator ko'radi va o'zgartiradi.
+    base_salary: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
+    #: Har yetkazilgan buyurtma (kuryer) uchun qo'shimcha to'lov
+    per_delivery_bonus: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
+    #: Yetkazilgan buyurtmalar tovar summasidan foiz (kuryer), masalan 1.50
+    revenue_percent: Mapped[Decimal] = mapped_column(Numeric(5, 2), default=0, server_default="0")
 
     @property
     def is_owner(self) -> bool:
