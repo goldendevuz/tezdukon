@@ -6,15 +6,15 @@ services:
   postgres:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-eltir}
-      POSTGRES_USER: ${POSTGRES_USER:-eltir}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-eltir}
+      POSTGRES_DB: ${POSTGRES_DB:-tezdukon}
+      POSTGRES_USER: ${POSTGRES_USER:-tezdukon}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tezdukon}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-eltir}"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-tezdukon}"]
       interval: 5s
       retries: 10
     restart: unless-stopped
@@ -23,7 +23,7 @@ services:
     build: ./backend
     env_file: .env
     environment:
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-eltir}:${POSTGRES_PASSWORD:-eltir}@postgres:5432/${POSTGRES_DB:-eltir}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-tezdukon}:${POSTGRES_PASSWORD:-tezdukon}@postgres:5432/${POSTGRES_DB:-tezdukon}
     depends_on:
       postgres:
         condition: service_healthy

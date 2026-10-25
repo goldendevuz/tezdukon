@@ -26,7 +26,7 @@ Subdomenlar: `azizon.tezdukon.uz` — har tenantning ochiq vitrinasi (wildcard D
 ## GitHub
 
 - Repo: **`tezdukon`** (private monorepo — backend, frontend, bot, infra, docs).
-- Hozirgi repo `univeluz/eltir` → GitHub Settings → Rename → `tezdukon`. Eski havolalar avtomatik yo'naltiriladi.
+- `univeluz/eltir` → `univeluz/tezdukon` deb qayta nomlangan (eski havolalar yo‘naltiriladi).
 - Repo tavsifi: `Tezdukon — Telegram do‘kon, ombor, buyurtma va yetkazib berish platformasi (multi-tenant SaaS)`
 - Topics: `telegram-mini-app`, `fastapi`, `react`, `saas`, `inventory`, `pos`, `uzbekistan`
 
