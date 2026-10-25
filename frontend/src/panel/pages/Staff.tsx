@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { Plus, Send, UserRound } from "lucide-react";
+import { Pencil, Plus, Send, UserRound } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "../../shared/api";
@@ -16,6 +16,7 @@ export function Staff() {
   const { user: me } = useMe();
   const qc = useQueryClient();
   const [creating, setCreating] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
   const users = useQuery({ queryKey: ["users"], queryFn: () => api.get<User[]>("/api/users") });
   const canManage = me.roles.includes("owner") || me.roles.includes("admin");
 
@@ -64,7 +65,18 @@ export function Staff() {
                 <Badge tone={u.telegram_id ? "green" : "gray"}>
                   <Send className="size-3" /> {u.telegram_id ? t("staff.linked") : t("staff.notLinked")}
                 </Badge>
+                {canManage && (!u.roles.includes("owner") || me.roles.includes("owner")) && (
+                  <button
+                    type="button"
+                    title={t("staff.edit")}
+                    onClick={() => setEditingId(editingId === u.id ? null : u.id)}
+                    className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-ink-800"
+                  >
+                    <Pencil className="size-4" />
+                  </button>
+                )}
               </div>
+              {editingId === u.id && <EditUser user={u} onClose={() => setEditingId(null)} />}
               <div className="mt-4 flex flex-wrap gap-1.5">
                 {ROLES.map((r) => {
                   const on = u.roles.includes(r);
@@ -170,5 +182,59 @@ function NewUser({ onClose }: { onClose: () => void }) {
         </div>
       </form>
     </Card>
+  );
+}
+
+function EditUser({ user, onClose }: { user: User; onClose: () => void }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const [form, setForm] = useState({ full_name: user.full_name, phone: user.phone, password: "" });
+  const [error, setError] = useState<string | null>(null);
+
+  const save = useMutation({
+    mutationFn: () =>
+      api.patch<User>(`/api/users/${user.id}`, {
+        full_name: form.full_name,
+        phone: form.phone,
+        ...(form.password ? { password: form.password } : {}),
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["users"] });
+      qc.invalidateQueries({ queryKey: ["me"] });
+      onClose();
+    },
+    onError: (e) => setError(e instanceof ApiError && e.code === "phone_taken" ? t("staff.phoneTaken") : t("common.error")),
+  });
+  const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
+
+  return (
+    <form
+      onSubmit={(e: FormEvent) => {
+        e.preventDefault();
+        save.mutate();
+      }}
+      className="mt-4 space-y-3 rounded-xl bg-mist p-4 dark:bg-ink-800"
+    >
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label={t("staff.fullName")}>
+          <Input value={form.full_name} onChange={set("full_name")} required />
+        </Field>
+        <Field label={t("login.phone")}>
+          <Input type="tel" value={form.phone} onChange={set("phone")} required />
+        </Field>
+      </div>
+      <Field label={t("staff.newPassword")} hint={t("staff.newPasswordHint")}>
+        <Input type="text" value={form.password} onChange={set("password")} minLength={6} autoComplete="new-password" />
+      </Field>
+      {error && <p className="text-sm text-red-600">{error}</p>}
+      <div className="flex gap-2">
+        <Button type="submit" size="sm" loading={save.isPending}>
+          {t("common.save")}
+        </Button>
+        <Button type="button" size="sm" variant="ghost" onClick={onClose}>
+          {t("common.cancel")}
+        </Button>
+      </div>
+    </form>
   );
 }

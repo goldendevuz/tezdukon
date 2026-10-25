@@ -38,7 +38,7 @@
 - [ ] 80 mm termal chek
 
 ## v1.0 — SaaS (startup)
-- [ ] O'z-o'zidan ro'yxatdan o'tish: @tez_dukon_bot → tenant yaratish → bot tokenini ulash (5 daqiqa)
+- [ ] O'z-o'zidan ro'yxatdan o'tish: @tezdukon_bot → tenant yaratish → bot tokenini ulash (5 daqiqa)
 - [ ] Tarif rejalar, bepul sinov, obuna to'lovi
 - [ ] Click / Payme / Uzum onlayn to'lov
 - [ ] AI: mahsulot ta'riflari, tarjimalar

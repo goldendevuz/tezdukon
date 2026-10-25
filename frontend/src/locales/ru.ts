@@ -114,6 +114,10 @@ const ru: Messages = {
     negative: "Отрицательный остаток",
   },
   staff: {
+    edit: "Редактировать",
+    newPassword: "Новый пароль",
+    newPasswordHint: "Оставьте пустым, чтобы не менять",
+    phoneTaken: "Этот номер уже у другого сотрудника",
     title: "Сотрудники",
     new: "Новый сотрудник",
     fullName: "Ф.И.О.",

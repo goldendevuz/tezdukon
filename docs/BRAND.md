@@ -32,8 +32,8 @@ Subdomenlar: `azizon.tezdukon.uz` — har tenantning ochiq vitrinasi (wildcard D
 
 ## Telegram
 
-### Platforma boti — `@tez_dukon_bot`
-Muqobillari: `@tezdukon_bot`, `@TezdukonUzBot`. Vazifasi: biznes egalari ro'yxatdan o'tadi, o'z do'konini ochadi va bildirishnoma oladi.
+### Platforma boti — `@tezdukon_bot`
+Vazifasi: biznes egalari ro'yxatdan o'tadi, o'z do'konini ochadi va bildirishnoma oladi.
 
 - **Name:** `Tezdukon — Telegramda do‘kon`
 - **About (uz, 120 belgigacha):**
@@ -73,8 +73,8 @@ Muqobili: `@tezdukon_support`. Avval oddiy Telegram akkaunt bo'ladi, keyin suppo
 Muqobillari: `@tezdukon_uz`, `@tezdukonuz`.
 
 - **Nomi:** `Tezdukon`
-- **Tavsif (uz):** `Telegramda do‘kon, menyu va bron — 5 daqiqada. Yangiliklar, qo‘llanmalar va mijozlar tajribasi. Sinab ko‘ring: @tez_dukon_bot · tezdukon.uz`
-- **Tavsif (ru):** `Магазин, меню и бронь в Telegram за 5 минут. Новости, инструкции и кейсы клиентов. Попробовать: @tez_dukon_bot · tezdukon.uz`
+- **Tavsif (uz):** `Telegramda do‘kon, menyu va bron — 5 daqiqada. Yangiliklar, qo‘llanmalar va mijozlar tajribasi. Sinab ko‘ring: @tezdukon_bot · tezdukon.uz`
+- **Tavsif (ru):** `Магазин, меню и бронь в Telegram за 5 минут. Новости, инструкции и кейсы клиентов. Попробовать: @tezdukon_bot · tezdukon.uz`
 
 ### Tenant botlari
 Har bir biznesning o'z boti bor, masalan `@AzizonQuqonBot`. Tezdukon boti ularning o'rnini bosmaydi. Tenant botlariga bitta qo'shimcha qator qo'shish tavsiya etiladi:

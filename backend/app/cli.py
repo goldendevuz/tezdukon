@@ -5,7 +5,7 @@ Boshqaruv buyruqlari:
     uv run python -m app.cli set-bot <slug> <bot_token>          # token + webhook o'rnatadi
     uv run python -m app.cli import-catalog <slug> data/catalog_azizon_quqon.csv
     uv run python -m app.cli polling <slug>                      # lokal test uchun (webhooksiz)
-    uv run python -m app.cli setup-platform-bot                  # @tez_dukon_bot profili (uz/ru)
+    uv run python -m app.cli setup-platform-bot                  # @tezdukon_bot profili (uz/ru)
 """
 
 import argparse

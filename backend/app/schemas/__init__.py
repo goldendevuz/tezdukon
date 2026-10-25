@@ -91,6 +91,7 @@ class UserCreate(BaseModel):
 
 
 class UserUpdate(BaseModel):
+    phone: str | None = Field(None, min_length=7, max_length=20)
     full_name: str | None = None
     password: str | None = Field(None, min_length=6)
     roles: list[Role] | None = None
