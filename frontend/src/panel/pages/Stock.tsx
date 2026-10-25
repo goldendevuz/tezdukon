@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { Boxes, Search } from "lucide-react";
+import { Boxes, ListPlus, Search } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { money, qty } from "../../shared/format";
 import { pick } from "../../shared/i18n";
 import type { StockRow } from "../../shared/types";
@@ -35,6 +36,11 @@ export function Stock() {
             {t("stock.value")}: <span className="tabular font-semibold text-zinc-700 dark:text-zinc-300">{money(value)}</span>
           </p>
         </div>
+        <Link to="/stock/entry" className="sm:ml-auto">
+          <Button variant="secondary">
+            <ListPlus className="size-4" /> {t("stockEntry.title")}
+          </Button>
+        </Link>
         <div className="relative w-full sm:w-72">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400" />
           <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("common.search")} className="pl-9" />

@@ -164,6 +164,8 @@ async def test_bulk_count_sets_stock_marks_zero_as_counted_and_drives_progress(c
         x["product_id"]: Decimal(x["qty"]) for x in (await client.get("/api/stock", headers=staff)).json()
     }
     assert rows[a["id"]] == Decimal("12.5") and rows[b["id"]] == 0
+    flags = {x["product_id"]: x["counted"] for x in (await client.get("/api/stock", headers=staff)).json()}
+    assert flags == {a["id"]: True, b["id"]: True, c["id"]: False}
     prog = (await client.get("/api/stock/progress", headers=staff)).json()
     assert prog["total"] == 3 and prog["counted"] == 2
     assert (await _tasks(client, staff))["fill_stock"]["progress"] == {"done": 2, "total": 3}

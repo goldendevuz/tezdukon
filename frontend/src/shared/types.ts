@@ -81,6 +81,8 @@ export interface StockRow {
   qty: string;
   price: number;
   cost_price: number;
+  counted: boolean;
+  barcode: string | null;
 }
 
 export interface OrderItem {
@@ -128,4 +130,40 @@ export interface Dashboard {
   delivering: number;
   pending_payment_checks: number;
   products_without_price: number;
+}
+
+export interface TaskProgress {
+  done: number;
+  total: number;
+}
+
+export interface Task {
+  key: string;
+  link: string;
+  title: Record<Locale, string>;
+  summary: Record<Locale, string>;
+  steps: Record<Locale, string[]>;
+  tips: Record<Locale, string[]>;
+  status: "open" | "done" | "dismissed";
+  progress: TaskProgress | null;
+  auto: boolean;
+  per_user: boolean;
+  completed_at: string | null;
+  completed_by: string | null;
+  assignees: { id: number; full_name: string }[];
+  assigned_to_me: boolean;
+}
+
+export interface CategoryProgress {
+  category_id: number | null;
+  name_uz: string;
+  name_ru: string;
+  total: number;
+  counted: number;
+}
+
+export interface StockProgress {
+  total: number;
+  counted: number;
+  categories: CategoryProgress[];
 }

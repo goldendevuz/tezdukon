@@ -14,6 +14,8 @@ import { Products } from "./pages/Products";
 import { Settings } from "./pages/Settings";
 import { Staff } from "./pages/Staff";
 import { Stock } from "./pages/Stock";
+import { StockEntry } from "./pages/StockEntry";
+import { Tasks } from "./pages/Tasks";
 import { api, isLoggedIn, subscribe } from "./session";
 
 interface Me {
@@ -62,6 +64,8 @@ function Authenticated() {
           <Route path="orders/:id" element={<OrderDetail />} />
           <Route path="products" element={<Products />} />
           <Route path="stock" element={<Stock />} />
+          <Route path="stock/entry" element={<StockEntry />} />
+          <Route path="tasks" element={<Tasks />} />
           <Route path="staff" element={<Staff />} />
           <Route path="settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/" replace />} />

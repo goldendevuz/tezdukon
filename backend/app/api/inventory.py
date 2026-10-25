@@ -14,8 +14,9 @@ keeper = require_roles(Role.ADMIN, Role.WAREHOUSE)
 @router.get("", response_model=list[StockRow])
 async def stock_levels(ctx: Staff, session: Session):
     qty = func.coalesce(func.sum(StockLevel.qty), 0).label("qty")
+    levels = func.count(StockLevel.id).label("levels")
     rows = await session.execute(
-        select(Product, qty)
+        select(Product, qty, levels)
         .outerjoin(StockLevel, StockLevel.product_id == Product.id)
         .where(Product.tenant_id == ctx.tenant.id, Product.is_active.is_(True))
         .group_by(Product.id)
@@ -31,8 +32,10 @@ async def stock_levels(ctx: Staff, session: Session):
             qty=q,
             price=p.price,
             cost_price=p.cost_price,
+            counted=n > 0,
+            barcode=p.barcode,
         )
-        for p, q in rows.unique()
+        for p, q, n in rows.unique()
     ]
 
 

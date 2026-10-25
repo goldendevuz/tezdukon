@@ -51,6 +51,7 @@ export function createClient({ getToken, refresh, onUnauthorized }: ClientOption
     get: <T>(path: string) => request<T>("GET", path),
     post: <T>(path: string, body?: unknown) => request<T>("POST", path, body ?? {}),
     patch: <T>(path: string, body: unknown) => request<T>("PATCH", path, body),
+    put: <T>(path: string, body: unknown) => request<T>("PUT", path, body),
     delete: <T>(path: string) => request<T>("DELETE", path),
     /** multipart/form-data — fayl yuklash */
     upload: <T>(path: string, form: FormData) => request<T>("POST", path, form),

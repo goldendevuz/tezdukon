@@ -241,6 +241,9 @@ class StockRow(BaseModel):
     qty: Decimal
     price: int
     cost_price: int
+    #: Qoldiq kamida bir marta kiritilgan/sanalgan (0 ham «sanalgan»)
+    counted: bool = False
+    barcode: str | None = None
 
 
 # ─── Orders ───────────────────────────────────────────────────

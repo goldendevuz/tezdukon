@@ -4,11 +4,13 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { money } from "../../shared/format";
-import type { Dashboard as DashboardData, Order, Page } from "../../shared/types";
+import { currentLocale } from "../../shared/i18n";
+import type { Dashboard as DashboardData, Order, Page, Task } from "../../shared/types";
 import { Button, Card, Spinner } from "../../shared/ui";
 import { useMe } from "../App";
 import { OrderRow } from "../components/OrderRow";
 import { api } from "../session";
+import { ProgressBar } from "./Tasks";
 
 export function Dashboard() {
   const { t } = useTranslation();
@@ -23,6 +25,8 @@ export function Dashboard() {
     queryFn: () => api.get<Page<Order>>("/api/orders?status=new&limit=8"),
     refetchInterval: 30_000,
   });
+  const tasks = useQuery({ queryKey: ["tasks"], queryFn: () => api.get<Task[]>("/api/tasks") });
+  const openTasks = (tasks.data ?? []).filter((x) => x.status === "open");
   const link = useMutation({
     mutationFn: () => api.get<{ url: string }>("/api/users/me/telegram-link"),
     onSuccess: ({ url }) => window.open(url, "_blank", "noopener"),
@@ -51,6 +55,35 @@ export function Dashboard() {
           />
           <Stat icon={<Truck />} label={t("dashboard.delivering")} value={String(s.delivering)} to="/orders?status=delivering" />
         </div>
+      )}
+
+      {openTasks.length > 0 && (
+        <Card className="p-4 sm:p-5">
+          <div className="flex items-center justify-between">
+            <h2 className="font-bold">{t("tasks.yourTasks")}</h2>
+            <Link to="/tasks" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 dark:text-brand-300">
+              {t("tasks.all")} ({openTasks.length}) <ArrowRight className="size-4" />
+            </Link>
+          </div>
+          <ul className="mt-3 divide-y divide-zinc-100 dark:divide-ink-800">
+            {openTasks.slice(0, 3).map((task) => (
+              <li key={task.key}>
+                <Link to="/tasks" className="flex items-center gap-4 py-3 hover:opacity-80">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{task.title[currentLocale()]}</p>
+                    {task.progress && <ProgressBar done={task.progress.done} total={task.progress.total} className="mt-2" />}
+                  </div>
+                  {task.progress && (
+                    <span className="tabular text-xs font-semibold text-zinc-500">
+                      {task.progress.done}/{task.progress.total}
+                    </span>
+                  )}
+                  <ArrowRight className="size-4 shrink-0 text-zinc-300" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
       )}
 
       <div className="grid gap-4 lg:grid-cols-3">
