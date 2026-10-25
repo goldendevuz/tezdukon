@@ -10,6 +10,7 @@ import {
   ReceiptText,
   Settings as SettingsIcon,
   Sun,
+  Truck,
   Users,
 } from "lucide-react";
 import { useState } from "react";
@@ -18,17 +19,28 @@ import { NavLink, Outlet } from "react-router";
 import { currentLocale, setLocale } from "../shared/i18n";
 import { getTheme, setTheme, type ThemeMode } from "../shared/theme";
 import { Logo } from "../shared/ui";
-import { useMe } from "./App";
+import type { User } from "../shared/types";
+import { isCourierOnly, useMe } from "./App";
 import { setTokens } from "./session";
 
-const NAV = [
+type NavItem = { to: string; key: string; icon: typeof Truck; end?: boolean };
+
+const NAV: NavItem[] = [
   { to: "/", key: "dashboard", icon: LayoutDashboard, end: true },
+  { to: "/deliveries", key: "deliveries", icon: Truck },
   { to: "/orders", key: "orders", icon: ReceiptText },
   { to: "/products", key: "products", icon: Package },
   { to: "/stock", key: "stock", icon: Boxes },
   { to: "/staff", key: "staff", icon: Users },
   { to: "/settings", key: "settings", icon: SettingsIcon },
-] as const;
+];
+
+/** Kuryer roli bo'lsa "Yetkazishlarim" ko'rinadi; faqat kuryer bo'lsa — faqat shu va buyurtmalar. */
+function navFor(user: User): NavItem[] {
+  if (isCourierOnly(user)) return NAV.filter((n) => n.key === "deliveries" || n.key === "orders");
+  const courier = user.roles.includes("courier");
+  return NAV.filter((n) => n.key !== "deliveries" || courier);
+}
 
 const THEME_ICON = { light: Sun, dark: Moon, system: Monitor };
 const NEXT_THEME: Record<ThemeMode, ThemeMode> = { system: "light", light: "dark", dark: "system" };
@@ -39,6 +51,7 @@ export function Shell() {
   const qc = useQueryClient();
   const [theme, setThemeState] = useState(getTheme);
   const ThemeIcon = THEME_ICON[theme];
+  const nav = navFor(user);
 
   const logout = () => {
     setTokens(null);
@@ -55,11 +68,11 @@ export function Shell() {
           <p className="truncate text-xs text-zinc-500">{user.full_name}</p>
         </div>
         <nav className="mt-6 flex flex-1 flex-col gap-1">
-          {NAV.map(({ to, key, icon: Icon, ...rest }) => (
+          {nav.map(({ to, key, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
-              end={"end" in rest}
+              end={end}
               className={({ isActive }) =>
                 clsx(
                   "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition",
@@ -116,12 +129,14 @@ export function Shell() {
       </main>
 
       {/* Mobil: pastki navigatsiya */}
-      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-6 border-t border-zinc-200/70 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden dark:border-ink-800 dark:bg-ink-900/95">
-        {NAV.map(({ to, key, icon: Icon, ...rest }) => (
+      <nav
+        style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}
+        className="fixed inset-x-0 bottom-0 z-20 grid border-t border-zinc-200/70 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden dark:border-ink-800 dark:bg-ink-900/95">
+        {nav.map(({ to, key, icon: Icon, end }) => (
           <NavLink
             key={to}
             to={to}
-            end={"end" in rest}
+            end={end}
             className={({ isActive }) =>
               clsx(
                 "flex flex-col items-center gap-1 py-2 text-[10px] font-semibold",

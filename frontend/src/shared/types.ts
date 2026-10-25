@@ -103,6 +103,8 @@ export interface Order {
   contact_name: string;
   contact_phone: string;
   address: string;
+  latitude: string | null;
+  longitude: string | null;
   comment: string | null;
   courier: { id: number; full_name: string; phone: string } | null;
   subtotal: number;
