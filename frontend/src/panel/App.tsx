@@ -5,6 +5,7 @@ import type { Tenant, User } from "../shared/types";
 import { Spinner } from "../shared/ui";
 import { Shell } from "./Shell";
 import { Dashboard } from "./pages/Dashboard";
+import { Deliveries } from "./pages/Deliveries";
 import { Login } from "./pages/Login";
 import { NewOrder } from "./pages/NewOrder";
 import { OrderDetail } from "./pages/OrderDetail";
@@ -21,6 +22,12 @@ interface Me {
 }
 
 const MeContext = createContext<Me | null>(null);
+
+/** Faqat kuryer: boshqaruv rollari yo'q (backend `courier_only` bilan mos). */
+export function isCourierOnly(user: User): boolean {
+  const managers = ["owner", "admin", "operator", "cashier"] as const;
+  return user.roles.includes("courier") && !managers.some((r) => user.roles.includes(r));
+}
 
 export function useMe(): Me {
   const me = useContext(MeContext);
@@ -48,7 +55,8 @@ function Authenticated() {
     <MeContext.Provider value={me.data}>
       <Routes>
         <Route element={<Shell />}>
-          <Route index element={<Dashboard />} />
+          <Route index element={isCourierOnly(me.data.user) ? <Navigate to="/deliveries" replace /> : <Dashboard />} />
+          <Route path="deliveries" element={<Deliveries />} />
           <Route path="orders" element={<Orders />} />
           <Route path="orders/new" element={<NewOrder />} />
           <Route path="orders/:id" element={<OrderDetail />} />

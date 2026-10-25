@@ -41,8 +41,19 @@ def order_error(e: OrderError) -> HTTPException:
     return HTTPException(code, {"code": e.code, "detail": str(e)})
 
 
+def courier_only(user: User) -> bool:
+    """Faqat kuryer (boshqa boshqaruv roli yo'q) — o'ziga biriktirilgan buyurtmalar bilan cheklanadi."""
+    return Role.COURIER in user.roles and not user.has_any(Role.ADMIN, Role.OPERATOR, Role.CASHIER)
+
+
+#: Kuryer o'zi o'zgartira oladigan holatlar (tasdiqlash/bekor qilish — operatorniki)
+COURIER_STATUSES = {OrderStatus.DELIVERING, OrderStatus.DELIVERED}
+
+
 async def _get_order(session: Session, ctx: StaffCtx, order_id: int, *, lock=False) -> Order:
     query = select(Order).where(Order.id == order_id, Order.tenant_id == ctx.tenant.id)
+    if courier_only(ctx.user):
+        query = query.where(Order.courier_id == ctx.user.id)
     if lock:
         query = query.with_for_update(of=Order)
     order = await session.scalar(query)
@@ -57,6 +68,7 @@ async def list_orders(
     session: Session,
     status_: list[OrderStatus] | None = Query(None, alias="status"),
     q: str | None = None,
+    mine: bool = False,
     limit: int = Query(50, le=200),
     offset: int = 0,
 ):
@@ -68,8 +80,8 @@ async def list_orders(
             query = query.where((Order.number == int(q)) | Order.contact_phone.contains(q))
         else:
             query = query.where(Order.contact_name.ilike(f"%{q}%"))
-    # Kuryer faqat o'ziga biriktirilganlarni ko'radi
-    if ctx.user.roles == [Role.COURIER]:
+    # "Yetkazishlarim" (mine=true) yoki faqat kuryer roli — o'ziga biriktirilganlar
+    if mine or courier_only(ctx.user):
         query = query.where(Order.courier_id == ctx.user.id)
 
     total = await session.scalar(select(func.count()).select_from(query.subquery()))
@@ -110,6 +122,8 @@ async def set_status(
     ctx: StaffCtx = operator,
 ):
     order = await _get_order(session, ctx, order_id, lock=True)
+    if courier_only(ctx.user) and body.status not in COURIER_STATUSES:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "courier_cannot_set_status")
     try:
         await change_status(session, ctx.tenant, order, body.status, user_id=ctx.user.id)
     except OrderError as e:
@@ -130,6 +144,9 @@ async def patch_order(
 ):
     order = await _get_order(session, ctx, order_id)
     data = body.model_dump(exclude_unset=True)
+    # Kuryer faqat naqd pul olinganini belgilaydi
+    if courier_only(ctx.user) and (set(data) - {"payment_status"} or data.get("payment_status") != "paid"):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "courier_can_only_mark_paid")
     if "courier_id" in data and data["courier_id"] is not None:
         courier = await session.get(User, data["courier_id"])
         if courier is None or courier.tenant_id != ctx.tenant.id:

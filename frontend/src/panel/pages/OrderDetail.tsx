@@ -7,6 +7,7 @@ import { ApiError } from "../../shared/api";
 import { dateTime, money } from "../../shared/format";
 import type { Order, OrderStatus, PaymentStatus, User } from "../../shared/types";
 import { Badge, Button, Card, Select, Spinner, statusTone } from "../../shared/ui";
+import { isCourierOnly, useMe } from "../App";
 import { api } from "../session";
 
 const NEXT: Partial<Record<OrderStatus, { status: OrderStatus; key: string; icon: typeof Check }[]>> = {
@@ -23,6 +24,7 @@ export function OrderDetail() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [error, setError] = useState<string | null>(null);
+  const courierOnly = isCourierOnly(useMe().user);
 
   const order = useQuery({ queryKey: ["order", id], queryFn: () => api.get<Order>(`/api/orders/${id}`) });
   const users = useQuery({ queryKey: ["users"], queryFn: () => api.get<User[]>("/api/users") });
@@ -140,7 +142,7 @@ export function OrderDetail() {
             <h2 className="font-bold">{t("orders.courier")}</h2>
             <Select
               value={o.courier?.id ?? ""}
-              disabled={final || patch.isPending}
+              disabled={final || courierOnly || patch.isPending}
               onChange={(e) => patch.mutate({ courier_id: e.target.value ? Number(e.target.value) : null })}
             >
               <option value="">{t("orders.noCourier")}</option>
@@ -156,11 +158,12 @@ export function OrderDetail() {
 
       {!final && (
         <div className="sticky bottom-20 z-10 flex flex-wrap gap-2 rounded-2xl bg-white/90 p-3 ring-1 ring-zinc-200/70 backdrop-blur lg:bottom-4 dark:bg-ink-900/90 dark:ring-ink-800">
-          {NEXT[o.status]?.map(({ status, key, icon: Icon }) => (
+          {NEXT[o.status]?.filter((n) => !courierOnly || n.status !== "confirmed").map(({ status, key, icon: Icon }) => (
             <Button key={status} size="lg" loading={setStatus.isPending && setStatus.variables === status} onClick={() => setStatus.mutate(status)}>
               <Icon className="size-4" /> {t(key)}
             </Button>
           ))}
+          {!courierOnly && (
           <Button
             size="lg"
             variant="danger"
@@ -169,6 +172,7 @@ export function OrderDetail() {
           >
             <X className="size-4" /> {t("orders.cancel")}
           </Button>
+          )}
         </div>
       )}
     </div>

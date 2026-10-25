@@ -204,3 +204,35 @@ async def test_operator_enters_phone_order(client, owner):
     await make_user(tenant, "+998905550011", [Role.WAREHOUSE])
     keeper = await login(client, "+998905550011")
     assert (await client.post("/api/orders", json=body, headers=keeper)).status_code == 403
+
+
+async def test_courier_sees_and_handles_only_own_orders(client, owner):
+    tenant, staff = owner
+    p = await _product(client, staff)
+    cust = await _customer(client)
+    mine = (await client.post("/api/shop/azizon/orders", json=_order_body(p["id"]), headers=cust)).json()
+    other = (await client.post("/api/shop/azizon/orders", json=_order_body(p["id"]), headers=cust)).json()
+    courier_user = await make_user(tenant, "+998905550020", [Role.COURIER])
+    courier = await login(client, "+998905550020")
+
+    for o in (mine, other):
+        await client.post(f"/api/orders/{o['id']}/status", json={"status": "confirmed"}, headers=staff)
+    await client.patch(f"/api/orders/{mine['id']}", json={"courier_id": courier_user.id}, headers=staff)
+
+    listed = (await client.get("/api/orders", headers=courier)).json()["items"]
+    assert [o["id"] for o in listed] == [mine["id"]]
+    assert (await client.get(f"/api/orders/{other['id']}", headers=courier)).status_code == 404
+    owner_mine = (await client.get("/api/orders?mine=true", headers=staff)).json()["total"]
+    assert owner_mine == 0
+
+    # Kuryer tasdiqlash/bekor qila olmaydi, kuryer almashtira olmaydi
+    r = await client.post(f"/api/orders/{mine['id']}/status", json={"status": "cancelled"}, headers=courier)
+    assert r.status_code == 403
+    r = await client.patch(f"/api/orders/{mine['id']}", json={"courier_id": None}, headers=courier)
+    assert r.status_code == 403
+
+    for st in ("delivering", "delivered"):
+        r = await client.post(f"/api/orders/{mine['id']}/status", json={"status": st}, headers=courier)
+        assert r.status_code == 200, r.text
+    r = await client.patch(f"/api/orders/{mine['id']}", json={"payment_status": "paid"}, headers=courier)
+    assert r.status_code == 200 and r.json()["payment_status"] == "paid"
