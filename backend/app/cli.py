@@ -12,6 +12,7 @@ import argparse
 import asyncio
 import secrets
 
+from aiogram.types import MenuButtonWebApp, WebAppInfo
 from sqlalchemy import select
 
 from app.bot import runtime
@@ -60,6 +61,12 @@ async def set_bot(a) -> None:
             url = f"{get_settings().public_url.rstrip('/')}/tg/{tenant.slug}"
             await bot.set_webhook(url, secret_token=tenant.webhook_secret, drop_pending_updates=True)
             print(f"@{me.username} -> {url}")
+        # Barcha chatlar uchun pastki "Do'kon" tugmasi — Mini App'ni ochadi
+        await bot.set_chat_menu_button(
+            menu_button=MenuButtonWebApp(
+                text="🛒 Do‘kon", web_app=WebAppInfo(url=runtime.shop_url(get_settings().public_url, tenant))
+            )
+        )
         await runtime.close_all()
 
 

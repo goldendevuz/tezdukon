@@ -188,3 +188,19 @@ async def test_owner_can_change_staff_phone(client, owner):
     await login(client, "+998905550002")
     r = await client.patch(f"/api/users/{courier['id']}", json={"phone": "+998901112233"}, headers=staff)
     assert r.status_code == 409
+
+
+async def test_operator_enters_phone_order(client, owner):
+    tenant, staff = owner
+    p = await _product(client, staff, price=15000, unit="kg")
+    await make_user(tenant, "+998905550010", [Role.OPERATOR])
+    operator = await login(client, "+998905550010")
+    body = _order_body(p["id"], qty="1.5") | {"payment_method": "cash"}
+    r = await client.post("/api/orders", json=body, headers=operator)
+    assert r.status_code == 201, r.text
+    order = r.json()
+    assert order["channel"] == "panel" and order["total"] == 22500 and order["number"] == 1
+
+    await make_user(tenant, "+998905550011", [Role.WAREHOUSE])
+    keeper = await login(client, "+998905550011")
+    assert (await client.post("/api/orders", json=body, headers=keeper)).status_code == 403

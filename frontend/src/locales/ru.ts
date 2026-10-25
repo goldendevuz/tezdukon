@@ -84,6 +84,12 @@ const ru: Messages = {
     insufficient: "Недостаточно на складе: {{name}}",
     cancelConfirm: "Отменить заказ?",
   },
+  newOrder: {
+    title: "Новый заказ",
+    search: "Название товара или штрихкод",
+    pickProducts: "Выберите товары слева",
+    submit: "Сохранить заказ · {{total}}",
+  },
   products: {
     title: "Товары",
     count: "{{n}} товаров",

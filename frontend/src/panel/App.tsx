@@ -6,6 +6,7 @@ import { Spinner } from "../shared/ui";
 import { Shell } from "./Shell";
 import { Dashboard } from "./pages/Dashboard";
 import { Login } from "./pages/Login";
+import { NewOrder } from "./pages/NewOrder";
 import { OrderDetail } from "./pages/OrderDetail";
 import { Orders } from "./pages/Orders";
 import { Products } from "./pages/Products";
@@ -49,6 +50,7 @@ function Authenticated() {
         <Route element={<Shell />}>
           <Route index element={<Dashboard />} />
           <Route path="orders" element={<Orders />} />
+          <Route path="orders/new" element={<NewOrder />} />
           <Route path="orders/:id" element={<OrderDetail />} />
           <Route path="products" element={<Products />} />
           <Route path="stock" element={<Stock />} />

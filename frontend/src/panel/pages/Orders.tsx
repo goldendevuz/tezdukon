@@ -1,11 +1,11 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
-import { ReceiptText, Search } from "lucide-react";
+import { Plus, ReceiptText, Search } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import type { Order, OrderStatus, Page } from "../../shared/types";
-import { Card, Empty, Input, Spinner } from "../../shared/ui";
+import { Button, Card, Empty, Input, Spinner } from "../../shared/ui";
 import { OrderRow } from "../components/OrderRow";
 import { api } from "../session";
 
@@ -32,6 +32,12 @@ export function Orders() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold tracking-tight">{t("orders.title")}</h1>
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <Link to="/orders/new">
+            <Button>
+              <Plus className="size-4" /> {t("newOrder.title")}
+            </Button>
+          </Link>
         <div className="relative w-full sm:w-72">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400" />
           <Input
@@ -41,6 +47,7 @@ export function Orders() {
             className="pl-9"
             type="search"
           />
+        </div>
         </div>
       </div>
 
