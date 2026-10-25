@@ -82,6 +82,12 @@ const uz = {
     insufficient: "Omborda yetarli emas: {{name}}",
     cancelConfirm: "Buyurtmani bekor qilasizmi?",
   },
+  newOrder: {
+    title: "Yangi buyurtma",
+    search: "Mahsulot nomi yoki shtrix-kod",
+    pickProducts: "Chapdan mahsulot tanlang",
+    submit: "Buyurtmani saqlash · {{total}}",
+  },
   products: {
     title: "Mahsulotlar",
     count: "{{n}} ta mahsulot",
