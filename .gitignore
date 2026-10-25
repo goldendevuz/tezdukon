@@ -1,44 +1,27 @@
 # Python
 __pycache__/
 *.py[cod]
-*.pyo
 *.egg-info/
-dist/
-build/
-.eggs/
 .pytest_cache/
-.mypy_cache/
 .ruff_cache/
+.venv/
 
-# Django
-*.log
-local_settings.py
-db.sqlite3
-media/
-staticfiles/
+# Node / React
+node_modules/
+dist/
 
 # Environment
 .env
 .env.local
 .env.*.local
 
-# uv
-.venv/
-uv.lock
-
-# Node / React
-node_modules/
-dist/
-.env.local
-
-# Docker
-postgres_data/
+# Media / uploads
+media/
 
 # IDE
 .vscode/
 .idea/
 *.swp
-*.swo
 .DS_Store
 
 # MCP konfiguratsiyasi (maxfiy API kalit — commit qilinmaydi)

@@ -1,0 +1,80 @@
+from enum import StrEnum
+
+from sqlalchemy import BigInteger, Boolean, String, UniqueConstraint
+from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.models.base import Base, IdMixin, TenantMixin, TimestampMixin
+
+
+class Tenant(IdMixin, TimestampMixin, Base):
+    """Tenant — bitta biznes (masalan, diler). Har tenant o'z Telegram botiga ega."""
+
+    __tablename__ = "tenants"
+
+    slug: Mapped[str] = mapped_column(String(64), unique=True)
+    name: Mapped[str] = mapped_column(String(200))
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    default_locale: Mapped[str] = mapped_column(String(5), default="uz")
+
+    # Telegram bot (mijozlar shu bot va uning Mini App'i orqali buyurtma beradi)
+    bot_token: Mapped[str | None] = mapped_column(String(100))
+    bot_username: Mapped[str | None] = mapped_column(String(64))
+    webhook_secret: Mapped[str | None] = mapped_column(String(64))
+
+    # Kartaga o'tkazma uchun rekvizitlar (mijozga ko'rsatiladi, chek botga yuboriladi)
+    payment_card_number: Mapped[str | None] = mapped_column(String(32))
+    payment_card_holder: Mapped[str | None] = mapped_column(String(100))
+
+    delivery_fee: Mapped[int] = mapped_column(BigInteger, default=0)
+    min_order_total: Mapped[int] = mapped_column(BigInteger, default=0)
+    #: Inventarizatsiya tugaguncha qoldiq manfiyga tushishiga ruxsat
+    allow_negative_stock: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class Role(StrEnum):
+    OWNER = "owner"
+    ADMIN = "admin"
+    OPERATOR = "operator"  # buyurtmalarni qabul qiladi
+    WAREHOUSE = "warehouse"
+    CASHIER = "cashier"
+    COURIER = "courier"
+
+
+class User(IdMixin, TenantMixin, TimestampMixin, Base):
+    """Xodim — web panelga kiradi. Bir xodim bir nechta rolga ega bo'lishi mumkin."""
+
+    __tablename__ = "users"
+    __table_args__ = (UniqueConstraint("tenant_id", "phone"),)
+
+    phone: Mapped[str] = mapped_column(String(20))
+    full_name: Mapped[str] = mapped_column(String(200))
+    password_hash: Mapped[str] = mapped_column(String(100))
+    roles: Mapped[list[str]] = mapped_column(ARRAY(String(20)), default=list)
+    locale: Mapped[str] = mapped_column(String(5), default="uz")
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    #: Bot orqali bildirishnoma olish uchun
+    telegram_id: Mapped[int | None] = mapped_column(BigInteger)
+
+    @property
+    def is_owner(self) -> bool:
+        return Role.OWNER in self.roles
+
+    def has_any(self, *roles: Role) -> bool:
+        """Egasi (owner) hamma narsaga ruxsatli."""
+        return self.is_owner or any(r in self.roles for r in roles)
+
+
+class Customer(IdMixin, TenantMixin, TimestampMixin, Base):
+    """B2C mijoz — tenant boti orqali keladi."""
+
+    __tablename__ = "customers"
+    __table_args__ = (UniqueConstraint("tenant_id", "telegram_id"),)
+
+    telegram_id: Mapped[int | None] = mapped_column(BigInteger)
+    telegram_username: Mapped[str | None] = mapped_column(String(64))
+    full_name: Mapped[str] = mapped_column(String(200), default="")
+    phone: Mapped[str | None] = mapped_column(String(20))
+    locale: Mapped[str] = mapped_column(String(5), default="uz")
+    address: Mapped[str | None] = mapped_column(String(500))
+    note: Mapped[str | None] = mapped_column(String(500))

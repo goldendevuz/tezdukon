@@ -1,0 +1,184 @@
+from datetime import UTC, datetime, time
+from decimal import Decimal
+
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, status
+from fastapi.responses import Response
+from sqlalchemy import func, select
+
+from app.api.deps import Session, Staff, StaffCtx, require_roles
+from app.models import (
+    Order,
+    OrderChannel,
+    OrderStatus,
+    PaymentStatus,
+    Product,
+    Role,
+    User,
+)
+from app.schemas import (
+    DashboardOut,
+    OrderCreateIn,
+    OrderOut,
+    OrderPatch,
+    OrderStatusIn,
+    Page,
+)
+from app.services import notify
+from app.services.orders import LineIn, OrderError, change_status, create_order
+
+router = APIRouter(prefix="/api", tags=["orders"])
+operator = require_roles(Role.ADMIN, Role.OPERATOR, Role.COURIER, Role.CASHIER)
+
+
+def order_out(order: Order) -> OrderOut:
+    out = OrderOut.model_validate(order)
+    out.has_receipt = bool(order.payment_receipt_file_id)
+    return out
+
+
+def order_error(e: OrderError) -> HTTPException:
+    code = status.HTTP_409_CONFLICT if e.code == "insufficient_stock" else 422
+    return HTTPException(code, {"code": e.code, "detail": str(e)})
+
+
+async def _get_order(session: Session, ctx: StaffCtx, order_id: int, *, lock=False) -> Order:
+    query = select(Order).where(Order.id == order_id, Order.tenant_id == ctx.tenant.id)
+    if lock:
+        query = query.with_for_update(of=Order)
+    order = await session.scalar(query)
+    if order is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+    return order
+
+
+@router.get("/orders", response_model=Page[OrderOut])
+async def list_orders(
+    ctx: Staff,
+    session: Session,
+    status_: list[OrderStatus] | None = Query(None, alias="status"),
+    q: str | None = None,
+    limit: int = Query(50, le=200),
+    offset: int = 0,
+):
+    query = select(Order).where(Order.tenant_id == ctx.tenant.id)
+    if status_:
+        query = query.where(Order.status.in_(status_))
+    if q:
+        if q.isdigit():
+            query = query.where((Order.number == int(q)) | Order.contact_phone.contains(q))
+        else:
+            query = query.where(Order.contact_name.ilike(f"%{q}%"))
+    # Kuryer faqat o'ziga biriktirilganlarni ko'radi
+    if ctx.user.roles == [Role.COURIER]:
+        query = query.where(Order.courier_id == ctx.user.id)
+
+    total = await session.scalar(select(func.count()).select_from(query.subquery()))
+    orders = await session.scalars(query.order_by(Order.id.desc()).limit(limit).offset(offset))
+    return Page(items=[order_out(o) for o in orders.unique()], total=total or 0)
+
+
+@router.get("/orders/{order_id}", response_model=OrderOut)
+async def get_order(order_id: int, ctx: Staff, session: Session):
+    return order_out(await _get_order(session, ctx, order_id))
+
+
+@router.post("/orders", response_model=OrderOut, status_code=201)
+async def create_panel_order(body: OrderCreateIn, session: Session, ctx: StaffCtx = operator):
+    """Operator telefon orqali qabul qilgan buyurtmani kiritadi."""
+    try:
+        order = await create_order(
+            session,
+            ctx.tenant,
+            [LineIn(i.product_id, i.qty) for i in body.items],
+            customer_id=None,
+            channel=OrderChannel.PANEL,
+            **body.model_dump(exclude={"items"}),
+        )
+    except OrderError as e:
+        raise order_error(e) from e
+    await session.commit()
+    await session.refresh(order)
+    return order_out(order)
+
+
+@router.post("/orders/{order_id}/status", response_model=OrderOut)
+async def set_status(
+    order_id: int,
+    body: OrderStatusIn,
+    background: BackgroundTasks,
+    session: Session,
+    ctx: StaffCtx = operator,
+):
+    order = await _get_order(session, ctx, order_id, lock=True)
+    try:
+        await change_status(session, ctx.tenant, order, body.status, user_id=ctx.user.id)
+    except OrderError as e:
+        raise order_error(e) from e
+    await session.commit()
+    await session.refresh(order)
+    background.add_task(notify.order_status_to_customer, order.id)
+    return order_out(order)
+
+
+@router.patch("/orders/{order_id}", response_model=OrderOut)
+async def patch_order(
+    order_id: int,
+    body: OrderPatch,
+    background: BackgroundTasks,
+    session: Session,
+    ctx: StaffCtx = operator,
+):
+    order = await _get_order(session, ctx, order_id)
+    data = body.model_dump(exclude_unset=True)
+    if "courier_id" in data and data["courier_id"] is not None:
+        courier = await session.get(User, data["courier_id"])
+        if courier is None or courier.tenant_id != ctx.tenant.id:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "bad_courier")
+    for k, v in data.items():
+        setattr(order, k, v)
+    await session.commit()
+    await session.refresh(order)
+    if data.get("courier_id"):
+        background.add_task(notify.order_to_courier, order.id)
+    return order_out(order)
+
+
+@router.get("/orders/{order_id}/receipt")
+async def order_receipt(order_id: int, ctx: Staff, session: Session):
+    """Mijoz botga yuborgan to'lov cheki suratini Telegram'dan olib beradi."""
+    order = await _get_order(session, ctx, order_id)
+    if not order.payment_receipt_file_id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+    content = await notify.download_file(ctx.tenant, order.payment_receipt_file_id)
+    return Response(content, media_type="image/jpeg")
+
+
+@router.get("/dashboard", response_model=DashboardOut)
+async def dashboard(ctx: Staff, session: Session):
+    tid = ctx.tenant.id
+    start = datetime.combine(datetime.now(UTC).date(), time.min, UTC)
+    not_cancelled = Order.status != OrderStatus.CANCELLED
+
+    async def count(*where) -> int:
+        return await session.scalar(select(func.count(Order.id)).where(Order.tenant_id == tid, *where)) or 0
+
+    revenue = await session.scalar(
+        select(func.coalesce(func.sum(Order.total), 0)).where(
+            Order.tenant_id == tid, Order.created_at >= start, not_cancelled
+        )
+    )
+    no_price = await session.scalar(
+        select(func.count(Product.id)).where(
+            Product.tenant_id == tid, Product.is_active.is_(True), Product.price == 0
+        )
+    )
+    return DashboardOut(
+        orders_today=await count(Order.created_at >= start, not_cancelled),
+        revenue_today=int(revenue or Decimal(0)),
+        new_orders=await count(Order.status == OrderStatus.NEW),
+        delivering=await count(Order.status == OrderStatus.DELIVERING),
+        pending_payment_checks=await count(
+            Order.payment_status == PaymentStatus.PENDING_CHECK, not_cancelled
+        ),
+        products_without_price=no_price or 0,
+    )
