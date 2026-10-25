@@ -20,10 +20,12 @@
 - [x] Kuryer uchun mobil ko'rinish: "Yetkazishlarim", Yandex Xarita, naqd pul; kuryer huquqlari cheklangan
 - [ ] Sentry, zaxira nusxalar (pg_dump), uptime monitoring
 
-## v0.3 — xodimlar (HR)
-- [ ] Davomat (kelish/ketish, bot orqali check-in)
-- [ ] Ish haqi: oklad + KPI (yetkazilgan buyurtma, sotuv bo'yicha)
-- [ ] Kundalik hisobot: kassa, yetkazishlar, xarajatlar
+## v0.3 — xodimlar (HR) va yo'riqnoma
+- [x] **Vazifalar** bo'limi: har xodim kirganda o'z ishini va uni qanday bajarishni (uz/ru qadamlar, maslahatlar) ko'radi. Shablonlar kodda (`services/tasks.py`) — yangi mijozlar uchun qayta ishlatiladi; bajarilganlari o'chmaydi (arxiv, qayta ochish), progress avtomatik
+- [x] Omborni to'ldirishga yordam: **Tez kiritish** jadvali (Enter bilan keyingi qator, toifalar bo'yicha progress, qoralama saqlanadi), CSV shablon/yuklash, yordamchilarni tayinlash, ommabop `POST /stock/bulk` (bitta tranzaksiya)
+- [x] Backend: davomat (kelish/ketish), ish haqi (oklad + kuryer KPI + mukofot/jarima/avans/to'lov), xarajatlar, kunlik hisobot
+- [ ] Interfeys: davomat (kelish/ketish tugmasi, oylik jadval), ish haqi ro'yxati va tuzatishlar, xarajat kiritish, kunlik hisobot, xodimda ish haqi shartlari
+- [ ] Bot orqali kelish/ketish (Telegram)
 
 ## v0.4 — ombor chuqurlashadi
 - [ ] Lotlar va FEFO (avval muddati yaqinlashgan chiqadi), muddat ogohlantirishi

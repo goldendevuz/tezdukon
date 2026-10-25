@@ -262,10 +262,10 @@ export function StockEntry() {
           </label>
         )}
         <div className="ml-auto flex gap-2">
-          <Button size="sm" variant="secondary" onClick={exportCsv} title={t("stockEntry.csvHelp")}>
+          <Button size="sm" variant="secondary" className="whitespace-nowrap" onClick={exportCsv} title={t("stockEntry.csvHelp")}>
             <Download className="size-4" /> {t("stockEntry.csvDownload")}
           </Button>
-          <Button size="sm" variant="secondary" onClick={() => fileInput.current?.click()} title={t("stockEntry.csvHelp")}>
+          <Button size="sm" variant="secondary" className="whitespace-nowrap" onClick={() => fileInput.current?.click()} title={t("stockEntry.csvHelp")}>
             <Upload className="size-4" /> {t("stockEntry.csvUpload")}
           </Button>
           <input
