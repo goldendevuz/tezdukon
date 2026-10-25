@@ -3,6 +3,7 @@ import clsx from "clsx";
 import {
   Boxes,
   LayoutDashboard,
+  CalendarCheck,
   ListChecks,
   LogOut,
   MoreHorizontal,
@@ -10,6 +11,8 @@ import {
   Moon,
   Package,
   ReceiptText,
+  Wallet,
+  BarChart3,
   Settings as SettingsIcon,
   Sun,
   Truck,
@@ -24,7 +27,7 @@ import { currentLocale, setLocale } from "../shared/i18n";
 import { getTheme, setTheme, type ThemeMode } from "../shared/theme";
 import { Logo } from "../shared/ui";
 import type { Task, User } from "../shared/types";
-import { isCourierOnly, useMe } from "./App";
+import { canSeeReports, isCourierOnly, useMe } from "./App";
 import { setTokens } from "./session";
 
 type NavItem = { to: string; key: string; icon: typeof Truck; end?: boolean; primary?: boolean };
@@ -36,15 +39,25 @@ const NAV: NavItem[] = [
   { to: "/orders", key: "orders", icon: ReceiptText, primary: true },
   { to: "/products", key: "products", icon: Package },
   { to: "/stock", key: "stock", icon: Boxes, primary: true },
+  { to: "/attendance", key: "attendance", icon: CalendarCheck, primary: true },
+  { to: "/payroll", key: "payroll", icon: Wallet },
+  { to: "/reports", key: "reports", icon: BarChart3 },
   { to: "/staff", key: "staff", icon: Users },
   { to: "/settings", key: "settings", icon: SettingsIcon },
 ];
 
 /** Kuryer roli bo'lsa "Yetkazishlarim" ko'rinadi; faqat kuryer bo'lsa — faqat shu va buyurtmalar. */
 function navFor(user: User): NavItem[] {
-  if (isCourierOnly(user)) return NAV.filter((n) => n.key === "deliveries" || n.key === "orders");
+  if (isCourierOnly(user)) return NAV.filter((n) => ["deliveries", "orders", "attendance", "payroll"].includes(n.key));
   const courier = user.roles.includes("courier");
-  return NAV.filter((n) => n.key !== "deliveries" || courier);
+  const admin = user.roles.includes("owner") || user.roles.includes("admin");
+  return NAV.filter((n) => {
+    if (n.key === "deliveries") return courier;
+    if (n.key === "reports") return canSeeReports(user);
+    // «Xodimlar» va «Sozlamalar» faqat ega/administrator uchun
+    if (["staff", "settings"].includes(n.key)) return admin;
+    return true;
+  });
 }
 
 const THEME_ICON = { light: Sun, dark: Moon, system: Monitor };

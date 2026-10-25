@@ -4,13 +4,16 @@ import { Navigate, Route, Routes } from "react-router";
 import type { Tenant, User } from "../shared/types";
 import { Spinner } from "../shared/ui";
 import { Shell } from "./Shell";
+import { Attendance } from "./pages/Attendance";
 import { Dashboard } from "./pages/Dashboard";
 import { Deliveries } from "./pages/Deliveries";
 import { Login } from "./pages/Login";
 import { NewOrder } from "./pages/NewOrder";
 import { OrderDetail } from "./pages/OrderDetail";
 import { Orders } from "./pages/Orders";
+import { Payroll } from "./pages/Payroll";
 import { Products } from "./pages/Products";
+import { Reports } from "./pages/Reports";
 import { Settings } from "./pages/Settings";
 import { Staff } from "./pages/Staff";
 import { Stock } from "./pages/Stock";
@@ -29,6 +32,11 @@ const MeContext = createContext<Me | null>(null);
 export function isCourierOnly(user: User): boolean {
   const managers = ["owner", "admin", "operator", "cashier"] as const;
   return user.roles.includes("courier") && !managers.some((r) => user.roles.includes(r));
+}
+
+/** Kunlik hisobot va xarajatlar: ega, administrator, kassir (backend `finance` bilan mos). */
+export function canSeeReports(user: User): boolean {
+  return (["owner", "admin", "cashier"] as const).some((r) => user.roles.includes(r));
 }
 
 export function useMe(): Me {
@@ -66,6 +74,9 @@ function Authenticated() {
           <Route path="stock" element={<Stock />} />
           <Route path="stock/entry" element={<StockEntry />} />
           <Route path="tasks" element={<Tasks />} />
+          <Route path="attendance" element={<Attendance />} />
+          <Route path="payroll" element={<Payroll />} />
+          <Route path="reports" element={canSeeReports(me.data.user) ? <Reports /> : <Navigate to="/" replace />} />
           <Route path="staff" element={<Staff />} />
           <Route path="settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/" replace />} />

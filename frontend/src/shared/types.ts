@@ -18,6 +18,8 @@ export interface Tenant {
   delivery_fee: number;
   min_order_total: number;
   allow_negative_stock: boolean;
+  work_days_per_month: number;
+  timezone: string;
 }
 
 export interface User {
@@ -166,4 +168,95 @@ export interface StockProgress {
   total: number;
   counted: number;
   categories: CategoryProgress[];
+}
+
+// ─── Davomat, ish haqi, hisobot ───────────────────────────────
+
+export interface AttendanceRecord {
+  id: number;
+  user_id: number;
+  work_date: string;
+  check_in: string | null;
+  check_out: string | null;
+  note: string | null;
+}
+
+export interface AttendanceToday {
+  work_date: string;
+  check_in: string | null;
+  check_out: string | null;
+}
+
+export interface SalaryTerms {
+  base_salary: number;
+  per_delivery_bonus: number;
+  revenue_percent: string;
+}
+
+export interface PayrollRow {
+  user_id: number;
+  full_name: string;
+  roles: Role[];
+  is_active: boolean;
+  terms: SalaryTerms;
+  days_worked: number;
+  hours_worked: number;
+  base_earned: number;
+  deliveries: number;
+  delivered_revenue: number;
+  kpi: number;
+  bonus: number;
+  penalty: number;
+  advance: number;
+  payout: number;
+  total_earned: number;
+  due: number;
+}
+
+export interface Payroll {
+  month: string;
+  work_days_per_month: number;
+  rows: PayrollRow[];
+  total_earned: number;
+  total_due: number;
+}
+
+export type PayrollKind = "bonus" | "penalty" | "advance" | "payout";
+
+export interface PayrollEntry {
+  id: number;
+  user_id: number;
+  month: string;
+  kind: PayrollKind;
+  amount: number;
+  note: string | null;
+  created_at: string;
+}
+
+export type ExpenseCategory = "fuel" | "salary" | "rent" | "packaging" | "repair" | "other";
+
+export interface Expense {
+  id: number;
+  spent_on: string;
+  category: ExpenseCategory;
+  amount: number;
+  note: string | null;
+  created_at: string;
+}
+
+export interface DailyReport {
+  date: string;
+  orders_created: number;
+  orders_cancelled: number;
+  delivered: number;
+  revenue_delivered: number;
+  cash_collected: number;
+  card_collected: number;
+  unpaid_delivered: number;
+  expenses_total: number;
+  net_cash: number;
+  expenses: Expense[];
+  couriers: { user_id: number | null; name: string | null; delivered: number; cash: number }[];
+  present: number;
+  staff_total: number;
 }

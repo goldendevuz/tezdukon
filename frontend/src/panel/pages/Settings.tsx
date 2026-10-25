@@ -19,6 +19,7 @@ export function Settings() {
     payment_card_holder: tenant.payment_card_holder ?? "",
     delivery_fee: String(tenant.delivery_fee),
     min_order_total: String(tenant.min_order_total),
+    work_days_per_month: String(tenant.work_days_per_month),
     allow_negative_stock: tenant.allow_negative_stock,
   });
 
@@ -30,6 +31,7 @@ export function Settings() {
         payment_card_holder: form.payment_card_holder || null,
         delivery_fee: Number(form.delivery_fee) || 0,
         min_order_total: Number(form.min_order_total) || 0,
+        work_days_per_month: Math.min(31, Math.max(1, Number(form.work_days_per_month) || 26)),
       }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["me"] }),
   });
@@ -63,6 +65,9 @@ export function Settings() {
             </Field>
             <Field label={t("settings.minOrder")}>
               <Input inputMode="numeric" value={form.min_order_total} onChange={set("min_order_total")} />
+            </Field>
+            <Field label={t("settings.workDays")} hint={t("settings.workDaysHint")}>
+              <Input inputMode="numeric" value={form.work_days_per_month} onChange={set("work_days_per_month")} />
             </Field>
           </div>
           <label className="flex items-center gap-2 text-sm">

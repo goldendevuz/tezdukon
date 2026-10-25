@@ -5,6 +5,7 @@ import { dateTime, money } from "../../shared/format";
 import type { Order, OrderStatus, Page } from "../../shared/types";
 import { Badge, Button, Card, Empty, Spinner, statusTone } from "../../shared/ui";
 import { useMe } from "../App";
+import { CheckInCard } from "../components/CheckInCard";
 import { api } from "../session";
 
 /** Yandex Xaritalar havolasi: koordinata bo'lsa — nuqta, bo'lmasa — manzil bo'yicha qidiruv. */
@@ -51,6 +52,7 @@ export function Deliveries() {
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-bold tracking-tight">{t("deliveries.title")}</h1>
+      <CheckInCard />
 
       <div className="grid grid-cols-3 gap-3">
         <Card className="p-4">

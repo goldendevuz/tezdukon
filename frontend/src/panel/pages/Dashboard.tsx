@@ -8,6 +8,7 @@ import { currentLocale } from "../../shared/i18n";
 import type { Dashboard as DashboardData, Order, Page, Task } from "../../shared/types";
 import { Button, Card, Spinner } from "../../shared/ui";
 import { useMe } from "../App";
+import { CheckInCard } from "../components/CheckInCard";
 import { OrderRow } from "../components/OrderRow";
 import { api } from "../session";
 import { ProgressBar } from "./Tasks";
@@ -39,6 +40,8 @@ export function Dashboard() {
       <h1 className="text-2xl font-bold tracking-tight">
         {t("dashboard.hello", { name: user.full_name.split(" ")[0] })}
       </h1>
+
+      <CheckInCard />
 
       {!s ? (
         <Spinner />

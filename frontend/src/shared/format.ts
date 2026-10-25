@@ -11,11 +11,14 @@ export function qty(value: string | number, unit: "pcs" | "kg"): string {
   return `${shown} ${i18n.t(unit === "kg" ? "common.kg" : "common.pcs")}`;
 }
 
+const UZ_MONTHS_SHORT = ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avg", "sen", "okt", "noy", "dek"];
+
+/** "25 okt, 23:25". O'zbekcha oy nomlari o'zimizda — brauzer `uz` lokali ishonchsiz ("M10" chiqarishi mumkin). */
 export function dateTime(iso: string): string {
-  return new Intl.DateTimeFormat(i18n.language === "ru" ? "ru-RU" : "uz-UZ", {
-    day: "2-digit",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(iso));
+  const d = new Date(iso);
+  if (i18n.language === "ru") {
+    return new Intl.DateTimeFormat("ru-RU", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }).format(d);
+  }
+  const time = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
+  return `${d.getDate()} ${UZ_MONTHS_SHORT[d.getMonth()]}, ${time}`;
 }
