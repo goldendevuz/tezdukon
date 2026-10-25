@@ -47,13 +47,18 @@ async def update_user(user_id: int, body: UserUpdate, session: Session, ctx: Sta
         raise HTTPException(status.HTTP_403_FORBIDDEN, "only_owner_can_edit_owner")
     if user.id == ctx.user.id and data.get("is_active") is False:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "cannot_deactivate_self")
+    if (phone := data.pop("phone", None)) is not None:
+        user.phone = normalize_phone(phone)
     if (password := data.pop("password", None)) is not None:
         user.password_hash = hash_password(password)
     if (roles := data.pop("roles", None)) is not None:
         user.roles = [r.value for r in roles]
     for k, v in data.items():
         setattr(user, k, v)
-    await session.commit()
+    try:
+        await session.commit()
+    except IntegrityError as e:
+        raise HTTPException(status.HTTP_409_CONFLICT, "phone_taken") from e
     return user
 
 

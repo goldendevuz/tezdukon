@@ -112,6 +112,10 @@ const uz = {
     negative: "Manfiy qoldiq",
   },
   staff: {
+    edit: "Tahrirlash",
+    newPassword: "Yangi parol",
+    newPasswordHint: "O'zgartirmaslik uchun bo'sh qoldiring",
+    phoneTaken: "Bu raqam boshqa xodimga tegishli",
     title: "Xodimlar",
     new: "Yangi xodim",
     fullName: "F.I.Sh.",

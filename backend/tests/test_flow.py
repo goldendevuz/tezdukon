@@ -176,3 +176,15 @@ async def test_catalog_import_idempotent():
         count = await s.scalar(select(func.count(Product.id)))
     assert first.created == 297 and second.updated == 297 and count == 297
     assert first.categories["sausage"] >= 30
+
+
+async def test_owner_can_change_staff_phone(client, owner):
+    tenant, staff = owner
+    await make_user(tenant, "+998905550001", [Role.COURIER])
+    users = (await client.get("/api/users", headers=staff)).json()
+    courier = next(u for u in users if u["phone"] == "+998905550001")
+    r = await client.patch(f"/api/users/{courier['id']}", json={"phone": "90 555 00 02"}, headers=staff)
+    assert r.status_code == 200 and r.json()["phone"] == "+998905550002"
+    await login(client, "+998905550002")
+    r = await client.patch(f"/api/users/{courier['id']}", json={"phone": "+998901112233"}, headers=staff)
+    assert r.status_code == 409
