@@ -24,6 +24,9 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-tezdukon}:${POSTGRES_PASSWORD:-tezdukon}@postgres:5432/${POSTGRES_DB:-tezdukon}
+      MEDIA_ROOT: /app/media
+    volumes:
+      - media_data:/app/media
     depends_on:
       postgres:
         condition: service_healthy
@@ -59,3 +62,4 @@ services:
 
 volumes:
   postgres_data:
+  media_data:

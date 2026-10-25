@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { Eye, EyeOff, Package, Plus, Search } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { Eye, EyeOff, ImagePlus, Loader2, Package, Plus, Search, X } from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { money, qty } from "../../shared/format";
@@ -112,8 +112,13 @@ export function Products() {
                 {products.data.items.map((p) => (
                   <tr key={p.id} className={clsx(!p.show_in_shop && "opacity-55")}>
                     <td className="px-4 py-2.5">
-                      <p className="font-medium">{pick(p)}</p>
-                      {p.barcode && <p className="tabular text-xs text-zinc-400">{p.barcode}</p>}
+                      <div className="flex items-center gap-3">
+                        <ProductImage product={p} />
+                        <div className="min-w-0">
+                          <p className="font-medium">{pick(p)}</p>
+                          {p.barcode && <p className="tabular text-xs text-zinc-400">{p.barcode}</p>}
+                        </div>
+                      </div>
                     </td>
                     <td className="hidden px-4 py-2.5 text-zinc-500 md:table-cell">{catName(p.category_id)}</td>
                     <td
@@ -144,6 +149,76 @@ export function Products() {
           </div>
         )}
       </Card>
+    </div>
+  );
+}
+
+/** Rasm: bosilsa fayl tanlanadi va yuklanadi (backend WebP'ga o'giradi); x — o'chirish. */
+function ProductImage({ product }: { product: Product }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const input = useRef<HTMLInputElement>(null);
+  const [error, setError] = useState(false);
+  const done = () => qc.invalidateQueries({ queryKey: ["products"] });
+
+  const upload = useMutation({
+    mutationFn: (file: File) => {
+      const form = new FormData();
+      form.append("file", file);
+      return api.upload<Product>(`/api/products/${product.id}/image`, form);
+    },
+    onSuccess: () => {
+      setError(false);
+      done();
+    },
+    onError: () => setError(true),
+  });
+  const remove = useMutation({
+    mutationFn: () => api.delete<Product>(`/api/products/${product.id}/image`),
+    onSuccess: done,
+  });
+
+  return (
+    <div className="group relative size-11 shrink-0">
+      <button
+        type="button"
+        title={t("products.uploadImage")}
+        onClick={() => input.current?.click()}
+        className={clsx(
+          "flex size-11 items-center justify-center overflow-hidden rounded-xl ring-1 transition",
+          error ? "ring-red-400" : "ring-zinc-200 hover:ring-brand-400 dark:ring-ink-700",
+          !product.image_url && "bg-zinc-50 text-zinc-400 dark:bg-ink-800",
+        )}
+      >
+        {upload.isPending ? (
+          <Loader2 className="size-4 animate-spin" />
+        ) : product.image_url ? (
+          <img src={product.image_url} alt="" loading="lazy" className="size-full object-cover" />
+        ) : (
+          <ImagePlus className="size-4" />
+        )}
+      </button>
+      {product.image_url && !upload.isPending && (
+        <button
+          type="button"
+          title={t("products.removeImage")}
+          onClick={() => remove.mutate()}
+          className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-ink-950 text-white sm:hidden sm:group-hover:flex"
+        >
+          <X className="size-3" />
+        </button>
+      )}
+      <input
+        ref={input}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) upload.mutate(file);
+          e.target.value = "";
+        }}
+      />
     </div>
   );
 }

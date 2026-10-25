@@ -65,7 +65,7 @@ async def create_movement(body: MovementIn, session: Session, ctx: StaffCtx = ke
         delta = body.qty - current
     else:
         if body.qty <= 0:
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "qty_must_be_positive")
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "qty_must_be_positive")
         delta = body.qty if body.kind == MovementKind.RECEIPT else -body.qty
 
     try:

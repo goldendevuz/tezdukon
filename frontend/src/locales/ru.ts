@@ -105,6 +105,8 @@ const ru: Messages = {
     submit: "Сохранить заказ · {{total}}",
   },
   products: {
+    uploadImage: "Загрузить фото (JPG, PNG, WebP, до 8 МБ)",
+    removeImage: "Удалить фото",
     title: "Товары",
     count: "{{n}} товаров",
     name: "Название",

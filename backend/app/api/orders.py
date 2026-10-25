@@ -150,7 +150,7 @@ async def patch_order(
     if "courier_id" in data and data["courier_id"] is not None:
         courier = await session.get(User, data["courier_id"])
         if courier is None or courier.tenant_id != ctx.tenant.id:
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "bad_courier")
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "bad_courier")
     for k, v in data.items():
         setattr(order, k, v)
     await session.commit()

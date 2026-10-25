@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     public_url: str = "http://localhost:5173"
     cors_origins: list[str] = ["http://localhost:5173"]
 
+    # Yuklangan fayllar (mahsulot rasmlari); production'da Docker volume
+    media_root: str = "media"
+
     # Telegram initData necha soniyagacha amal qiladi
     tg_init_data_ttl: int = 60 * 60 * 24
 

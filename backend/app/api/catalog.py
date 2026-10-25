@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, File, HTTPException, Query, UploadFile, status
 from sqlalchemy import func, or_, select
 
 from app.api.deps import Session, Staff, StaffCtx, require_roles
@@ -12,6 +12,7 @@ from app.schemas import (
     ProductOut,
     ProductPatch,
 )
+from app.services.media import MAX_UPLOAD_BYTES, ImageError, delete_media, save_product_image
 
 router = APIRouter(prefix="/api", tags=["catalog"])
 editor = require_roles(Role.ADMIN, Role.WAREHOUSE)
@@ -101,7 +102,7 @@ async def _check_refs(session: Session, ctx: StaffCtx, category_id: int | None, 
         if ref is not None:
             obj = await session.get(model, ref)
             if obj is None or obj.tenant_id != ctx.tenant.id:
-                raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "bad_reference")
+                raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "bad_reference")
 
 
 @router.post("/products", response_model=ProductOut, status_code=201)
@@ -121,4 +122,29 @@ async def update_product(product_id: int, body: ProductPatch, session: Session, 
     for k, v in data.items():
         setattr(p, k, v)
     await session.commit()
+    return p
+
+
+@router.post("/products/{product_id}/image", response_model=ProductOut)
+async def upload_product_image(
+    product_id: int, session: Session, file: UploadFile = File(...), ctx: StaffCtx = editor
+):
+    p = await _get_product(session, ctx, product_id)
+    data = await file.read(MAX_UPLOAD_BYTES + 1)
+    try:
+        url = save_product_image(ctx.tenant.id, data)
+    except ImageError as e:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(e)) from e
+    old, p.image_url = p.image_url, url
+    await session.commit()
+    delete_media(old)
+    return p
+
+
+@router.delete("/products/{product_id}/image", response_model=ProductOut)
+async def delete_product_image(product_id: int, session: Session, ctx: StaffCtx = editor):
+    p = await _get_product(session, ctx, product_id)
+    old, p.image_url = p.image_url, None
+    await session.commit()
+    delete_media(old)
     return p
