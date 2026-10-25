@@ -1,0 +1,380 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===== DIZAYN TOKENLARI (BogchaCRM design system) ===== */
+:root {
+  /* Google-product uslubi — och fon, oq sidebar, Google ko'k accent */
+  --bg: oklch(0.975 0.002 260);
+  --bg-card: oklch(1 0 0);
+
+  --sidebar-bg: oklch(1 0 0);
+  --sidebar-hover: oklch(0.955 0.003 260);
+  --sidebar-active: oklch(0.93 0.045 262);
+  --sidebar-active-text: oklch(0.5 0.16 262);
+  --sidebar-text: oklch(0.42 0.008 260);
+  --sidebar-label: oklch(0.56 0.008 260);
+  --sidebar-border: oklch(0.92 0.003 260);
+
+  --text-primary: oklch(0.22 0.01 260);
+  --text-secondary: oklch(0.48 0.012 260);
+  --text-muted: oklch(0.62 0.01 260);
+  --border: oklch(0.92 0.004 260);
+
+  --accent: oklch(0.55 0.16 262);
+  --accent-light: oklch(0.93 0.045 262);
+  --accent-hover: oklch(0.48 0.17 262);
+
+  --success: oklch(0.65 0.17 155);
+  --success-light: oklch(0.92 0.04 155);
+  --warning: oklch(0.78 0.15 80);
+  --warning-light: oklch(0.95 0.04 80);
+  --danger: oklch(0.6 0.22 25);
+  --danger-light: oklch(0.93 0.04 25);
+  --info: oklch(0.65 0.15 240);
+  --info-light: oklch(0.93 0.03 240);
+  --purple: oklch(0.58 0.2 300);
+  --purple-light: oklch(0.92 0.05 300);
+
+  --shadow-sm: 0 1px 2px oklch(0.2 0.02 260 / 0.05);
+  --shadow-md: 0 4px 12px oklch(0.2 0.02 260 / 0.08);
+  --shadow-lg: 0 8px 30px oklch(0.2 0.02 260 / 0.12);
+  --shadow-xl: 0 20px 60px oklch(0.2 0.02 260 / 0.15);
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    font-size: 15px;
+  }
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    text-wrap: pretty;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 {
+    letter-spacing: -0.02em;
+  }
+}
+
+/* ===== KOMPONENT KLASSLARI ===== */
+@layer components {
+  /* KPI karta */
+  .kpi-card {
+    @apply bg-white border border-gray-200 rounded-2xl p-5 transition-all duration-200;
+  }
+  .kpi-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+  .kpi-value {
+    @apply text-3xl font-extrabold leading-none mb-1.5;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+  }
+  .kpi-label {
+    @apply text-sm font-medium;
+    color: var(--text-muted);
+  }
+  .kpi-icon {
+    @apply w-11 h-11 rounded-xl flex items-center justify-center shrink-0;
+  }
+
+  /* Tugmalar */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+    background: var(--accent);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold border border-gray-200 bg-white transition-colors;
+    color: var(--text-secondary);
+  }
+  .btn-secondary:hover {
+    background: var(--bg);
+  }
+
+  /* Filter tugmasi */
+  .filter-btn {
+    @apply px-4 py-2 rounded-lg border border-gray-200 bg-white text-sm font-medium transition-colors;
+    color: var(--text-secondary);
+  }
+  .filter-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .filter-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    @apply text-white;
+  }
+
+  /* Status badge */
+  .status-badge {
+    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold;
+  }
+  .status-badge .dot {
+    @apply w-1.5 h-1.5 rounded-full;
+  }
+  .status-badge.active { background: var(--success-light); color: var(--success); }
+  .status-badge.active .dot { background: var(--success); }
+  .status-badge.pending { background: var(--warning-light); color: oklch(0.55 0.12 80); }
+  .status-badge.pending .dot { background: var(--warning); }
+  .status-badge.inactive { background: var(--danger-light); color: var(--danger); }
+  .status-badge.inactive .dot { background: var(--danger); }
+  .status-badge.info { background: var(--info-light); color: var(--info); }
+  .status-badge.info .dot { background: var(--info); }
+
+  /* Ma'lumot jadvali */
+  .data-table {
+    @apply w-full bg-white border border-gray-200 rounded-2xl overflow-hidden;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .data-table thead th {
+    @apply px-4 py-3.5 text-left text-xs font-semibold uppercase border-b border-gray-200;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    background: var(--bg);
+  }
+  .data-table tbody td {
+    @apply px-4 py-3.5 text-sm border-b border-gray-200 align-middle;
+  }
+  .data-table tbody tr {
+    @apply transition-colors;
+  }
+  .data-table tbody tr:hover {
+    background: oklch(0.975 0.005 260);
+  }
+  .data-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  /* Input */
+  .ds-input {
+    @apply w-full px-3.5 py-2.5 border border-gray-200 rounded-lg text-sm bg-white transition-all outline-none;
+    color: var(--text-primary);
+  }
+  .ds-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-light);
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    @apply h-1.5 rounded-full overflow-hidden mt-2;
+    background: var(--bg);
+  }
+  .progress-fill {
+    @apply h-full rounded-full transition-all duration-1000;
+  }
+}
+
+@layer utilities {
+  .line-clamp-2 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .shadow-ds-sm { box-shadow: var(--shadow-sm); }
+  .shadow-ds-md { box-shadow: var(--shadow-md); }
+  .shadow-ds-lg { box-shadow: var(--shadow-lg); }
+  .shadow-ds-xl { box-shadow: var(--shadow-xl); }
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: oklch(0.8 0.01 260); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: oklch(0.7 0.01 260); }
+
+/* ===== ANIMATSIYALAR ===== */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-fade-in { animation: fadeIn 0.2s ease; }
+.animate-slide-up { animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+@keyframes tipIn {
+  from { opacity: 0; transform: translateY(-50%) translateX(-8px); }
+  to { opacity: 1; transform: translateY(-50%) translateX(0); }
+}
+.animate-tip { animation: tipIn 0.16s cubic-bezier(0.4, 0, 0.2, 1); }
+
+/* ===== TUNGI MAVZU (dark) — butun ilova uchun ===== */
+:root.dark {
+  --bg: oklch(0.155 0.014 260);
+  --bg-card: oklch(0.225 0.016 260);
+  --text-primary: oklch(0.96 0.004 260);
+  --text-secondary: oklch(0.72 0.012 260);
+  --text-muted: oklch(0.6 0.012 260);
+  --border: oklch(0.32 0.018 260);
+  /* Sidebar — tungi mavzuda kontentdan biroz to'qroq, uyg'un */
+  --sidebar-bg: oklch(0.15 0.012 260);
+  --sidebar-hover: oklch(0.22 0.02 260);
+  --sidebar-active: oklch(0.3 0.09 262);
+  --sidebar-active-text: oklch(0.85 0.11 262);
+  --sidebar-text: oklch(0.74 0.012 260);
+  --sidebar-label: oklch(0.55 0.015 260);
+  --sidebar-border: oklch(0.26 0.018 260);
+  --accent: oklch(0.65 0.15 262);
+  --accent-light: oklch(0.34 0.07 262);
+  --accent-hover: oklch(0.72 0.14 262);
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.4);
+  --shadow-md: 0 4px 12px oklch(0 0 0 / 0.45);
+  --shadow-lg: 0 8px 30px oklch(0 0 0 / 0.5);
+  --shadow-xl: 0 20px 60px oklch(0 0 0 / 0.55);
+}
+.dark body { background: var(--bg); color: var(--text-primary); }
+
+/* Fon ranglari — ochiq→to'q tartibi saqlanadi (white = eng yorqin, elevated) */
+.dark .bg-white { background-color: oklch(0.235 0.016 260) !important; }
+.dark .bg-gray-50 { background-color: oklch(0.2 0.016 260) !important; }
+.dark .bg-gray-50\/70, .dark .bg-gray-50\/60, .dark .bg-gray-50\/50 { background-color: oklch(0.2 0.016 260 / 0.55) !important; }
+.dark .bg-gray-100 { background-color: oklch(0.185 0.015 260) !important; }
+.dark .bg-gray-200 { background-color: oklch(0.32 0.02 260) !important; }
+.dark .bg-gray-200\/70, .dark .bg-gray-200\/60 { background-color: oklch(0.34 0.02 260 / 0.7) !important; }
+.dark .bg-primary-50, .dark .bg-primary-50\/50, .dark .bg-primary-50\/60 { background-color: oklch(0.34 0.07 270 / 0.45) !important; }
+.dark .bg-primary-100 { background-color: oklch(0.4 0.09 270 / 0.55) !important; }
+.dark .hover\:bg-gray-50:hover, .dark .hover\:bg-gray-100:hover { background-color: oklch(0.22 0.017 260) !important; }
+
+/* Matn ranglari */
+.dark .text-gray-900 { color: oklch(0.96 0.004 260) !important; }
+.dark .text-gray-800 { color: oklch(0.92 0.006 260) !important; }
+.dark .text-gray-700 { color: oklch(0.86 0.008 260) !important; }
+.dark .text-gray-600 { color: oklch(0.78 0.01 260) !important; }
+.dark .text-gray-500 { color: oklch(0.68 0.012 260) !important; }
+.dark .text-gray-400 { color: oklch(0.6 0.012 260) !important; }
+.dark .text-gray-300 { color: oklch(0.5 0.015 260) !important; }
+.dark .text-primary-700 { color: oklch(0.82 0.1 270) !important; }
+
+/* Chegaralar */
+.dark .border-gray-100 { border-color: oklch(0.3 0.02 260) !important; }
+.dark .border-gray-200 { border-color: oklch(0.34 0.02 260) !important; }
+.dark .border-gray-300 { border-color: oklch(0.4 0.02 260) !important; }
+.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]) { border-color: oklch(0.3 0.02 260) !important; }
+.dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]) { border-color: oklch(0.34 0.02 260) !important; }
+.dark .placeholder\:text-gray-300::placeholder, .dark .placeholder\:text-gray-400::placeholder { color: oklch(0.5 0.015 260) !important; }
+/* Inputlar */
+.dark input, .dark select, .dark textarea { background-color: oklch(0.2 0.016 260); color: var(--text-primary); }
+.dark input::placeholder, .dark textarea::placeholder { color: oklch(0.5 0.015 260); }
+
+/* ===== Filled-subtle FORMA inputlari (Notion uslubi) =====
+   Faqat <form> ichidagi maydonlar: tinch holatда yengil fon + bordersiz,
+   focus/hoverда aniqlashadi. Qidiruv/filtr inputlariga tegmaydi. */
+form input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+form select,
+form textarea {
+  background-color: oklch(0.965 0.004 260);
+  border-color: transparent;
+  transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+form input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):hover,
+form select:hover,
+form textarea:hover {
+  background-color: oklch(0.94 0.005 260);
+}
+form input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+form select:focus,
+form textarea:focus {
+  background-color: var(--bg-card);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px oklch(0.55 0.18 270 / 0.16);
+  outline: none;
+}
+/* Dark rejim */
+.dark form input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+.dark form select,
+.dark form textarea {
+  background-color: oklch(0.19 0.014 260);
+  border-color: transparent;
+}
+.dark form input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):hover,
+.dark form select:hover,
+.dark form textarea:hover {
+  background-color: oklch(0.22 0.016 260);
+}
+.dark form input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+.dark form select:focus,
+.dark form textarea:focus {
+  background-color: oklch(0.27 0.017 260);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px oklch(0.6 0.18 270 / 0.25);
+}
+.dark .hover\:bg-primary-50\/40:hover, .dark .hover\:bg-primary-50:hover { background-color: oklch(0.34 0.07 270 / 0.4) !important; }
+.dark .hover\:bg-blue-50:hover, .dark .hover\:bg-sky-50:hover { background-color: oklch(0.4 0.1 250 / 0.35) !important; }
+.dark .hover\:bg-green-50:hover, .dark .hover\:bg-emerald-50:hover { background-color: oklch(0.5 0.1 155 / 0.28) !important; }
+.dark .hover\:bg-red-50:hover, .dark .hover\:bg-rose-50:hover { background-color: oklch(0.5 0.14 25 / 0.28) !important; }
+
+/* ── Semantik rangli tintlar (badge, kartalar) dark uchun ── */
+/* Yashil (success) */
+.dark .bg-green-50, .dark .bg-green-100, .dark .bg-emerald-50, .dark .bg-emerald-100 { background-color: oklch(0.55 0.11 155 / 0.16) !important; }
+.dark .text-green-600, .dark .text-green-700, .dark .text-emerald-600, .dark .text-emerald-700 { color: oklch(0.8 0.14 155) !important; }
+.dark .border-green-200, .dark .border-emerald-200 { border-color: oklch(0.55 0.11 155 / 0.35) !important; }
+/* Qizil / rose (danger) */
+.dark .bg-red-50, .dark .bg-red-100, .dark .bg-rose-50, .dark .bg-rose-100 { background-color: oklch(0.55 0.16 25 / 0.16) !important; }
+.dark .text-red-600, .dark .text-red-700, .dark .text-rose-600, .dark .text-rose-700 { color: oklch(0.76 0.16 25) !important; }
+.dark .border-red-200, .dark .border-rose-200 { border-color: oklch(0.55 0.16 25 / 0.35) !important; }
+/* Sariq / amber (warning) */
+.dark .bg-amber-50, .dark .bg-amber-100, .dark .bg-yellow-50, .dark .bg-yellow-100 { background-color: oklch(0.6 0.11 80 / 0.16) !important; }
+.dark .text-amber-600, .dark .text-amber-700, .dark .text-yellow-600, .dark .text-yellow-700 { color: oklch(0.84 0.14 85) !important; }
+.dark .border-amber-200, .dark .border-yellow-200 { border-color: oklch(0.6 0.11 80 / 0.35) !important; }
+/* Ko'k (info) */
+.dark .bg-blue-50, .dark .bg-blue-100, .dark .bg-sky-50, .dark .bg-sky-100 { background-color: oklch(0.55 0.13 250 / 0.18) !important; }
+.dark .text-blue-600, .dark .text-blue-700, .dark .text-sky-600, .dark .text-sky-700 { color: oklch(0.8 0.11 250) !important; }
+.dark .border-blue-200, .dark .border-sky-200 { border-color: oklch(0.55 0.13 250 / 0.35) !important; }
+/* Binafsha (purple) */
+.dark .bg-purple-50, .dark .bg-purple-100, .dark .bg-violet-50, .dark .bg-violet-100 { background-color: oklch(0.55 0.14 300 / 0.18) !important; }
+.dark .text-purple-600, .dark .text-purple-700, .dark .text-violet-600, .dark .text-violet-700 { color: oklch(0.82 0.13 300) !important; }
+/* Yarim-shaffof semantik tintlar (bg-*-50/50, /60, /40) — tungi rejimda ochiq fon "yuvilib" ketmasin */
+.dark .bg-green-50\/50, .dark .bg-green-50\/60, .dark .bg-green-50\/70, .dark .bg-emerald-50\/50, .dark .bg-emerald-50\/60 { background-color: oklch(0.55 0.11 155 / 0.14) !important; }
+.dark .bg-red-50\/50, .dark .bg-red-50\/60, .dark .bg-red-50\/70, .dark .bg-rose-50\/50, .dark .bg-rose-50\/60 { background-color: oklch(0.55 0.16 25 / 0.14) !important; }
+.dark .bg-amber-50\/50, .dark .bg-amber-50\/60, .dark .bg-amber-50\/70, .dark .bg-yellow-50\/50, .dark .bg-yellow-50\/60 { background-color: oklch(0.6 0.11 80 / 0.14) !important; }
+.dark .bg-blue-50\/50, .dark .bg-blue-50\/60, .dark .bg-blue-50\/70, .dark .bg-sky-50\/50, .dark .bg-sky-50\/60 { background-color: oklch(0.55 0.13 250 / 0.16) !important; }
+.dark .bg-purple-50\/50, .dark .bg-purple-50\/60, .dark .bg-violet-50\/50, .dark .bg-violet-50\/60 { background-color: oklch(0.55 0.14 300 / 0.16) !important; }
+.dark .bg-primary-50\/40, .dark .bg-primary-50\/70 { background-color: oklch(0.34 0.07 270 / 0.4) !important; }
+/* Ochiq semantik chegaralar (border-*-100) — tungi rejimda ko'rinmas oq chiziq bo'lib qolmasin */
+.dark .border-green-100, .dark .border-emerald-100 { border-color: oklch(0.55 0.11 155 / 0.3) !important; }
+.dark .border-red-100, .dark .border-rose-100 { border-color: oklch(0.55 0.16 25 / 0.3) !important; }
+.dark .border-amber-100, .dark .border-yellow-100 { border-color: oklch(0.6 0.11 80 / 0.3) !important; }
+.dark .border-blue-100, .dark .border-sky-100 { border-color: oklch(0.55 0.13 250 / 0.3) !important; }
+.dark .border-purple-100, .dark .border-violet-100 { border-color: oklch(0.55 0.14 300 / 0.3) !important; }
+.dark .border-primary-100 { border-color: oklch(0.4 0.09 270 / 0.45) !important; }
+.dark .hover\:bg-amber-50:hover, .dark .hover\:bg-yellow-50:hover { background-color: oklch(0.6 0.11 80 / 0.24) !important; }
+.dark .hover\:bg-purple-50:hover, .dark .hover\:bg-violet-50:hover { background-color: oklch(0.55 0.14 300 / 0.24) !important; }
+/* Fokus ring va soyalar biroz kuchsizroq */
+.dark .shadow-sm, .dark .shadow, .dark .shadow-md { box-shadow: 0 2px 8px oklch(0 0 0 / 0.4) !important; }
+
+/* ── Analitik panel — neon "analytics hub" uslubi (faqat shu panel, dark rejimda glow) ── */
+.analytics-hub .recharts-cartesian-grid line { opacity: 0.5; }
+.dark .analytics-hub .recharts-line-curve,
+.dark .analytics-hub .recharts-area-curve { filter: drop-shadow(0 0 6px rgba(120, 200, 255, 0.45)); }
+.dark .analytics-hub svg polyline { filter: drop-shadow(0 0 4px rgba(120, 200, 255, 0.5)); }
+.dark .analytics-hub .recharts-sector { filter: drop-shadow(0 0 5px rgba(120, 200, 255, 0.3)); }
+.dark .analytics-hub .recharts-bar-rectangle path { filter: drop-shadow(0 0 4px rgba(120, 200, 255, 0.2)); }
+/* Dark kartalar biroz shishasimon-navy ohangda */
+.dark .analytics-hub .rounded-2xl.bg-white { background-image: linear-gradient(160deg, rgba(255,255,255,0.035), rgba(255,255,255,0) 55%); }
+
+/* Chop etish / PDF — faqat kontent (dashboard) chiqadi, sidebar/topbar yashiriladi */
+@media print {
+  aside, header, .no-print { display: none !important; }
+  main { overflow: visible !important; height: auto !important; }
+  html, body { background: #fff !important; }
+  .recharts-responsive-container { page-break-inside: avoid; }
+  .print-grid { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 12px !important; }
+}
