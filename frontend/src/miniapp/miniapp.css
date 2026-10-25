@@ -20,6 +20,12 @@
   }
 }
 
+/* Scrollbar Telegram mavzusiga moslashadi */
+:root {
+  --sb-thumb: color-mix(in srgb, var(--mx-hint) 45%, transparent);
+  --sb-thumb-hover: color-mix(in srgb, var(--mx-accent) 70%, transparent);
+}
+
 body {
   background: var(--mx-bg2);
   color: var(--mx-text);
