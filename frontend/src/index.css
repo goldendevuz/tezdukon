@@ -26,7 +26,41 @@
   --color-mist: #f4f3f8;
 }
 
+/* Scrollbar: ingichka, yumaloq, mavzuga mos. Standart xususiyatlar (Chrome 121+, Firefox, Safari 18.2+),
+   eski brauzerlar uchun -webkit- variant. Mini App o'z rangini --sb-thumb orqali beradi. */
+:root {
+  --sb-thumb: color-mix(in srgb, var(--color-zinc-500) 45%, transparent);
+  --sb-thumb-hover: color-mix(in srgb, var(--color-brand-500) 75%, transparent);
+}
+.dark {
+  --sb-thumb: color-mix(in srgb, var(--color-zinc-400) 35%, transparent);
+  --sb-thumb-hover: color-mix(in srgb, var(--color-brand-400) 80%, transparent);
+}
+
 @layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--sb-thumb) transparent;
+  }
+  @supports not (scrollbar-color: auto) {
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--sb-thumb);
+      border: 3px solid transparent;
+      border-radius: 999px;
+      background-clip: content-box;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--sb-thumb-hover);
+      background-clip: content-box;
+    }
+  }
   html {
     -webkit-tap-highlight-color: transparent;
     text-rendering: optimizeLegibility;
