@@ -1,0 +1,48 @@
+@import "tailwindcss";
+@import "@fontsource-variable/manrope";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tezdukon brend tokenlari (brendbuk: binafsha → moviy gradient, to'q fon #0B0914) */
+@theme {
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #f3f0ff;
+  --color-brand-100: #e7e1fd;
+  --color-brand-200: #cfc4fb;
+  --color-brand-300: #ae9cf7;
+  --color-brand-400: #8d71f0;
+  --color-brand-500: #6849e4;
+  --color-brand-600: #5638cc;
+  --color-brand-700: #462ca6;
+  --color-brand-800: #392684;
+  --color-brand-900: #2d2066;
+  --color-ocean-500: #1784bc;
+
+  --color-ink-950: #0b0914;
+  --color-ink-900: #14111f;
+  --color-ink-800: #1e1a2d;
+  --color-ink-700: #2b2640;
+  --color-mist: #f4f3f8;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-mist font-sans text-ink-950 antialiased dark:bg-ink-950 dark:text-zinc-100;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+}
+
+@utility bg-brand-gradient {
+  background-image: linear-gradient(135deg, #7b3fe8 0%, #4f5bdb 55%, #1593b8 100%);
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}

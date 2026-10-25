@@ -61,6 +61,9 @@ CATEGORY_RULES: list[tuple[str, str, str, tuple[str, ...]]] = [
     ("dairy", "Sut mahsulotlari", "Молочные продукты", ()),
 ]
 
+#: Do'konda toifalar tartibi (aniqlash tartibidan farq qiladi)
+DISPLAY_ORDER = ["dairy", "cheese", "sausage", "drinks", "snacks", "cakes", "other"]
+
 #: Nomda uchrasa — brend (ustunlik bilan)
 NAME_BRANDS = {
     "azizon": "Azizon",
@@ -133,10 +136,10 @@ async def import_csv(session: AsyncSession, tenant: Tenant, path: str | Path) ->
     existing_cats = {
         c.name_ru: c for c in await session.scalars(select(Category).where(Category.tenant_id == tenant.id))
     }
-    for sort, (key, uz, ru, _) in enumerate(CATEGORY_RULES):
+    for key, uz, ru, _ in CATEGORY_RULES:
         cat = existing_cats.get(ru)
         if cat is None:
-            cat = Category(tenant_id=tenant.id, name_uz=uz, name_ru=ru, sort=sort * 10)
+            cat = Category(tenant_id=tenant.id, name_uz=uz, name_ru=ru, sort=DISPLAY_ORDER.index(key) * 10)
             session.add(cat)
         cats[key] = cat
 

@@ -1,0 +1,51 @@
+# Tezdukon — roadmap
+
+## ✅ v0.1 (shu branch)
+- Multi-tenant model: tenant (o'z boti bilan), ko'p rolli xodimlar, B2C mijozlar
+- Katalog: toifa, brend, mahsulot, kg/dona, narx; DoctorSales CSV importi (297 SKU)
+- Ombor: kirim (tannarx, yaroqlilik muddati), hisobdan chiqarish, inventarizatsiya, harakatlar jurnali
+- Buyurtma: Mini App → tasdiqlash (ombordan chiqarish) → kuryer → yetkazildi / bekor (qaytarish)
+- To'lov: naqd yoki kartaga o'tkazma; chek surati botga → panelda ko'rish va tasdiqlash
+- Bot: ko'p tenantli webhook, bildirishnomalar (xodim, mijoz, kuryer), xodimni deep-link orqali bog'lash
+- Panel: bosh sahifa, buyurtmalar, mahsulotlar (narxni joyida tahrirlash), ombor, xodimlar, sozlamalar; uz/ru, yorug'/qorong'i mavzu, mobil
+- Landing: SEO meta, OG rasm, JSON-LD, sitemap, robots
+
+## v0.2 — dadamning biznesida ishga tushirish (pilot)
+- [ ] Server + domen + HTTPS; `@AzizonQuqonBot` tokenini ulash
+- [ ] Barcha mahsulotlarga narx; boshlang'ich inventarizatsiya
+- [ ] Mahsulot rasmlari (yuklash + S3-ga mos saqlash)
+- [ ] Mahsulot nomlarining o'zbekcha tarjimasi (AI yordamida, keyin qo'lda tekshiriladi)
+- [ ] Operator panelda telefon orqali buyurtma kiritadi (API tayyor, UI kerak)
+- [ ] Kuryer uchun mobil ko'rinish: "mening yetkazishlarim", manzil xaritada, naqd pul yig'ilishi
+- [ ] Sentry, zaxira nusxalar (pg_dump), uptime monitoring
+
+## v0.3 — xodimlar (HR)
+- [ ] Davomat (kelish/ketish, bot orqali check-in)
+- [ ] Ish haqi: oklad + KPI (yetkazilgan buyurtma, sotuv bo'yicha)
+- [ ] Kundalik hisobot: kassa, yetkazishlar, xarajatlar
+
+## v0.4 — ombor chuqurlashadi
+- [ ] Lotlar va FEFO (avval muddati yaqinlashgan chiqadi), muddat ogohlantirishi
+- [ ] Kam qoldiq chegarasi, "necha kunga yetadi" (sotuv tezligidan), qayta buyurtma ro'yxati
+- [ ] Yetkazib beruvchilar va xarid buyurtmalari
+- [ ] Inventarizatsiya hisobotlari (kamomad/ortiqcha, tannarx bo'yicha)
+- [ ] Shtrix-kod skaneri (USB va telefon kamerasi)
+
+## v0.5 — POS
+- [ ] Kassa ekrani: tez qidiruv, shtrix-kod, aralash to'lov, qaytim
+- [ ] Offline navbat (sotuv yo'qolmaydi, aloqa tiklanganda bir marta yuboriladi)
+- [ ] Qaytarishni alohida manfiy chek sifatida yozish (asl chek o'zgarmaydi), kassa smenasi
+- [ ] 80 mm termal chek
+
+## v1.0 — SaaS (startup)
+- [ ] O'z-o'zidan ro'yxatdan o'tish: @tez_dukon_bot → tenant yaratish → bot tokenini ulash (5 daqiqa)
+- [ ] Tarif rejalar, bepul sinov, obuna to'lovi
+- [ ] Click / Payme / Uzum onlayn to'lov
+- [ ] AI: mahsulot ta'riflari, tarjimalar
+- [ ] Subdomenlar: `<slug>.tezdukon.uz` — ochiq veb-vitrina (SEO), wildcard DNS va TLS
+- [ ] Menyu (kafe/restoran) va bron rejimlari
+- [ ] Desktop (Tauri) va mobil ilovalar (Capacitor yoki Tauri mobile) — React kodi qayta ishlatiladi
+- [ ] Soliq: fiskal chek / ESF integratsiyasi
+
+## UX g'oyalari manbasi
+Puter `inventory`, `pos`, `crm` namunalari: FEFO lotlar, kunlik sotuv tezligi, take-out savat, offline outbox, hold/resume, Cmd+K qidiruv, saqlangan filtrlar.

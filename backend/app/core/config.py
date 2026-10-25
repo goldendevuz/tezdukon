@@ -22,6 +22,10 @@ class Settings(BaseSettings):
     # Telegram initData necha soniyagacha amal qiladi
     tg_init_data_ttl: int = 60 * 60 * 24
 
+    # Tezdukon'ning o'z boti (@tez_dukon_bot) va platforma administratorlari (Telegram ID)
+    platform_bot_token: str | None = None
+    platform_admin_ids: list[int] = []
+
 
 @lru_cache
 def get_settings() -> Settings:

@@ -5,6 +5,7 @@ Boshqaruv buyruqlari:
     uv run python -m app.cli set-bot <slug> <bot_token>          # token + webhook o'rnatadi
     uv run python -m app.cli import-catalog <slug> data/catalog_azizon_quqon.csv
     uv run python -m app.cli polling <slug>                      # lokal test uchun (webhooksiz)
+    uv run python -m app.cli setup-platform-bot                  # @tez_dukon_bot profili (uz/ru)
 """
 
 import argparse
@@ -81,6 +82,19 @@ async def polling(a) -> None:
     await runtime.dp.start_polling(bot, tenant_id=tenant.id)
 
 
+async def setup_platform_bot(_a) -> None:
+    from app.bot.platform_profile import apply_profile
+
+    token = get_settings().platform_bot_token
+    if not token:
+        raise SystemExit("PLATFORM_BOT_TOKEN .env'da yo'q")
+    bot = runtime.get_bot(token)
+    await apply_profile(bot)
+    me = await bot.get_me()
+    print(f"@{me.username} profili yangilandi")
+    await runtime.close_all()
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="app.cli")
     sub = p.add_subparsers(required=True)
@@ -107,6 +121,9 @@ def main() -> None:
     c = sub.add_parser("polling")
     c.add_argument("slug")
     c.set_defaults(fn=polling)
+
+    c = sub.add_parser("setup-platform-bot")
+    c.set_defaults(fn=setup_platform_bot)
 
     a = p.parse_args()
     asyncio.run(a.fn(a))

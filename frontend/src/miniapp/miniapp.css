@@ -1,0 +1,27 @@
+@import "../index.css";
+
+/* Telegram mavzu ranglari (SDK o'zi --tg-theme-* o'zgaruvchilarini qo'yadi); brauzerda — standart */
+:root {
+  --mx-bg: var(--tg-theme-bg-color, #ffffff);
+  --mx-bg2: var(--tg-theme-secondary-bg-color, #f4f3f8);
+  --mx-text: var(--tg-theme-text-color, #0b0914);
+  --mx-hint: var(--tg-theme-hint-color, #8e8aa3);
+  --mx-accent: var(--tg-theme-button-color, #6849e4);
+  --mx-accent-text: var(--tg-theme-button-text-color, #ffffff);
+  --mx-sep: color-mix(in srgb, var(--mx-hint) 22%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.tg) {
+    --mx-bg: #14111f;
+    --mx-bg2: #0b0914;
+    --mx-text: #f4f3f8;
+    --mx-hint: #8e8aa3;
+  }
+}
+
+body {
+  background: var(--mx-bg2);
+  color: var(--mx-text);
+  overscroll-behavior-y: none;
+}

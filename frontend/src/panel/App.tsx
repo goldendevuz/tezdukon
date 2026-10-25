@@ -1,0 +1,62 @@
+import { useQuery } from "@tanstack/react-query";
+import { createContext, useContext, useSyncExternalStore } from "react";
+import { Navigate, Route, Routes } from "react-router";
+import type { Tenant, User } from "../shared/types";
+import { Spinner } from "../shared/ui";
+import { Shell } from "./Shell";
+import { Dashboard } from "./pages/Dashboard";
+import { Login } from "./pages/Login";
+import { OrderDetail } from "./pages/OrderDetail";
+import { Orders } from "./pages/Orders";
+import { Products } from "./pages/Products";
+import { Settings } from "./pages/Settings";
+import { Staff } from "./pages/Staff";
+import { Stock } from "./pages/Stock";
+import { api, isLoggedIn, subscribe } from "./session";
+
+interface Me {
+  user: User;
+  tenant: Tenant;
+}
+
+const MeContext = createContext<Me | null>(null);
+
+export function useMe(): Me {
+  const me = useContext(MeContext);
+  if (!me) throw new Error("useMe outside of authenticated area");
+  return me;
+}
+
+export function App() {
+  const loggedIn = useSyncExternalStore(subscribe, isLoggedIn);
+  if (!loggedIn) {
+    return (
+      <Routes>
+        <Route path="*" element={<Login />} />
+      </Routes>
+    );
+  }
+  return <Authenticated />;
+}
+
+function Authenticated() {
+  const me = useQuery({ queryKey: ["me"], queryFn: () => api.get<Me>("/api/auth/me") });
+  if (!me.data) return <Spinner className="min-h-dvh items-center" />;
+
+  return (
+    <MeContext.Provider value={me.data}>
+      <Routes>
+        <Route element={<Shell />}>
+          <Route index element={<Dashboard />} />
+          <Route path="orders" element={<Orders />} />
+          <Route path="orders/:id" element={<OrderDetail />} />
+          <Route path="products" element={<Products />} />
+          <Route path="stock" element={<Stock />} />
+          <Route path="staff" element={<Staff />} />
+          <Route path="settings" element={<Settings />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </MeContext.Provider>
+  );
+}

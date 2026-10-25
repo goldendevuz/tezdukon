@@ -1,0 +1,15 @@
+{
+  "name": "Tezdukon",
+  "short_name": "Tezdukon",
+  "description": "Telegramda do‘kon, menyu va bron. 5 daqiqada.",
+  "start_url": "/panel/",
+  "scope": "/panel/",
+  "display": "standalone",
+  "background_color": "#0B0914",
+  "theme_color": "#0B0914",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

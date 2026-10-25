@@ -1,0 +1,120 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Check, Send } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
+import type { Tenant } from "../../shared/types";
+import { Button, Card, Field, Input, Select } from "../../shared/ui";
+import { useMe } from "../App";
+import { api } from "../session";
+
+export function Settings() {
+  const { t } = useTranslation();
+  const { tenant, user } = useMe();
+  const qc = useQueryClient();
+  const canEdit = user.roles.includes("owner") || user.roles.includes("admin");
+  const [form, setForm] = useState({
+    name: tenant.name,
+    default_locale: tenant.default_locale,
+    payment_card_number: tenant.payment_card_number ?? "",
+    payment_card_holder: tenant.payment_card_holder ?? "",
+    delivery_fee: String(tenant.delivery_fee),
+    min_order_total: String(tenant.min_order_total),
+    allow_negative_stock: tenant.allow_negative_stock,
+  });
+
+  const save = useMutation({
+    mutationFn: () =>
+      api.patch<Tenant>("/api/tenant", {
+        ...form,
+        payment_card_number: form.payment_card_number || null,
+        payment_card_holder: form.payment_card_holder || null,
+        delivery_fee: Number(form.delivery_fee) || 0,
+        min_order_total: Number(form.min_order_total) || 0,
+      }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["me"] }),
+  });
+  const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
+
+  return (
+    <form
+      className="max-w-2xl space-y-5"
+      onSubmit={(e: FormEvent) => {
+        e.preventDefault();
+        save.mutate();
+      }}
+    >
+      <h1 className="text-2xl font-bold tracking-tight">{t("settings.title")}</h1>
+
+      <fieldset disabled={!canEdit} className="space-y-5">
+        <Card className="space-y-4 p-5">
+          <h2 className="font-bold">{t("settings.shop")}</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={t("settings.name")}>
+              <Input value={form.name} onChange={set("name")} required />
+            </Field>
+            <Field label={t("common.language")}>
+              <Select value={form.default_locale} onChange={set("default_locale")}>
+                <option value="uz">O‘zbekcha</option>
+                <option value="ru">Русский</option>
+              </Select>
+            </Field>
+            <Field label={t("settings.deliveryFee")}>
+              <Input inputMode="numeric" value={form.delivery_fee} onChange={set("delivery_fee")} />
+            </Field>
+            <Field label={t("settings.minOrder")}>
+              <Input inputMode="numeric" value={form.min_order_total} onChange={set("min_order_total")} />
+            </Field>
+          </div>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="accent-brand-500"
+              checked={form.allow_negative_stock}
+              onChange={(e) => setForm({ ...form, allow_negative_stock: e.target.checked })}
+            />
+            {t("settings.negative")}
+          </label>
+        </Card>
+
+        <Card className="space-y-4 p-5">
+          <h2 className="font-bold">{t("settings.payments")}</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={t("settings.card")}>
+              <Input inputMode="numeric" value={form.payment_card_number} onChange={set("payment_card_number")} placeholder="8600 •••• •••• ••••" />
+            </Field>
+            <Field label={t("settings.holder")}>
+              <Input value={form.payment_card_holder} onChange={set("payment_card_holder")} />
+            </Field>
+          </div>
+        </Card>
+      </fieldset>
+
+      <Card className="flex items-center justify-between gap-3 p-5">
+        <div>
+          <h2 className="font-bold">{t("settings.bot")}</h2>
+          <p className="text-sm text-zinc-500">{tenant.bot_username ? `@${tenant.bot_username}` : t("settings.botNotSet")}</p>
+        </div>
+        {tenant.bot_username && (
+          <a href={`https://t.me/${tenant.bot_username}`} target="_blank" rel="noreferrer">
+            <Button type="button" variant="secondary">
+              <Send className="size-4" /> Telegram
+            </Button>
+          </a>
+        )}
+      </Card>
+
+      {canEdit && (
+        <div className="flex items-center gap-3">
+          <Button type="submit" size="lg" loading={save.isPending}>
+            {t("common.save")}
+          </Button>
+          {save.isSuccess && (
+            <span className="inline-flex items-center gap-1 text-sm font-medium text-emerald-600">
+              <Check className="size-4" /> {t("settings.saved")}
+            </span>
+          )}
+        </div>
+      )}
+    </form>
+  );
+}
