@@ -2,10 +2,12 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.api import auth, catalog, inventory, orders, shop, telegram, users
 from app.bot import runtime
 from app.core.config import get_settings
+from app.services.media import media_root
 
 
 @asynccontextmanager
@@ -29,6 +31,10 @@ app.add_middleware(
 
 for r in (auth, catalog, inventory, orders, users, shop, telegram):
     app.include_router(r.router)
+
+
+# Production'da nginx /media/ ni shu yerga proxy qiladi va keshlaydi
+app.mount("/media", StaticFiles(directory=media_root()), name="media")
 
 
 @app.get("/api/health")

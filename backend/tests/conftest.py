@@ -9,6 +9,9 @@ TEST_DB = os.environ.get(
     "TEST_DATABASE_URL", "postgresql+asyncpg://tezdukon:tezdukon@localhost:5433/tezdukon_test"
 )
 os.environ["DATABASE_URL"] = TEST_DB
+import tempfile  # noqa: E402
+
+os.environ["MEDIA_ROOT"] = tempfile.mkdtemp(prefix="tezdukon-media-")
 os.environ.setdefault("SECRET_KEY", "test-secret-key-that-is-at-least-32-bytes")
 
 import asyncpg  # noqa: E402

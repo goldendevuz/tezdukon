@@ -46,7 +46,7 @@ async def update_user(user_id: int, body: UserUpdate, session: Session, ctx: Sta
     if not is_owner and (Role.OWNER in user.roles or Role.OWNER in (data.get("roles") or [])):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "only_owner_can_edit_owner")
     if user.id == ctx.user.id and data.get("is_active") is False:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "cannot_deactivate_self")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "cannot_deactivate_self")
     if (phone := data.pop("phone", None)) is not None:
         user.phone = normalize_phone(phone)
     if (password := data.pop("password", None)) is not None:

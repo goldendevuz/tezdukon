@@ -103,6 +103,8 @@ const uz = {
     submit: "Buyurtmani saqlash · {{total}}",
   },
   products: {
+    uploadImage: "Rasm yuklash (JPG, PNG, WebP, 8 MB gacha)",
+    removeImage: "Rasmni o'chirish",
     title: "Mahsulotlar",
     count: "{{n}} ta mahsulot",
     name: "Nomi",

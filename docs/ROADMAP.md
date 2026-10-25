@@ -11,12 +11,13 @@
 - Landing: SEO meta, OG rasm, JSON-LD, sitemap, robots
 
 ## v0.2 — dadamning biznesida ishga tushirish (pilot)
-- [ ] Server + domen + HTTPS; `@AzizonQuqonBot` tokenini ulash
+- [x] Server + domen + HTTPS (tezdukon.uz, Cloudflare tunnel, CI/CD)
+- [ ] `@AzizonQuqonBot` tokenini ulash (hozircha `@tezdukon_bot` Azizon do'konini ochadi)
 - [ ] Barcha mahsulotlarga narx; boshlang'ich inventarizatsiya
-- [ ] Mahsulot rasmlari (yuklash + S3-ga mos saqlash)
+- [x] Mahsulot rasmlari (yuklash, WebP, EXIF tozalash; keyin S3)
 - [ ] Mahsulot nomlarining o'zbekcha tarjimasi (AI yordamida, keyin qo'lda tekshiriladi)
-- [ ] Operator panelda telefon orqali buyurtma kiritadi (API tayyor, UI kerak)
-- [ ] Kuryer uchun mobil ko'rinish: "mening yetkazishlarim", manzil xaritada, naqd pul yig'ilishi
+- [x] Operator panelda telefon orqali buyurtma kiritadi
+- [x] Kuryer uchun mobil ko'rinish: "Yetkazishlarim", Yandex Xarita, naqd pul; kuryer huquqlari cheklangan
 - [ ] Sentry, zaxira nusxalar (pg_dump), uptime monitoring
 
 ## v0.3 — xodimlar (HR)
