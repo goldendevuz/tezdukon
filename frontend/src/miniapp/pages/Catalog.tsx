@@ -167,7 +167,7 @@ function ProductCard({ product: p, qty, tint }: { product: ShopProduct; qty: num
         </p>
         {!p.in_stock ? (
           <div className="flex h-9 items-center justify-center rounded-xl bg-[var(--mx-bg2)] text-xs font-semibold text-[var(--mx-hint)]">
-            {t("shop.outOfStock")}
+            {p.stock_status === "unknown" ? t("shop.notEntered") : t("shop.outOfStock")}
           </div>
         ) : qty === 0 ? (
           <button

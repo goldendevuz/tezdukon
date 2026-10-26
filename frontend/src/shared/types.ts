@@ -72,6 +72,7 @@ export interface ShopProduct {
   unit: "pcs" | "kg";
   price: number;
   in_stock: boolean;
+  stock_status: "in" | "out" | "unknown";
 }
 
 export interface StockRow {
