@@ -323,6 +323,7 @@ const uz = {
     all: "Barchasi",
     add: "Savatga",
     outOfStock: "Tugagan",
+    notEntered: "Kiritilmagan",
     cart: "Savat",
     checkout: "Rasmiylashtirish",
     total: "Jami",

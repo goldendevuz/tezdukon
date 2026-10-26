@@ -92,7 +92,9 @@ async def catalog(tenant: ShopTenant, session: Session):
     for p, qty in rows:
         out = ShopProductOut.model_validate(p)
         # Inventarizatsiya qilinmagan (qoldiq yozuvi yo'q) mahsulot mavjud deb hisoblanadi
-        out.in_stock = qty is None or qty > 0 or tenant.allow_negative_stock
+        # Qoldiq yozuvi yo'q — «kiritilmagan»; 0 yoki manfiy — «tugagan»
+        out.stock_status = "unknown" if qty is None else ("in" if qty > 0 else "out")
+        out.in_stock = out.stock_status == "in"
         products.append(out)
     return ShopCatalogOut(categories=list(categories), products=products)
 
