@@ -199,6 +199,7 @@ class ShopProductOut(ORM):
     unit: str
     price: int
     in_stock: bool = True
+    stock_qty: float | None = None
     stock_status: str = "in"
 
 

@@ -324,6 +324,7 @@ const uz = {
     add: "Savatga",
     outOfStock: "Tugagan",
     notEntered: "Kiritilmagan",
+    inStock: "Omborda: {{n}}",
     cart: "Savat",
     checkout: "Rasmiylashtirish",
     total: "Jami",

@@ -14,6 +14,7 @@ from app.models import (
     OrderStatus,
     PaymentMethod,
     Product,
+    StockLevel,
     Tenant,
 )
 from app.services import inventory
@@ -60,11 +61,23 @@ async def create_order(
             )
         )
     }
+    # Omborda qolgan miqdordan ko'p buyurtma qabul qilinmaydi (qoldig'i yozilgan mahsulotlar uchun)
+    wh = await inventory.default_warehouse(session, tenant.id)
+    levels = {
+        pid: qty
+        for pid, qty in await session.execute(
+            select(StockLevel.product_id, StockLevel.qty).where(
+                StockLevel.warehouse_id == wh.id, StockLevel.product_id.in_(ids)
+            )
+        )
+    }
     items: list[OrderItem] = []
     for line in lines:
         p = products.get(line.product_id)
         if p is None or p.price <= 0:
             raise OrderError("product_unavailable", str(line.product_id))
+        if line.product_id in levels and line.qty > levels[line.product_id]:
+            raise OrderError("insufficient_stock", p.name_ru)
         if line.qty <= 0:
             raise OrderError("bad_qty", str(line.product_id))
         total = int((p.price * line.qty).to_integral_value())
