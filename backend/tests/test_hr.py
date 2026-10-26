@@ -93,6 +93,11 @@ async def test_payroll_computation(client, owner):
 
     # Ikkita yetkazilgan buyurtma: har biri 2 × 15 000 = 30 000
     p = await _product(client, staff, price=15000)
+    await client.post(
+        "/api/stock/movements",
+        json={"product_id": p["id"], "kind": "receipt", "qty": "10"},
+        headers=staff,
+    )
     for _ in range(2):
         order = (
             await client.post(

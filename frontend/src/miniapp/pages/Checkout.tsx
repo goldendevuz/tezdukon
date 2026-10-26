@@ -93,7 +93,7 @@ export function Checkout({
                       {qty <= step ? <Trash2 className="size-4 text-red-500" /> : <Minus className="size-4" />}
                     </button>
                     <span className="tabular min-w-6 text-center text-sm font-bold">{qty}</span>
-                    <button type="button" className="p-2" onClick={() => setQty(p.id, qty + step)} aria-label="+">
+                    <button type="button" className="p-2" onClick={() => setQty(p.id, Math.min(qty + step, p.stock_qty ?? Infinity))} disabled={qty >= (p.stock_qty ?? Infinity)} aria-label="+">
                       <Plus className="size-4" />
                     </button>
                   </div>

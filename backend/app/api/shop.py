@@ -95,6 +95,7 @@ async def catalog(tenant: ShopTenant, session: Session):
         # Qoldiq yozuvi yo'q — «kiritilmagan»; 0 yoki manfiy — «tugagan»
         out.stock_status = "unknown" if qty is None else ("in" if qty > 0 else "out")
         out.in_stock = out.stock_status == "in"
+        out.stock_qty = float(qty) if qty is not None else None
         products.append(out)
     return ShopCatalogOut(categories=list(categories), products=products)
 

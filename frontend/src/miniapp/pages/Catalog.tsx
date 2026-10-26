@@ -149,9 +149,11 @@ function ProductCard({ product: p, qty, tint }: { product: ShopProduct; qty: num
   const name = pick(p);
   // Rasmi yuklanmagan mahsulot ko'rsatilmaydi
   if (!p.image_url || imgFailed) return null;
+  // Omborda qolgandan ko'p tanlab bo'lmaydi
+  const max = p.stock_qty ?? Infinity;
   const change = (n: number) => {
     haptic();
-    setQty(p.id, n);
+    setQty(p.id, Math.min(n, max));
   };
 
   return (
@@ -161,6 +163,11 @@ function ProductCard({ product: p, qty, tint }: { product: ShopProduct; qty: num
       </div>
       <div className="flex flex-1 flex-col gap-2 p-3">
         <p className="line-clamp-2 text-[13px] leading-snug font-medium">{name}</p>
+        {p.stock_qty !== null && p.in_stock && (
+          <p className="text-[11px] text-[var(--mx-hint)]">
+            {t("shop.inStock", { n: p.stock_qty })}
+          </p>
+        )}
         <p className="tabular mt-auto text-[15px] font-extrabold">
           {money(p.price)}
           {p.unit === "kg" && <span className="text-xs font-semibold text-[var(--mx-hint)]"> / {t("common.kg")}</span>}
@@ -186,7 +193,7 @@ function ProductCard({ product: p, qty, tint }: { product: ShopProduct; qty: num
               {qty}
               {p.unit === "kg" ? ` ${t("common.kg")}` : ""}
             </span>
-            <button type="button" onClick={() => change(qty + step)} className="flex h-full w-10 items-center justify-center" aria-label="+">
+            <button type="button" onClick={() => change(qty + step)} disabled={qty >= max} className="flex h-full w-10 items-center justify-center disabled:opacity-30" aria-label="+">
               <Plus className="size-4" />
             </button>
           </div>

@@ -73,6 +73,7 @@ export interface ShopProduct {
   price: number;
   in_stock: boolean;
   stock_status: "in" | "out" | "unknown";
+  stock_qty: number | null;
 }
 
 export interface StockRow {
