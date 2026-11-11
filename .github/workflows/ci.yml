@@ -67,7 +67,9 @@ jobs:
             test -f /usr/share/nginx/html/panel/index.html &&
             test -f /usr/share/nginx/html/app/index.html'
 
-  # CD: main'ga push bo'lganda, barcha tekshiruvlar o'tsa — serverga deploy
+  # CD: main'ga push bo'lganda, barcha tekshiruvlar o'tsa — serverga deploy.
+  # Server ikazimov7'ning uy kompyuterida, faqat Tailscale orqali yetib
+  # boriladi (ochiq IP emas) — runner avval tailnet'ga qo'shiladi.
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [backend, frontend, docker]
@@ -77,6 +79,12 @@ jobs:
       group: deploy-production
       cancel-in-progress: false
     steps:
+      - name: Join tailnet
+        uses: tailscale/github-action@306e68a486fd2350f2bfc3b19fcd143891a4a2d8 # v4.1.2
+        with:
+          oauth-client-id: ${{ secrets.TAILSCALE_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TAILSCALE_OAUTH_SECRET }}
+          tags: tag:ci
       - name: Deploy over SSH
         env:
           SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
@@ -86,4 +94,4 @@ jobs:
           install -m 700 -d ~/.ssh
           echo "$SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
           echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          ssh -i ~/.ssh/deploy root@"$SSH_HOST" "/root/projects/tezdukon/scripts/deploy.sh ${{ github.sha }}"
+          ssh -i ~/.ssh/deploy -p 8022 ikazimov7@"$SSH_HOST" "${{ github.sha }}"
