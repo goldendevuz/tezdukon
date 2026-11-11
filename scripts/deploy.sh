@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Serverda ishga tushiriladi (CD workflow SSH orqali chaqiradi):
-#   /root/projects/tezdukon/scripts/deploy.sh <git-sha>
+#   ~/projects/tezdukon/scripts/deploy.sh <git-sha>
 # main'ning berilgan commit'iga o'tadi, image'larni qayta yig'adi va konteynerlarni yangilaydi.
+# Server: ikazimov7@100.87.98.68:8022 (Tailscale), root emas — sudo kerak bo'lmaydi.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
