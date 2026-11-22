@@ -77,7 +77,7 @@ async def client():
 
 async def make_tenant(slug: str = "azizon", **kw) -> Tenant:
     async with SessionLocal() as s:
-        tenant = Tenant(slug=slug, name=slug.title(), bot_token=BOT_TOKEN, **kw)
+        tenant = Tenant(slug=slug, name=slug.title(), **{"bot_token": BOT_TOKEN, **kw})
         s.add(tenant)
         await s.commit()
         return tenant
