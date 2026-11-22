@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, Send } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { ApiError } from "../../shared/api";
 import type { Tenant } from "../../shared/types";
 import { Button, Card, Field, Input, Select } from "../../shared/ui";
 import { useMe } from "../App";
@@ -36,6 +37,26 @@ export function Settings() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["me"] }),
   });
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
+
+  const [botToken, setBotToken] = useState("");
+  const setBot = useMutation({
+    mutationFn: () => api.post<Tenant>("/api/tenant/bot", { token: botToken.trim() }),
+    onSuccess: () => {
+      setBotToken("");
+      qc.invalidateQueries({ queryKey: ["me"] });
+    },
+  });
+  const submitBot = () => {
+    if (botToken.trim()) setBot.mutate();
+  };
+  const botError =
+    setBot.error instanceof ApiError
+      ? setBot.error.code === "invalid_bot_token"
+        ? t("settings.botInvalidToken")
+        : setBot.error.code === "bot_already_used"
+          ? t("settings.botAlreadyUsed")
+          : setBot.error.code
+      : null;
 
   return (
     <form
@@ -94,18 +115,52 @@ export function Settings() {
         </Card>
       </fieldset>
 
-      <Card className="flex items-center justify-between gap-3 p-5">
-        <div>
-          <h2 className="font-bold">{t("settings.bot")}</h2>
-          <p className="text-sm text-zinc-500">{tenant.bot_username ? `@${tenant.bot_username}` : t("settings.botNotSet")}</p>
+      <Card className="space-y-4 p-5">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 className="font-bold">{t("settings.bot")}</h2>
+            <p className="text-sm text-zinc-500">{tenant.bot_username ? `@${tenant.bot_username}` : t("settings.botNotSet")}</p>
+          </div>
+          {tenant.bot_username && (
+            <a href={`https://t.me/${tenant.bot_username}`} target="_blank" rel="noreferrer">
+              <Button type="button" variant="secondary">
+                <Send className="size-4" /> Telegram
+              </Button>
+            </a>
+          )}
         </div>
-        {tenant.bot_username && (
-          <a href={`https://t.me/${tenant.bot_username}`} target="_blank" rel="noreferrer">
-            <Button type="button" variant="secondary">
-              <Send className="size-4" /> Telegram
+
+        {canEdit && (
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+            <div className="flex-1">
+              <Field label={tenant.bot_username ? t("settings.botChange") : t("settings.botConnect")} hint={t("settings.botTokenHint")}>
+                <Input
+                  value={botToken}
+                  onChange={(e) => {
+                    setBotToken(e.target.value);
+                    setBot.reset();
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      submitBot();
+                    }
+                  }}
+                  placeholder="123456789:AA..."
+                />
+              </Field>
+            </div>
+            <Button type="button" variant="secondary" loading={setBot.isPending} disabled={!botToken.trim()} onClick={submitBot}>
+              {t("settings.botConnect")}
             </Button>
-          </a>
+          </div>
         )}
+        {setBot.isSuccess && (
+          <span className="inline-flex items-center gap-1 text-sm font-medium text-emerald-600">
+            <Check className="size-4" /> {t("settings.botConnected")}
+          </span>
+        )}
+        {botError && <span className="block text-sm font-medium text-red-600">{botError}</span>}
       </Card>
 
       {canEdit && (

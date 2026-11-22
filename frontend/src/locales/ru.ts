@@ -318,6 +318,12 @@ const ru: Messages = {
     negative: "Разрешить отрицательный остаток до инвентаризации",
     bot: "Telegram-бот",
     botNotSet: "Бот не подключён",
+    botChange: "Заменить",
+    botTokenHint: "Вставьте токен, полученный от @BotFather",
+    botConnect: "Подключить",
+    botConnected: "Бот подключён",
+    botInvalidToken: "Неверный токен — скопируйте заново из @BotFather",
+    botAlreadyUsed: "Этот бот уже подключён к другому магазину",
     saved: "Сохранено",
   },
   shop: {

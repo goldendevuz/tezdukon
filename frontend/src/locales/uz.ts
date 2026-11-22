@@ -316,6 +316,12 @@ const uz = {
     negative: "Inventarizatsiyagacha manfiy qoldiqqa ruxsat",
     bot: "Telegram bot",
     botNotSet: "Bot ulanmagan",
+    botChange: "Almashtirish",
+    botTokenHint: "@BotFather'dan olingan tokenni joylashtiring",
+    botConnect: "Ulash",
+    botConnected: "Bot ulandi",
+    botInvalidToken: "Token noto'g'ri — @BotFather'dan qayta nusxalang",
+    botAlreadyUsed: "Bu bot allaqachon boshqa do'konga ulangan",
     saved: "Saqlandi",
   },
   shop: {

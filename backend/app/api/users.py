@@ -1,11 +1,17 @@
+import secrets
+
+from aiogram.exceptions import TelegramAPIError
+from aiogram.types import MenuButtonWebApp, WebAppInfo
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from app.api.deps import Session, Staff, StaffCtx, require_roles
+from app.bot import runtime
+from app.core.config import get_settings
 from app.core.security import hash_password, make_link_code, normalize_phone
-from app.models import Role, User
-from app.schemas import TenantOut, TenantUpdate, UserCreate, UserOut, UserUpdate
+from app.models import Role, Tenant, User
+from app.schemas import TenantBotIn, TenantOut, TenantUpdate, UserCreate, UserOut, UserUpdate
 
 router = APIRouter(prefix="/api", tags=["users"])
 admin = require_roles(Role.ADMIN)
@@ -80,5 +86,47 @@ async def get_tenant(ctx: Staff):
 async def update_tenant(body: TenantUpdate, session: Session, ctx: StaffCtx = admin):
     for k, v in body.model_dump(exclude_unset=True).items():
         setattr(ctx.tenant, k, v)
+    await session.commit()
+    return ctx.tenant
+
+
+@router.post("/tenant/bot", response_model=TenantOut)
+async def set_tenant_bot(body: TenantBotIn, session: Session, ctx: StaffCtx = admin):
+    """Tenant o'z shop botini panel orqali o'zi ulaydi/almashtiradi (self-serve)."""
+    token = body.token.strip()
+    taken = await session.scalar(select(Tenant).where(Tenant.bot_token == token, Tenant.id != ctx.tenant.id))
+    if taken is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "bot_already_used")
+
+    bot = runtime.get_bot(token)
+    try:
+        me = await bot.get_me()
+    except TelegramAPIError as e:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_bot_token") from e
+
+    old_bot = runtime.tenant_bot(ctx.tenant)
+    if old_bot is not None and old_bot is not bot:
+        try:
+            await old_bot.delete_webhook()
+        except TelegramAPIError:
+            pass
+
+    ctx.tenant.bot_token = token
+    ctx.tenant.bot_username = me.username
+    ctx.tenant.webhook_secret = secrets.token_urlsafe(32)
+    await session.flush()
+
+    public_url = get_settings().public_url
+    await bot.set_webhook(
+        f"{public_url.rstrip('/')}/tg/{ctx.tenant.slug}",
+        secret_token=ctx.tenant.webhook_secret,
+        drop_pending_updates=True,
+    )
+    await bot.set_chat_menu_button(
+        menu_button=MenuButtonWebApp(
+            text="🛒 Do‘kon", web_app=WebAppInfo(url=runtime.shop_url(public_url, ctx.tenant))
+        )
+    )
+
     await session.commit()
     return ctx.tenant

@@ -60,6 +60,10 @@ class TenantUpdate(BaseModel):
     work_days_per_month: int | None = Field(None, ge=1, le=31)
 
 
+class TenantBotIn(BaseModel):
+    token: str = Field(..., min_length=20)
+
+
 class ShopInfoOut(ORM):
     slug: str
     name: str
