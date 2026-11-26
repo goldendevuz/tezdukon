@@ -39,9 +39,15 @@ async def _staff(session, tenant: Tenant) -> list[User]:
 def _order_summary(order: Order) -> str:
     lines = [f"• {i.name} × {i.qty.normalize():f} = {money(i.line_total)}" for i in order.items]
     pay = "💳 karta" if order.payment_method == PaymentMethod.CARD_TRANSFER else "💵 naqd"
+    location = (
+        f"🧭 https://maps.google.com/?q={order.latitude},{order.longitude}\n"
+        if order.latitude is not None and order.longitude is not None
+        else ""
+    )
     return (
         f"🆕 <b>Buyurtma #{order.number}</b> — {money(order.total)} so'm ({pay})\n"
         f"👤 {order.contact_name}, {order.contact_phone}\n📍 {order.address}\n"
+        + location
         + (f"💬 {order.comment}\n" if order.comment else "")
         + "\n"
         + "\n".join(lines)
