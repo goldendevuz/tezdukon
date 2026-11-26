@@ -330,8 +330,6 @@ const ru: Messages = {
     search: "Поиск товаров",
     all: "Все",
     add: "В корзину",
-    outOfStock: "Нет в наличии",
-    notEntered: "Не внесено",
     cart: "Корзина",
     checkout: "Оформить",
     total: "Итого",
