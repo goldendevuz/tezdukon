@@ -163,11 +163,6 @@ function ProductCard({ product: p, qty, tint }: { product: ShopProduct; qty: num
       </div>
       <div className="flex flex-1 flex-col gap-2 p-3">
         <p className="line-clamp-2 text-[13px] leading-snug font-medium">{name}</p>
-        {p.stock_qty !== null && p.in_stock && (
-          <p className="text-[11px] text-[var(--mx-hint)]">
-            {t("shop.inStock", { n: p.stock_qty })}
-          </p>
-        )}
         <p className="tabular mt-auto text-[15px] font-extrabold">
           {money(p.price)}
           {p.unit === "kg" && <span className="text-xs font-semibold text-[var(--mx-hint)]"> / {t("common.kg")}</span>}

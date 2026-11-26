@@ -37,6 +37,15 @@ class Tenant(IdMixin, TimestampMixin, Base):
     #: Oylik oklad shu kunlar soniga bo'linadi (ishlangan kun / norma)
     work_days_per_month: Mapped[int] = mapped_column(Integer, default=26, server_default="26")
 
+    # SalesDoc CRM integratsiyasi (bot orqali kelgan buyurtmalarni shu tizimga yuborish).
+    # Bo'sh bo'lsa — bu tenant uchun integratsiya o'chirilgan.
+    salesdoc_login: Mapped[str | None] = mapped_column(String(100))
+    salesdoc_password: Mapped[str | None] = mapped_column(String(100))
+    salesdoc_agent_sd: Mapped[str | None] = mapped_column(String(32))
+    salesdoc_price_type_sd: Mapped[str | None] = mapped_column(String(32))
+    salesdoc_warehouse_sd: Mapped[str | None] = mapped_column(String(32))
+    salesdoc_client_category_sd: Mapped[str | None] = mapped_column(String(32))
+
 
 class Role(StrEnum):
     OWNER = "owner"

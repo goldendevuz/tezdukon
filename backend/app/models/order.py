@@ -87,6 +87,9 @@ class Order(IdMixin, TenantMixin, TimestampMixin, Base):
     confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
+    #: SalesDoc'dagi setOrder code_1C — muvaffaqiyatli yuborilgach saqlanadi (qayta yuborishni oldini oladi)
+    salesdoc_code: Mapped[str | None] = mapped_column(String(64))
+
     items: Mapped[list["OrderItem"]] = relationship(
         back_populates="order", cascade="all, delete-orphan", lazy="selectin"
     )
