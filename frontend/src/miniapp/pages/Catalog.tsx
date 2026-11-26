@@ -157,7 +157,7 @@ function ProductCard({ product: p, qty, tint }: { product: ShopProduct; qty: num
   };
 
   return (
-    <div className={clsx("flex flex-col overflow-hidden rounded-2xl bg-[var(--mx-bg)]", !p.in_stock && "opacity-55")}>
+    <div className="flex flex-col overflow-hidden rounded-2xl bg-[var(--mx-bg)]">
       <div className={clsx("relative", p.image_url ? "aspect-square" : "aspect-[5/3]")} style={{ background: tint }}>
         <img src={p.image_url} alt={name} loading="lazy" onError={() => setImgFailed(true)} className="size-full object-cover" />
       </div>
@@ -167,11 +167,7 @@ function ProductCard({ product: p, qty, tint }: { product: ShopProduct; qty: num
           {money(p.price)}
           {p.unit === "kg" && <span className="text-xs font-semibold text-[var(--mx-hint)]"> / {t("common.kg")}</span>}
         </p>
-        {!p.in_stock ? (
-          <div className="flex h-9 items-center justify-center rounded-xl bg-[var(--mx-bg2)] text-xs font-semibold text-[var(--mx-hint)]">
-            {p.stock_status === "unknown" ? t("shop.notEntered") : t("shop.outOfStock")}
-          </div>
-        ) : qty === 0 ? (
+        {qty === 0 ? (
           <button
             type="button"
             onClick={() => change(step)}
