@@ -16,7 +16,7 @@ from app.schemas import (
     ShopInfoOut,
     ShopProductOut,
 )
-from app.services import notify
+from app.services import notify, salesdoc
 from app.services.orders import LineIn, OrderError, create_order
 
 router = APIRouter(prefix="/api/shop/{slug}", tags=["shop"])
@@ -121,6 +121,7 @@ async def place_order(body: OrderCreateIn, ctx: ShopCustomer, session: Session, 
     await session.refresh(order)
     background.add_task(notify.new_order_to_staff, order.id)
     background.add_task(notify.order_status_to_customer, order.id)
+    background.add_task(salesdoc.push_order, order.id)
     return order_out(order)
 
 

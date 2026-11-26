@@ -332,7 +332,6 @@ const ru: Messages = {
     add: "В корзину",
     outOfStock: "Нет в наличии",
     notEntered: "Не внесено",
-    inStock: "На складе: {{n}}",
     cart: "Корзина",
     checkout: "Оформить",
     total: "Итого",
