@@ -7,6 +7,13 @@ interface TgButton {
   offClick(cb: () => void): void;
 }
 
+interface TgLocationManager {
+  isInited: boolean;
+  isLocationAvailable: boolean;
+  init(callback: () => void): void;
+  getLocation(callback: (location: { latitude: number; longitude: number } | null) => void): void;
+}
+
 interface TgWebApp {
   initData: string;
   initDataUnsafe: { user?: { language_code?: string }; start_param?: string };
@@ -21,6 +28,12 @@ interface TgWebApp {
   };
   setHeaderColor?(color: string): void;
   disableVerticalSwipes?(): void;
+  //: Bot API 6.9+ — mijoz telefon raqamini Telegram orqali ulashishi uchun
+  requestContact?(
+    callback: (ok: boolean, response?: { responseUnsafe?: { contact?: { phone_number?: string } } }) => void,
+  ): void;
+  //: Bot API 8.0+ — mijoz joylashuvini Telegram orqali ulashishi uchun
+  LocationManager?: TgLocationManager;
 }
 
 declare global {
@@ -31,10 +44,32 @@ declare global {
 
 export const tg: TgWebApp | null = window.Telegram?.WebApp?.initData ? window.Telegram.WebApp : null;
 
+export const canShareContact = !!tg?.requestContact;
+export const canShareLocation = !!tg?.LocationManager;
+
 export function haptic(kind: "light" | "success" | "error" = "light") {
   if (!tg?.HapticFeedback) return;
   if (kind === "light") tg.HapticFeedback.impactOccurred("light");
   else tg.HapticFeedback.notificationOccurred(kind);
+}
+
+/** Eski Telegram klientlarida ishlamasligi mumkin — shunchaki null qaytaradi, mijoz qo'lda kiritaveradi. */
+export function requestContact(): Promise<string | null> {
+  return new Promise((resolve) => {
+    if (!tg?.requestContact) return resolve(null);
+    tg.requestContact((ok, response) => resolve(ok ? (response?.responseUnsafe?.contact?.phone_number ?? null) : null));
+  });
+}
+
+/** Eski Telegram klientlarida ishlamasligi mumkin — shunchaki null qaytaradi, mijoz qo'lda kiritaveradi. */
+export function requestLocation(): Promise<{ latitude: number; longitude: number } | null> {
+  return new Promise((resolve) => {
+    const lm = tg?.LocationManager;
+    if (!lm) return resolve(null);
+    const get = () => lm.getLocation(resolve);
+    if (lm.isInited) get();
+    else lm.init(get);
+  });
 }
 
 const RESERVED = new Set(["www", "app", "panel", "api", "admin"]);

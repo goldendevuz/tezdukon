@@ -263,8 +263,9 @@ class OrderLineIn(BaseModel):
 class OrderCreateIn(BaseModel):
     items: list[OrderLineIn] = Field(min_length=1, max_length=200)
     contact_name: str = Field(min_length=1, max_length=200)
-    contact_phone: str = Field(min_length=7, max_length=20)
-    address: str = Field(min_length=3, max_length=500)
+    #: Telegram orqali ulashilgan yoki qo'lda kiritilgan — ikkisi ham ixtiyoriy
+    contact_phone: str = Field("", max_length=20)
+    address: str = Field("", max_length=500)
     payment_method: PaymentMethod = PaymentMethod.CASH
     comment: str | None = Field(None, max_length=1000)
     latitude: Decimal | None = None

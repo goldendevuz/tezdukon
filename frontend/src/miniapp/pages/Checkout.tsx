@@ -9,7 +9,7 @@ import { pick } from "../../shared/i18n";
 import type { Order, PaymentMethod, ShopProduct } from "../../shared/types";
 import { shopApi, type CustomerInfo, type ShopInfo } from "../App";
 import { clearCart, setQty, useCart } from "../cart";
-import { haptic } from "../telegram";
+import { canShareContact, canShareLocation, haptic, requestContact, requestLocation } from "../telegram";
 
 export function Checkout({
   shop,
@@ -29,9 +29,25 @@ export function Checkout({
   const [name, setName] = useState(customer?.full_name ?? "");
   const [phone, setPhone] = useState(customer?.phone ?? "+998 ");
   const [address, setAddress] = useState(customer?.address ?? "");
+  const [location, setLocation] = useState<{ latitude: number; longitude: number } | null>(null);
   const [comment, setComment] = useState("");
   const [payment, setPayment] = useState<PaymentMethod>("cash");
   const [error, setError] = useState<string | null>(null);
+
+  const sharePhone = async () => {
+    const value = await requestContact();
+    if (value) {
+      haptic("success");
+      setPhone(value);
+    }
+  };
+  const shareLocation = async () => {
+    const value = await requestLocation();
+    if (value) {
+      haptic("success");
+      setLocation(value);
+    }
+  };
 
   const lines = Object.entries(cart)
     .map(([id, qty]) => ({ product: products.get(Number(id)), qty }))
@@ -49,6 +65,8 @@ export function Checkout({
         address: address.trim(),
         comment: comment.trim() || null,
         payment_method: payment,
+        latitude: location?.latitude ?? null,
+        longitude: location?.longitude ?? null,
       }),
     onSuccess: (order) => {
       haptic("success");
@@ -106,8 +124,16 @@ export function Checkout({
         <Section title={t("shop.contact")}>
           <div className="space-y-2.5">
             <TextInput placeholder={t("shop.name")} value={name} onChange={setName} required autoComplete="name" />
-            <TextInput placeholder={t("shop.phone")} value={phone} onChange={setPhone} required type="tel" autoComplete="tel" />
-            <TextInput placeholder={`${t("shop.address")} — ${t("shop.addressHint")}`} value={address} onChange={setAddress} required minLength={3} />
+            <div className="flex gap-2">
+              <TextInput placeholder={t("shop.phone")} value={phone} onChange={setPhone} type="tel" autoComplete="tel" />
+              {canShareContact && <ShareButton onClick={sharePhone}>{t("shop.sharePhone")}</ShareButton>}
+            </div>
+            <div className="flex gap-2">
+              <TextInput placeholder={`${t("shop.address")} — ${t("shop.addressHint")}`} value={address} onChange={setAddress} minLength={3} />
+              {canShareLocation && (
+                <ShareButton onClick={shareLocation}>{location ? t("shop.locationShared") : t("shop.shareLocation")}</ShareButton>
+              )}
+            </div>
             <TextInput placeholder={t("shop.comment")} value={comment} onChange={setComment} />
           </div>
         </Section>
@@ -193,6 +219,18 @@ function TextInput({
       onChange={(e) => onChange(e.target.value)}
       className="h-11 w-full rounded-xl bg-[var(--mx-bg2)] px-3.5 text-[15px] outline-none placeholder:text-[var(--mx-hint)] focus:ring-2 focus:ring-[var(--mx-accent)]"
     />
+  );
+}
+
+function ShareButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="h-11 shrink-0 rounded-xl bg-[var(--mx-bg2)] px-3 text-[13px] font-semibold text-[var(--mx-accent)]"
+    >
+      {children}
+    </button>
   );
 }
 
