@@ -17,5 +17,5 @@ Multi-tenant SaaS: Telegram bot + Mini App do'kon + ombor/buyurtma/yetkazib beri
 - Qoldiq faqat `services/inventory.apply_movement` orqali o'zgaradi.
 - Pul — butun so'm (int). Miqdor — Decimal.
 - Barcha UI matnlari `frontend/src/locales/{uz,ru}.ts` da — ikkala tilga birdaniga qo'shiladi.
-- Panel — Tezdukon brendi (binafsha #6849E4 → moviy #1784BC, Manrope). Mini App — tenant do'koni, Telegram mavzu ranglari (`--mx-*`).
+- Panel — Tezdukon brendi (binafsha #6849E4 → moviy #1784BC, Manrope). Mini App — marketplace uslubidagi vitrina, o'z palitrasi (`--mx-*`), Telegram'dan faqat yorug'/qorong'i rejim.
 - Izohlar va hujjatlar o'zbek tilida.
