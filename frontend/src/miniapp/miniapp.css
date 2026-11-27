@@ -1,27 +1,26 @@
 @import "../index.css";
 
-/* Telegram mavzu ranglari (SDK o'zi --tg-theme-* o'zgaruvchilarini qo'yadi); brauzerda — standart */
+/* Do'kon vitrinasi: o'z yorqin palitrasi, Telegram'ning yorug'/qorong'i rejimiga moslashadi */
 :root {
-  --mx-bg: var(--tg-theme-bg-color, #ffffff);
-  --mx-bg2: var(--tg-theme-secondary-bg-color, #f4f3f8);
-  --mx-text: var(--tg-theme-text-color, #0b0914);
-  --mx-hint: var(--tg-theme-hint-color, #8e8aa3);
-  --mx-accent: var(--tg-theme-button-color, #6849e4);
-  --mx-accent-text: var(--tg-theme-button-text-color, #ffffff);
-  --mx-sep: color-mix(in srgb, var(--mx-hint) 22%, transparent);
-  --mx-line: color-mix(in srgb, var(--mx-text) 70%, transparent);
+  --mx-bg: #ffffff;
+  --mx-bg2: #f3f2f8;
+  --mx-text: #17132e;
+  --mx-hint: #76728c;
+  --mx-accent: #6d3ff2;
+  --mx-accent-text: #ffffff;
+  --mx-soft: #efe9ff;
+  --mx-sep: color-mix(in srgb, var(--mx-hint) 18%, transparent);
+  --mx-shadow: 0 2px 14px rgb(40 20 110 / 0.08);
 }
-
-@media (prefers-color-scheme: dark) {
-  :root:not(.tg) {
-    --mx-bg: #14111f;
-    --mx-bg2: #0b0914;
-    --mx-text: #f4f3f8;
-    --mx-hint: #8e8aa3;
-  }
+:root.mx-dark {
+  --mx-bg: #1a1728;
+  --mx-bg2: #0f0d18;
+  --mx-text: #f4f3f8;
+  --mx-hint: #9b97b2;
+  --mx-accent: #8b66ff;
+  --mx-soft: #2a2344;
+  --mx-shadow: 0 2px 14px rgb(0 0 0 / 0.35);
 }
-
-/* Scrollbar Telegram mavzusiga moslashadi */
 :root {
   --sb-thumb: color-mix(in srgb, var(--mx-hint) 45%, transparent);
   --sb-thumb-hover: color-mix(in srgb, var(--mx-accent) 70%, transparent);
@@ -33,11 +32,25 @@ body {
   overscroll-behavior-y: none;
 }
 
-/* Kartalar va asosiy tugma: mavzu rangidan kontur va soya */
-.mx-card { border: 2px solid var(--mx-line); border-radius: 22px; box-shadow: 3px 4px 0 var(--mx-sep); }
-.mx-cta { border: 2px solid var(--mx-text); box-shadow: 3px 4px 0 var(--mx-text); transition: transform 0.3s cubic-bezier(0.2, 1.5, 0.4, 1), box-shadow 0.2s; }
-.mx-cta:active:not(:disabled) { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--mx-text); }
-.mx-rise { animation: mx-rise 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) backwards; }
+.mx-card { background: var(--mx-bg); border-radius: 22px; box-shadow: var(--mx-shadow); }
+.mx-cta { box-shadow: 0 10px 24px color-mix(in srgb, var(--mx-accent) 40%, transparent); transition: transform 0.25s cubic-bezier(0.2, 1.5, 0.4, 1); }
+.mx-cta:active:not(:disabled) { transform: scale(0.97); }
+.mx-press { transition: transform 0.25s cubic-bezier(0.2, 1.5, 0.4, 1); }
+.mx-press:active { transform: scale(0.94); }
+.mx-rail { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 14px; scrollbar-width: none; }
+.mx-rail::-webkit-scrollbar { display: none; }
+.mx-rail > * { flex: none; scroll-snap-align: start; }
+/* Rasm yuklanguncha yaltirab turadigan fon */
+.mx-img { background: linear-gradient(100deg, #f1eff7 30%, #ffffff 50%, #f1eff7 70%) 0 0 / 220% 100%; animation: mx-shine 1.4s linear infinite; }
+.mx-img.loaded { background: #ffffff; animation: none; }
+@keyframes mx-shine { to { background-position: -220% 0; } }
+.mx-rise { animation: mx-rise 0.45s cubic-bezier(0.2, 1.3, 0.4, 1) backwards; }
 .mx-pop { animation: mx-pop 0.4s cubic-bezier(0.2, 1.5, 0.4, 1); }
+.mx-sheet { animation: mx-sheet 0.35s cubic-bezier(0.2, 1.1, 0.4, 1); }
+.mx-fade { animation: mx-fade 0.25s; }
+.mx-float { animation: mx-float 4s ease-in-out infinite; }
 @keyframes mx-rise { from { opacity: 0; translate: 0 18px; } }
-@keyframes mx-pop { 40% { transform: scale(1.04); } }
+@keyframes mx-pop { 40% { transform: scale(1.12); } }
+@keyframes mx-sheet { from { translate: 0 100%; } }
+@keyframes mx-fade { from { opacity: 0; } }
+@keyframes mx-float { 50% { translate: 0 -8px; rotate: 6deg; } }
