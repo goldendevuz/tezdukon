@@ -218,6 +218,7 @@ const uz = {
     paid: "To'langan",
   },
   orders: {
+    saveFee: "Saqlash",
     title: "Buyurtmalar",
     number: "Buyurtma #{{n}}",
     customer: "Mijoz",

@@ -6,7 +6,7 @@ import { Link, useParams } from "react-router";
 import { ApiError } from "../../shared/api";
 import { dateTime, money } from "../../shared/format";
 import type { Order, OrderStatus, PaymentStatus, User } from "../../shared/types";
-import { Badge, Button, Card, Select, Spinner, statusTone } from "../../shared/ui";
+import { Badge, Button, Card, Input, Select, Spinner, statusTone } from "../../shared/ui";
 import { isCourierOnly, useMe } from "../App";
 import { api } from "../session";
 
@@ -48,7 +48,7 @@ export function OrderDetail() {
     onError,
   });
   const patch = useMutation({
-    mutationFn: (body: { courier_id?: string | null; payment_status?: PaymentStatus }) =>
+    mutationFn: (body: { courier_id?: string | null; payment_status?: PaymentStatus; delivery_fee?: number }) =>
       api.patch<Order>(`/api/orders/${id}`, body),
     onSuccess: onDone,
     onError,
@@ -95,7 +95,11 @@ export function OrderDetail() {
           </ul>
           <dl className="space-y-1.5 border-t border-zinc-100 px-5 py-4 text-sm dark:border-ink-800">
             <Row label={t("orders.subtotal")} value={money(o.subtotal)} />
-            <Row label={t("orders.delivery")} value={money(o.delivery_fee)} />
+            {!final && !courierOnly && o.payment_status !== "paid" ? (
+              <DeliveryFee key={o.delivery_fee} value={o.delivery_fee} busy={patch.isPending} onSave={(delivery_fee) => patch.mutate({ delivery_fee })} />
+            ) : (
+              <Row label={t("orders.delivery")} value={money(o.delivery_fee)} />
+            )}
             <div className="flex justify-between pt-1 text-base font-bold">
               <dt>{t("orders.total")}</dt>
               <dd className="tabular">{money(o.total)}</dd>
@@ -186,6 +190,26 @@ function Row({ label, value }: { label: string; value: string }) {
     <div className="flex justify-between text-zinc-600 dark:text-zinc-400">
       <dt>{label}</dt>
       <dd className="tabular">{value}</dd>
+    </div>
+  );
+}
+
+/** Mijoz bilan kelishilgan yetkazish haqi. Saqlanganda mijozga botda xabar boradi. */
+function DeliveryFee({ value, busy, onSave }: { value: number; busy: boolean; onSave: (fee: number) => void }) {
+  const { t } = useTranslation();
+  const [draft, setDraft] = useState(String(value));
+  const next = Number(draft.replace(/\D/g, "")) || 0;
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <dt className="text-zinc-500">{t("orders.delivery")}</dt>
+      <dd className="flex items-center gap-2">
+        <Input aria-label={t("orders.delivery")} inputMode="numeric" value={draft} onChange={(e) => setDraft(e.target.value)} className="tabular h-9 w-32 text-right" />
+        {next !== value && (
+          <Button size="sm" loading={busy} onClick={() => onSave(next)}>
+            {t("orders.saveFee")}
+          </Button>
+        )}
+      </dd>
     </div>
   );
 }

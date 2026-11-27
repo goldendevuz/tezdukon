@@ -143,7 +143,7 @@ async def patch_order(
     session: Session,
     ctx: StaffCtx = operator,
 ):
-    order = await _get_order(session, ctx, order_id)
+    order = await _get_order(session, ctx, order_id, lock=True)
     data = body.model_dump(exclude_unset=True)
     # Kuryer faqat naqd pul olinganini belgilaydi
     if courier_only(ctx.user) and (set(data) - {"payment_status"} or data.get("payment_status") != "paid"):
@@ -152,12 +152,22 @@ async def patch_order(
         courier = await session.get(User, data["courier_id"])
         if courier is None or courier.tenant_id != ctx.tenant.id:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "bad_courier")
+    fee = data.pop("delivery_fee", None)
+    fee_changed = fee is not None and fee != order.delivery_fee
+    if fee_changed:
+        # Yopilgan yoki to'langan buyurtma summasi o'zgarmaydi
+        if order.status in (OrderStatus.DELIVERED, OrderStatus.CANCELLED) or order.payment_status == "paid":
+            raise HTTPException(status.HTTP_409_CONFLICT, "order_total_locked")
+        order.delivery_fee = fee
+        order.total = order.subtotal + fee
     for k, v in data.items():
         setattr(order, k, v)
     await session.commit()
     await session.refresh(order)
     if data.get("courier_id"):
         background.add_task(notify.order_to_courier, order.id)
+    if fee_changed:
+        background.add_task(notify.delivery_fee_to_customer, order.id)
     return order_out(order)
 
 
