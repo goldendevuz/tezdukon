@@ -115,8 +115,8 @@ async def create_order(
         latitude=latitude,
         longitude=longitude,
         subtotal=subtotal,
-        delivery_fee=tenant.delivery_fee,
-        total=subtotal + tenant.delivery_fee,
+        delivery_fee=tenant.order_delivery_fee,
+        total=subtotal + tenant.order_delivery_fee,
         items=items,
     )
     session.add(order)

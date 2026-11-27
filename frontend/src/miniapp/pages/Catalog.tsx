@@ -106,7 +106,12 @@ export function Catalog({
       {!grid && (
         <>
           <div className="mx-rail gap-3 px-3.5 pt-4">
-            <Banner className="bg-[linear-gradient(120deg,#ffc93c,#ff8a4c)] text-[#17132e]" emoji="🛵" title={shop.delivery_fee ? t("shop.bannerDelivery") : t("shop.bannerFreeDelivery")} text={shop.delivery_fee ? money(shop.delivery_fee) : t("shop.bannerDeliveryText")} />
+            <Banner
+              className="bg-[linear-gradient(120deg,#ffc93c,#ff8a4c)] text-[#17132e]"
+              emoji="🛵"
+              title={shop.free_delivery_km ? t("shop.bannerFreeWithin", { km: shop.free_delivery_km }) : shop.delivery_fee ? t("shop.bannerDelivery") : t("shop.bannerFreeDelivery")}
+              text={shop.free_delivery_km ? t("shop.bannerFar") : shop.delivery_fee ? money(shop.delivery_fee) : t("shop.bannerDeliveryText")}
+            />
             <Banner className="bg-[linear-gradient(120deg,#19d3a5,#1593b8)] text-white" emoji="💵" title={t("shop.bannerPay")} text={t("shop.cashHint")} />
             <Banner className="bg-[linear-gradient(120deg,#ff6b8b,#8b4dff)] text-white" emoji="🛍️" title={t("shop.bannerRange", { n: data.products.length })} text={t("shop.bannerRangeText")} />
           </div>

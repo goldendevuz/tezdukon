@@ -28,7 +28,15 @@ class Tenant(IdMixin, TimestampMixin, Base):
     payment_card_holder: Mapped[str | None] = mapped_column(String(100))
 
     delivery_fee: Mapped[int] = mapped_column(BigInteger, default=0)
+    #: Shu masofagacha yetkazish bepul; uzoqroqqa narx kelishiladi. Bo'sh — masofa cheklovi yo'q
+    free_delivery_km: Mapped[int | None] = mapped_column(Integer)
     min_order_total: Mapped[int] = mapped_column(BigInteger, default=0)
+
+    @property
+    def order_delivery_fee(self) -> int:
+        """Buyurtmaga avtomatik qo'shiladigan yetkazish haqi."""
+        return 0 if self.free_delivery_km else self.delivery_fee
+
     #: Inventarizatsiya tugaguncha qoldiq manfiyga tushishiga ruxsat
     allow_negative_stock: Mapped[bool] = mapped_column(Boolean, default=True)
 

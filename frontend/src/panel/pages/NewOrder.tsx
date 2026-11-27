@@ -49,7 +49,8 @@ export function NewOrder() {
   const qtyOf = (p: Product) => lines.find((l) => l.product.id === p.id)?.qty ?? 0;
 
   const subtotal = lines.reduce((s, l) => s + Math.round(l.product.price * l.qty), 0);
-  const total = subtotal + tenant.delivery_fee;
+  const deliveryFee = tenant.free_delivery_km ? 0 : tenant.delivery_fee;
+  const total = subtotal + deliveryFee;
 
   const create = useMutation({
     mutationFn: () =>
@@ -141,7 +142,7 @@ export function NewOrder() {
             <dl className="mt-3 space-y-1 border-t border-zinc-100 pt-3 text-sm dark:border-ink-800">
               <div className="flex justify-between text-zinc-500">
                 <dt>{t("orders.delivery")}</dt>
-                <dd className="tabular">{money(tenant.delivery_fee)}</dd>
+                <dd className="tabular">{money(deliveryFee)}</dd>
               </div>
               <div className="flex justify-between text-base font-bold">
                 <dt>{t("orders.total")}</dt>

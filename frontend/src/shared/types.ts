@@ -16,6 +16,7 @@ export interface Tenant {
   payment_card_number: string | null;
   payment_card_holder: string | null;
   delivery_fee: number;
+  free_delivery_km: number | null;
   min_order_total: number;
   allow_negative_stock: boolean;
   work_days_per_month: number;
