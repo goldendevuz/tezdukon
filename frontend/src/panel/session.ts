@@ -60,6 +60,25 @@ async function refresh(): Promise<boolean> {
   return refreshing;
 }
 
+/** @tezdukon_bot ichida ochilgan bo'lsa, ulangan hisob bilan parolsiz kiradi. */
+export async function telegramLogin(): Promise<void> {
+  const webApp = (window as { Telegram?: { WebApp?: { initData: string; ready(): void; expand(): void } } }).Telegram?.WebApp;
+  if (!webApp?.initData) return;
+  webApp.ready();
+  webApp.expand();
+  try {
+    const res = await fetch("/api/auth/telegram", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ init_data: webApp.initData }),
+    });
+    // Ulanmagan Telegram hisobida oldingi sessiya qolmaydi
+    setTokens(res.ok ? ((await res.json()) as Tokens) : null);
+  } catch {
+    /* tarmoq yo'q — oddiy kirish oynasi qoladi */
+  }
+}
+
 export const api = createClient({
   getToken: () => tokens?.access_token ?? null,
   refresh,

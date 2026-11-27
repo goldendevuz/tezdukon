@@ -9,6 +9,7 @@ import type { ShopInfo } from "../App";
 import { useCart } from "../cart";
 import { ProductCard } from "../components/ProductCard";
 import { ProductSheet } from "../components/ProductSheet";
+import { pickNote } from "../delivery";
 import { haptic } from "../telegram";
 
 export interface CatalogData {
@@ -39,6 +40,7 @@ export function Catalog({
   const [q, setQ] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
 
+  const note = pickNote(shop);
   const byId = useMemo(() => new Map(data.products.map((p) => [p.id, p])), [data.products]);
   // Faqat mahsuloti bor toifalar, har biri o'z mahsulotlari bilan
   const groups = useMemo(
@@ -109,8 +111,8 @@ export function Catalog({
             <Banner
               className="bg-[linear-gradient(120deg,#ffc93c,#ff8a4c)] text-[#17132e]"
               emoji="🛵"
-              title={shop.free_delivery_km ? t("shop.bannerFreeWithin", { km: shop.free_delivery_km }) : shop.delivery_fee ? t("shop.bannerDelivery") : t("shop.bannerFreeDelivery")}
-              text={shop.free_delivery_km ? t("shop.bannerFar") : shop.delivery_fee ? money(shop.delivery_fee) : t("shop.bannerDeliveryText")}
+              title={note ? t("shop.bannerDelivery") : shop.free_delivery_km ? t("shop.bannerFreeWithin", { km: shop.free_delivery_km }) : shop.delivery_fee ? t("shop.bannerDelivery") : t("shop.bannerFreeDelivery")}
+              text={note ?? (shop.free_delivery_km ? t("shop.bannerFar") : shop.delivery_fee ? money(shop.delivery_fee) : t("shop.bannerDeliveryText"))}
             />
             <Banner className="bg-[linear-gradient(120deg,#19d3a5,#1593b8)] text-white" emoji="💵" title={t("shop.bannerPay")} text={t("shop.cashHint")} />
             <Banner className="bg-[linear-gradient(120deg,#ff6b8b,#8b4dff)] text-white" emoji="🛍️" title={t("shop.bannerRange", { n: data.products.length })} text={t("shop.bannerRangeText")} />

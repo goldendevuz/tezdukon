@@ -15,7 +15,7 @@ PROFILE = {
             "✅ Katalog, savat va buyurtmalar Mini App ichida\n"
             "✅ Ombor qoldig‘i, xodimlar va yetkazib berish — bitta panelda\n"
             "✅ O‘zbek va rus tillarida\n"
-            "✅ Kod yozish shart emas — do‘konni birga ochamiz\n\n"
+            "✅ Do‘kon egasi va xodimlar uchun kabinet shu botda\n\n"
             "Boshlash uchun /start bosing."
         ),
         "commands": [("start", "Boshlash"), ("help", "Yordam")],
@@ -28,7 +28,7 @@ PROFILE = {
             "✅ Каталог, корзина и заказы в Mini App\n"
             "✅ Склад, сотрудники и доставка — в одной панели\n"
             "✅ На узбекском и русском\n"
-            "✅ Без программирования — откроем магазин вместе\n\n"
+            "✅ Кабинет владельца и сотрудников — в этом боте\n\n"
             "Нажмите /start, чтобы начать."
         ),
         "commands": [("start", "Начать"), ("help", "Помощь")],

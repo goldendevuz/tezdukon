@@ -5,6 +5,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "../../shared/api";
 import { money } from "../../shared/format";
+import { pickNote } from "../delivery";
 import { pick } from "../../shared/i18n";
 import type { Order, PaymentMethod, ShopProduct } from "../../shared/types";
 import { shopApi, type CustomerInfo, type ShopInfo } from "../App";
@@ -53,7 +54,8 @@ export function Checkout({
     .map(([id, qty]) => ({ product: products.get(id), qty }))
     .filter((l): l is { product: ShopProduct; qty: number } => !!l.product);
   const subtotal = lines.reduce((s, l) => s + Math.round(l.product.price * l.qty), 0);
-  const deliveryFee = shop.free_delivery_km ? 0 : shop.delivery_fee;
+  const deliveryFee = shop.free_delivery_km || shop.delivery_note_uz ? 0 : shop.delivery_fee;
+  const note = pickNote(shop);
   const total = subtotal + deliveryFee;
   const belowMin = subtotal < shop.min_order_total;
 
@@ -158,14 +160,18 @@ export function Checkout({
           <dl className="space-y-1.5 text-sm">
             <div className="flex justify-between text-[var(--mx-hint)]">
               <dt>{t("shop.delivery")}</dt>
-              <dd className="tabular">{shop.free_delivery_km ? t("shop.freeWithin", { km: shop.free_delivery_km }) : deliveryFee ? money(deliveryFee) : t("shop.free")}</dd>
+              <dd className="tabular">{note ? "" : shop.free_delivery_km ? t("shop.freeWithin", { km: shop.free_delivery_km }) : deliveryFee ? money(deliveryFee) : t("shop.free")}</dd>
             </div>
             <div className="flex justify-between text-base font-extrabold">
               <dt>{t("shop.total")}</dt>
               <dd className="tabular">{money(total)}</dd>
             </div>
           </dl>
-          {shop.free_delivery_km && <p className="mt-2 text-xs text-[var(--mx-hint)]">{t("shop.farDelivery", { km: shop.free_delivery_km })}</p>}
+          {note ? (
+            <p className="mt-2 text-xs text-[var(--mx-hint)]">{note}</p>
+          ) : (
+            shop.free_delivery_km && <p className="mt-2 text-xs text-[var(--mx-hint)]">{t("shop.farDelivery", { km: shop.free_delivery_km })}</p>
+          )}
         </Section>
 
         {error && <p className="px-1 text-sm font-medium text-red-500">{error}</p>}

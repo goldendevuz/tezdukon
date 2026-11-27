@@ -49,7 +49,7 @@ export function NewOrder() {
   const qtyOf = (p: Product) => lines.find((l) => l.product.id === p.id)?.qty ?? 0;
 
   const subtotal = lines.reduce((s, l) => s + Math.round(l.product.price * l.qty), 0);
-  const deliveryFee = tenant.free_delivery_km ? 0 : tenant.delivery_fee;
+  const deliveryFee = tenant.free_delivery_km || tenant.delivery_note_uz ? 0 : tenant.delivery_fee;
   const total = subtotal + deliveryFee;
 
   const create = useMutation({

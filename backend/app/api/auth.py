@@ -3,9 +3,19 @@ from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 
 from app.api.deps import Session, Staff
-from app.core.security import create_token, decode_token, normalize_phone, subject_id, verify_password
+from app.core.config import get_settings
+from app.core.security import (
+    InitDataError,
+    create_token,
+    decode_token,
+    normalize_phone,
+    subject_id,
+    validate_init_data,
+    verify_password,
+)
 from app.models import User
-from app.schemas import LoginIn, MeOut, RefreshIn, TenantOut, TokenOut, UserOut
+from app.schemas import LoginIn, MeOut, MiniAppAuthIn, RefreshIn, TenantOut, TokenOut, UserOut
+from app.services import cabinet
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -28,6 +38,22 @@ async def login(body: LoginIn, session: Session):
         if verify_password(body.password, user.password_hash):
             return _tokens(user)
     raise HTTPException(status.HTTP_401_UNAUTHORIZED, "bad_credentials")
+
+
+@router.post("/telegram", response_model=TokenOut)
+async def telegram_login(body: MiniAppAuthIn, session: Session):
+    """Panel @tezdukon_bot ichida ochilganda: hisobi ulangan xodim parolsiz kiradi."""
+    s = get_settings()
+    if not s.platform_bot_token:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid_init_data")
+    try:
+        tg_user = validate_init_data(body.init_data, s.platform_bot_token, s.tg_init_data_ttl)
+    except InitDataError as e:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid_init_data") from e
+    found = await cabinet.accounts(session, int(tg_user["id"]))
+    if not found:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "not_linked")
+    return _tokens(found[0][0])
 
 
 @router.post("/refresh", response_model=TokenOut)

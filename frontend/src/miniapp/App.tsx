@@ -20,6 +20,8 @@ export interface ShopInfo {
   payment_card_holder: string | null;
   delivery_fee: number;
   free_delivery_km: number | null;
+  delivery_note_uz: string | null;
+  delivery_note_ru: string | null;
   min_order_total: number;
 }
 
