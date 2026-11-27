@@ -70,6 +70,27 @@ async def new_order_to_staff(order_id: UUID) -> None:
                 log.exception("staff notify failed user=%s", user.id)
 
 
+async def delivery_fee_to_customer(order_id: UUID) -> None:
+    session, order, tenant = await _load(order_id)
+    async with session:
+        if not order or not order.customer_id or not (bot := tenant_bot(tenant)):
+            return
+        customer = await session.get(Customer, order.customer_id)
+        if not customer or not customer.telegram_id:
+            return
+        text = t(
+            "delivery_fee",
+            customer.locale,
+            number=order.number,
+            fee=money(order.delivery_fee),
+            total=money(order.total),
+        )
+        try:
+            await bot.send_message(customer.telegram_id, text)
+        except TelegramAPIError:
+            log.exception("customer notify failed order=%s", order.id)
+
+
 async def order_status_to_customer(order_id: UUID) -> None:
     session, order, tenant = await _load(order_id)
     async with session:

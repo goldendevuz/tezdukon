@@ -326,6 +326,8 @@ class OrderStatusIn(BaseModel):
 
 
 class OrderPatch(BaseModel):
+    #: Operator yoki ega mijoz bilan kelishgan yetkazish haqi
+    delivery_fee: int | None = Field(None, ge=0, le=100_000_000)
     courier_id: UUID | None = None
     payment_status: PaymentStatus | None = None
     comment: str | None = None

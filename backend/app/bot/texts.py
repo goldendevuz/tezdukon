@@ -45,6 +45,10 @@ TEXTS: dict[str, dict[str, str]] = {
         "uz": "❌ Buyurtma #{number} bekor qilindi.",
         "ru": "❌ Заказ #{number} отменён.",
     },
+    "delivery_fee": {
+        "uz": "🛵 Buyurtma #{number}: yetkazib berish {fee} so'm. Yangi jami: {total} so'm.",
+        "ru": "🛵 Заказ #{number}: доставка {fee} сум. Новый итог: {total} сум.",
+    },
     "pay_by_card": {
         "uz": "\n\n💳 To'lov: <code>{card}</code> ({holder}) kartasiga {total} so'm o'tkazing "
         "va chek suratini shu yerga yuboring.",

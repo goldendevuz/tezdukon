@@ -220,6 +220,7 @@ const ru: Messages = {
     paid: "Оплачен",
   },
   orders: {
+    saveFee: "Сохранить",
     title: "Заказы",
     number: "Заказ #{{n}}",
     customer: "Покупатель",

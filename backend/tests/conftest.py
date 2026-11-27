@@ -57,7 +57,13 @@ def _no_telegram(monkeypatch):
     async def noop(*_a, **_kw):
         return None
 
-    for name in ("new_order_to_staff", "order_status_to_customer", "order_to_courier", "receipt_to_staff"):
+    for name in (
+        "new_order_to_staff",
+        "order_status_to_customer",
+        "delivery_fee_to_customer",
+        "order_to_courier",
+        "receipt_to_staff",
+    ):
         monkeypatch.setattr(notify, name, noop)
 
 
