@@ -62,6 +62,8 @@ def parse(content: str, count: int) -> dict[int, Suggestion]:
             continue
         if 1 <= item.n <= count:
             result[item.n] = item
+    if not result:
+        raise AIError("bad_response")
     return result
 
 
