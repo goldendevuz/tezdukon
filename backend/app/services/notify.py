@@ -5,6 +5,7 @@ javob qaytgandan keyin chaqiriladi. Xato bo'lsa log qilinadi, buyurtma oqimi to'
 
 import io
 import logging
+from html import escape
 
 from aiogram.exceptions import TelegramAPIError
 from sqlalchemy import select
@@ -46,12 +47,12 @@ def _order_summary(order: Order) -> str:
     )
     return (
         f"🆕 <b>Buyurtma #{order.number}</b> — {money(order.total)} so'm ({pay})\n"
-        f"👤 {order.contact_name}, {order.contact_phone}\n📍 {order.address}\n"
+        f"👤 {escape(order.contact_name)}, {escape(order.contact_phone)}\n📍 {escape(order.address)}\n"
         + location
-        + (f"💬 {order.comment}\n" if order.comment else "")
+        + (f"💬 {escape(order.comment)}\n" if order.comment else "")
         + "\n"
         + "\n".join(lines)
-        + f"\n\n{get_settings().public_url.rstrip('/')}/orders/{order.id}"
+        + f"\n\n{get_settings().public_url.rstrip('/')}/panel/orders/{order.id}"
     )
 
 
@@ -117,7 +118,7 @@ async def receipt_to_staff(order_id: int) -> None:
             return
         caption = (
             f"💳 <b>Chek: buyurtma #{order.number}</b> — {money(order.total)} so'm\n"
-            f"👤 {order.contact_name}, {order.contact_phone}"
+            f"👤 {escape(order.contact_name)}, {escape(order.contact_phone)}"
         )
         for user in await _staff(session, tenant):
             try:
