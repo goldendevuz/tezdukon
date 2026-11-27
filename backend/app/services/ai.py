@@ -16,6 +16,9 @@ from app.core.config import get_settings
 
 log = logging.getLogger(__name__)
 
+# Ikki urinish nginx'ning 60 soniyalik chegarasiga sig'ishi kerak
+ATTEMPT_TIMEOUT = 27
+
 PROMPT = """Sen O'zbekistondagi oziq-ovqat do'koni katalogi muharririsan.
 Har mahsulot uchun:
 - name_uz: nomning o'zbekcha (lotin) varianti. Brend nomini, sonlarni va foizni o'zgartirma.
@@ -62,15 +65,21 @@ def parse(content: str, count: int) -> dict[int, Suggestion]:
     return result
 
 
-async def complete(user_message: str) -> str:
+def models() -> list[str]:
+    """AI_MODEL vergul bilan bir nechta model olishi mumkin. Kamida ikki urinish bo'ladi."""
+    names = [m.strip() for m in get_settings().ai_model.split(",") if m.strip()] or ["auto"]
+    return (names * 2)[: max(2, len(names))][:2]
+
+
+async def complete(user_message: str, model: str) -> str:
     s = get_settings()
     try:
-        async with httpx.AsyncClient(timeout=55) as client:
+        async with httpx.AsyncClient(timeout=ATTEMPT_TIMEOUT) as client:
             r = await client.post(
                 f"{s.ai_base_url.rstrip('/')}/chat/completions",
                 headers={"Authorization": f"Bearer {s.ai_api_key}"},
                 json={
-                    "model": s.ai_model,
+                    "model": model,
                     "temperature": 0.2,
                     "stream": False,
                     "messages": [
@@ -89,4 +98,9 @@ async def complete(user_message: str) -> str:
 async def suggest(products: list[tuple[str, str]]) -> dict[int, Suggestion]:
     """products: (ruscha nom, toifa). Natija kaliti — ro'yxatdagi tartib raqami (1 dan)."""
     rows = [{"n": i, "name": name, "category": cat} for i, (name, cat) in enumerate(products, 1)]
-    return parse(await complete(json.dumps(rows, ensure_ascii=False)), len(products))
+    message = json.dumps(rows, ensure_ascii=False)
+    first, second = models()
+    try:
+        return parse(await complete(message, first), len(products))
+    except AIError:
+        return parse(await complete(message, second), len(products))
