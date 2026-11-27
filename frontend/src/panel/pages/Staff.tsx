@@ -17,12 +17,12 @@ export function Staff() {
   const { user: me } = useMe();
   const qc = useQueryClient();
   const [creating, setCreating] = useState(false);
-  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const users = useQuery({ queryKey: ["users"], queryFn: () => api.get<User[]>("/api/users") });
   const canManage = me.roles.includes("owner") || me.roles.includes("admin");
 
   const update = useMutation({
-    mutationFn: ({ id, ...body }: Partial<User> & { id: number }) => api.patch<User>(`/api/users/${id}`, body),
+    mutationFn: ({ id, ...body }: Partial<User> & { id: string }) => api.patch<User>(`/api/users/${id}`, body),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["users"] }),
   });
 

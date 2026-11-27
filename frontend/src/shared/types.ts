@@ -8,7 +8,7 @@ export type PaymentStatus = "unpaid" | "pending_check" | "paid";
 export type Role = "owner" | "admin" | "operator" | "warehouse" | "cashier" | "courier";
 
 export interface Tenant {
-  id: number;
+  id: string;
   slug: string;
   name: string;
   default_locale: Locale;
@@ -23,7 +23,7 @@ export interface Tenant {
 }
 
 export interface User {
-  id: number;
+  id: string;
   phone: string;
   full_name: string;
   roles: Role[];
@@ -33,7 +33,7 @@ export interface User {
 }
 
 export interface Category {
-  id: number;
+  id: string;
   name_uz: string;
   name_ru: string;
   sort: number;
@@ -41,9 +41,9 @@ export interface Category {
 }
 
 export interface Product {
-  id: number;
-  category_id: number | null;
-  brand_id: number | null;
+  id: string;
+  category_id: string | null;
+  brand_id: string | null;
   external_id: string | null;
   name_uz: string;
   name_ru: string;
@@ -62,8 +62,8 @@ export interface Product {
 }
 
 export interface ShopProduct {
-  id: number;
-  category_id: number | null;
+  id: string;
+  category_id: string | null;
   name_uz: string;
   name_ru: string;
   description_uz: string | null;
@@ -77,10 +77,10 @@ export interface ShopProduct {
 }
 
 export interface StockRow {
-  product_id: number;
+  product_id: string;
   name_uz: string;
   name_ru: string;
-  category_id: number | null;
+  category_id: string | null;
   unit: "pcs" | "kg";
   qty: string;
   price: number;
@@ -90,8 +90,8 @@ export interface StockRow {
 }
 
 export interface OrderItem {
-  id: number;
-  product_id: number | null;
+  id: string;
+  product_id: string | null;
   name: string;
   unit_price: number;
   qty: string;
@@ -99,7 +99,7 @@ export interface OrderItem {
 }
 
 export interface Order {
-  id: number;
+  id: string;
   number: number;
   status: OrderStatus;
   channel: string;
@@ -112,7 +112,7 @@ export interface Order {
   latitude: string | null;
   longitude: string | null;
   comment: string | null;
-  courier: { id: number; full_name: string; phone: string } | null;
+  courier: { id: string; full_name: string; phone: string } | null;
   subtotal: number;
   delivery_fee: number;
   total: number;
@@ -154,12 +154,12 @@ export interface Task {
   per_user: boolean;
   completed_at: string | null;
   completed_by: string | null;
-  assignees: { id: number; full_name: string }[];
+  assignees: { id: string; full_name: string }[];
   assigned_to_me: boolean;
 }
 
 export interface CategoryProgress {
-  category_id: number | null;
+  category_id: string | null;
   name_uz: string;
   name_ru: string;
   total: number;
@@ -175,8 +175,8 @@ export interface StockProgress {
 // ─── Davomat, ish haqi, hisobot ───────────────────────────────
 
 export interface AttendanceRecord {
-  id: number;
-  user_id: number;
+  id: string;
+  user_id: string;
   work_date: string;
   check_in: string | null;
   check_out: string | null;
@@ -196,7 +196,7 @@ export interface SalaryTerms {
 }
 
 export interface PayrollRow {
-  user_id: number;
+  user_id: string;
   full_name: string;
   roles: Role[];
   is_active: boolean;
@@ -226,8 +226,8 @@ export interface Payroll {
 export type PayrollKind = "bonus" | "penalty" | "advance" | "payout";
 
 export interface PayrollEntry {
-  id: number;
-  user_id: number;
+  id: string;
+  user_id: string;
   month: string;
   kind: PayrollKind;
   amount: number;
@@ -238,7 +238,7 @@ export interface PayrollEntry {
 export type ExpenseCategory = "fuel" | "salary" | "rent" | "packaging" | "repair" | "other";
 
 export interface Expense {
-  id: number;
+  id: string;
   spent_on: string;
   category: ExpenseCategory;
   amount: number;
@@ -258,7 +258,7 @@ export interface DailyReport {
   expenses_total: number;
   net_cash: number;
   expenses: Expense[];
-  couriers: { user_id: number | null; name: string | null; delivered: number; cash: number }[];
+  couriers: { user_id: string | null; name: string | null; delivered: number; cash: number }[];
   present: number;
   staff_total: number;
 }

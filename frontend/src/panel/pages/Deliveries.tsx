@@ -35,11 +35,11 @@ export function Deliveries() {
     qc.invalidateQueries({ queryKey: ["dashboard"] });
   };
   const setStatus = useMutation({
-    mutationFn: ({ id, status }: { id: number; status: OrderStatus }) => api.post<Order>(`/api/orders/${id}/status`, { status }),
+    mutationFn: ({ id, status }: { id: string; status: OrderStatus }) => api.post<Order>(`/api/orders/${id}/status`, { status }),
     onSuccess: refresh,
   });
   const markPaid = useMutation({
-    mutationFn: (id: number) => api.patch<Order>(`/api/orders/${id}`, { payment_status: "paid" }),
+    mutationFn: (id: string) => api.patch<Order>(`/api/orders/${id}`, { payment_status: "paid" }),
     onSuccess: refresh,
   });
 

@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import func, select
 
@@ -41,7 +43,7 @@ async def stock_levels(ctx: Staff, session: Session):
 
 @router.get("/movements", response_model=list[MovementOut])
 async def movements(
-    ctx: Staff, session: Session, product_id: int | None = None, limit: int = Query(100, le=500)
+    ctx: Staff, session: Session, product_id: UUID | None = None, limit: int = Query(100, le=500)
 ):
     query = select(StockMovement).where(StockMovement.tenant_id == ctx.tenant.id)
     if product_id:
@@ -131,7 +133,9 @@ async def stock_progress(ctx: Staff, session: Session):
                 counted=sum(1 for i in ids if i in counted_ids),
             )
         )
-    out.sort(key=lambda c: (cats[c.category_id].sort if c.category_id in cats else 10**6, c.category_id or 0))
+    out.sort(
+        key=lambda c: (cats[c.category_id].sort if c.category_id in cats else 10**6, str(c.category_id or ""))
+    )
     return StockProgressOut(
         total=sum(c.total for c in out), counted=sum(c.counted for c in out), categories=out
     )

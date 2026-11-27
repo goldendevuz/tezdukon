@@ -1,7 +1,10 @@
 from datetime import datetime
+from uuid import UUID
 
-from sqlalchemy import BigInteger, DateTime, ForeignKey, MetaData, func
+from sqlalchemy import DateTime, ForeignKey, MetaData, Uuid, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, declared_attr, mapped_column
+
+from app.core.ids import uuid7
 
 NAMING = {
     "ix": "ix_%(column_0_label)s",
@@ -17,7 +20,7 @@ class Base(DeclarativeBase):
 
 
 class IdMixin:
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid7)
 
 
 class TimestampMixin:
@@ -31,5 +34,5 @@ class TenantMixin:
     """Har bir domen jadvali tenant'ga tegishli — so'rovlar doim tenant_id bilan filtrlanadi."""
 
     @declared_attr
-    def tenant_id(cls) -> Mapped[int]:
-        return mapped_column(BigInteger, ForeignKey("tenants.id", ondelete="CASCADE"), index=True)
+    def tenant_id(cls) -> Mapped[UUID]:
+        return mapped_column(Uuid, ForeignKey("tenants.id", ondelete="CASCADE"), index=True)

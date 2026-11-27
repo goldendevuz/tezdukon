@@ -8,12 +8,13 @@ qo'lda kiritiladi.
 """
 
 import logging
+from uuid import UUID
 
 import httpx
 from sqlalchemy import select
 
 from app.core.db import SessionLocal
-from app.models import Order, Product, Tenant
+from app.models import Customer, Order, Product, Tenant
 
 log = logging.getLogger(__name__)
 
@@ -29,7 +30,7 @@ async def _call(client: httpx.AsyncClient, **body) -> dict:
     return data
 
 
-async def push_order(order_id: int) -> None:
+async def push_order(order_id: UUID) -> None:
     session = SessionLocal()
     async with session:
         order = await session.get(Order, order_id)
@@ -57,8 +58,10 @@ async def push_order(order_id: int) -> None:
             log.warning("Order %s: SalesDoc'ga yuborish uchun SD_id'li mahsulot topilmadi", order_id)
             return
 
-        client_code = f"tg_{order.customer_id}" if order.customer_id else f"tel_{order.contact_phone}"
-        code = order.salesdoc_code or f"tdk_{tenant.slug}_{order.id}"
+        customer = await session.get(Customer, order.customer_id) if order.customer_id else None
+        customer_code = (customer.legacy_id or customer.id.hex) if customer else None
+        client_code = f"tg_{customer_code}" if order.customer_id else f"tel_{order.contact_phone}"
+        code = order.salesdoc_code or f"tdk_{tenant.slug}_{order.id.hex}"
 
         try:
             async with httpx.AsyncClient() as client:

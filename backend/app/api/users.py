@@ -1,4 +1,5 @@
 import secrets
+from uuid import UUID
 
 from aiogram.exceptions import TelegramAPIError
 from aiogram.types import MenuButtonWebApp, WebAppInfo
@@ -43,7 +44,7 @@ async def create_user(body: UserCreate, session: Session, ctx: StaffCtx = admin)
 
 
 @router.patch("/users/{user_id}", response_model=UserOut)
-async def update_user(user_id: int, body: UserUpdate, session: Session, ctx: StaffCtx = admin):
+async def update_user(user_id: UUID, body: UserUpdate, session: Session, ctx: StaffCtx = admin):
     user = await session.get(User, user_id)
     if user is None or user.tenant_id != ctx.tenant.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND)

@@ -14,8 +14,8 @@ import { downloadCsv, parseCsv, parseQty } from "../csv";
 import { ProgressBar } from "./Tasks";
 
 type Mode = "count" | "receipt";
-type Drafts = Record<number, string>;
-type Expiry = Record<number, string>;
+type Drafts = Record<string, string>;
+type Expiry = Record<string, string>;
 
 const CHUNK = 200;
 
@@ -32,7 +32,7 @@ export function StockEntry() {
   const [mode, setMode] = useState<Mode>("count");
   const [drafts, setDrafts] = useState<Record<Mode, Drafts>>({ count: {}, receipt: {} });
   const [expiry, setExpiry] = useState<Expiry>({});
-  const [category, setCategory] = useState<number | "all" | "none">("all");
+  const [category, setCategory] = useState<string>("all");
   const [q, setQ] = useState("");
   const [onlyUncounted, setOnlyUncounted] = useState(false);
   const [message, setMessage] = useState<{ tone: "ok" | "warn" | "error"; text: string } | null>(null);
@@ -71,7 +71,7 @@ export function StockEntry() {
   const current = drafts[mode];
   const dirtyCount = Object.values(current).filter((v) => v.trim() !== "").length;
   const invalidIds = useMemo(
-    () => new Set(Object.entries(current).filter(([, v]) => v.trim() !== "" && parseQty(v) === null).map(([id]) => Number(id))),
+    () => new Set(Object.entries(current).filter(([, v]) => v.trim() !== "" && parseQty(v) === null).map(([id]) => id)),
     [current],
   );
 
@@ -100,7 +100,7 @@ export function StockEntry() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows.data, category, q, onlyUncounted]);
 
-  const setDraft = (id: number, value: string) =>
+  const setDraft = (id: string, value: string) =>
     setDrafts((prev) => {
       const next = { ...prev[mode] };
       if (value === "") delete next[id];
@@ -113,9 +113,9 @@ export function StockEntry() {
       const items = Object.entries(current)
         .filter(([, v]) => v.trim() !== "")
         .map(([id, v]) => ({
-          product_id: Number(id),
+          product_id: id,
           qty: String(parseQty(v)),
-          ...(mode === "receipt" && expiry[Number(id)] ? { expires_on: expiry[Number(id)] } : {}),
+          ...(mode === "receipt" && expiry[id] ? { expires_on: expiry[id] } : {}),
         }));
       let saved = 0;
       let unchanged = 0;
@@ -128,7 +128,7 @@ export function StockEntry() {
         unchanged += res.unchanged;
         // Saqlangan qismni qoralamadan darhol olib tashlaymiz: xato bo'lsa takror yozilmaydi
         const done = new Set(items.slice(i, i + CHUNK).map((x) => x.product_id));
-        setDrafts((prev) => ({ ...prev, [mode]: Object.fromEntries(Object.entries(prev[mode]).filter(([id]) => !done.has(Number(id)))) }));
+        setDrafts((prev) => ({ ...prev, [mode]: Object.fromEntries(Object.entries(prev[mode]).filter(([id]) => !done.has(id))) }));
       }
       return { saved, unchanged };
     },

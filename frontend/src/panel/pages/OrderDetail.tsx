@@ -48,7 +48,7 @@ export function OrderDetail() {
     onError,
   });
   const patch = useMutation({
-    mutationFn: (body: { courier_id?: number | null; payment_status?: PaymentStatus }) =>
+    mutationFn: (body: { courier_id?: string | null; payment_status?: PaymentStatus }) =>
       api.patch<Order>(`/api/orders/${id}`, body),
     onSuccess: onDone,
     onError,
@@ -143,7 +143,7 @@ export function OrderDetail() {
             <Select
               value={o.courier?.id ?? ""}
               disabled={final || courierOnly || patch.isPending}
-              onChange={(e) => patch.mutate({ courier_id: e.target.value ? Number(e.target.value) : null })}
+              onChange={(e) => patch.mutate({ courier_id: e.target.value || null })}
             >
               <option value="">{t("orders.noCourier")}</option>
               {couriers.map((u) => (
@@ -188,7 +188,7 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Receipt({ orderId }: { orderId: number }) {
+function Receipt({ orderId }: { orderId: string }) {
   const { t } = useTranslation();
   const [url, setUrl] = useState<string | null>(null);
 

@@ -9,6 +9,7 @@ keshda qolsa ham yangi rasm darhol ko'rinadi.
 import io
 import secrets
 from pathlib import Path
+from uuid import UUID
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
@@ -31,7 +32,7 @@ def media_root() -> Path:
     return root
 
 
-def save_product_image(tenant_id: int, data: bytes) -> str:
+def save_product_image(tenant_id: UUID, data: bytes) -> str:
     """Rasmni saqlaydi va uning ochiq URL yo'lini qaytaradi (/media/...)."""
     if len(data) > MAX_UPLOAD_BYTES:
         raise ImageError("too_large")

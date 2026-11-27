@@ -5,6 +5,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import ROUND_HALF_UP, Decimal
+from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from sqlalchemy import func, select
@@ -88,7 +89,7 @@ class PayrollRow:
 
 
 async def compute_payroll(
-    session: AsyncSession, tenant: Tenant, month: date, *, user_id: int | None = None
+    session: AsyncSession, tenant: Tenant, month: date, *, user_id: UUID | None = None
 ) -> list[PayrollRow]:
     last = month_end(month)
     start, end = local_day_bounds(tenant, month, last)

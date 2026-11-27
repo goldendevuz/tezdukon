@@ -1,6 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
+from uuid import UUID
 
 from sqlalchemy import (
     BigInteger,
@@ -10,6 +11,7 @@ from sqlalchemy import (
     Numeric,
     String,
     UniqueConstraint,
+    Uuid,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -57,8 +59,8 @@ class Order(IdMixin, TenantMixin, TimestampMixin, Base):
     __table_args__ = (UniqueConstraint("tenant_id", "number"),)
 
     number: Mapped[int] = mapped_column(Integer)
-    customer_id: Mapped[int | None] = mapped_column(
-        BigInteger, ForeignKey("customers.id", ondelete="SET NULL"), index=True
+    customer_id: Mapped[UUID | None] = mapped_column(
+        Uuid, ForeignKey("customers.id", ondelete="SET NULL"), index=True
     )
     status: Mapped[str] = mapped_column(String(16), default=OrderStatus.NEW, index=True)
     channel: Mapped[str] = mapped_column(String(16), default=OrderChannel.MINIAPP)
@@ -75,10 +77,8 @@ class Order(IdMixin, TenantMixin, TimestampMixin, Base):
     longitude: Mapped[Decimal | None] = mapped_column(Numeric(9, 6))
     comment: Mapped[str | None] = mapped_column(String(1000))
 
-    courier_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("users.id", ondelete="SET NULL"))
-    warehouse_id: Mapped[int | None] = mapped_column(
-        BigInteger, ForeignKey("warehouses.id", ondelete="SET NULL")
-    )
+    courier_id: Mapped[UUID | None] = mapped_column(Uuid, ForeignKey("users.id", ondelete="SET NULL"))
+    warehouse_id: Mapped[UUID | None] = mapped_column(Uuid, ForeignKey("warehouses.id", ondelete="SET NULL"))
 
     subtotal: Mapped[int] = mapped_column(BigInteger, default=0)
     delivery_fee: Mapped[int] = mapped_column(BigInteger, default=0)
@@ -100,8 +100,8 @@ class Order(IdMixin, TenantMixin, TimestampMixin, Base):
 class OrderItem(IdMixin, Base):
     __tablename__ = "order_items"
 
-    order_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("orders.id", ondelete="CASCADE"), index=True)
-    product_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("products.id", ondelete="SET NULL"))
+    order_id: Mapped[UUID] = mapped_column(Uuid, ForeignKey("orders.id", ondelete="CASCADE"), index=True)
+    product_id: Mapped[UUID | None] = mapped_column(Uuid, ForeignKey("products.id", ondelete="SET NULL"))
     #: Buyurtma paytidagi nom va narx (keyin mahsulot o'zgarsa ham tarix saqlanadi)
     name: Mapped[str] = mapped_column(String(255))
     unit_price: Mapped[int] = mapped_column(BigInteger)

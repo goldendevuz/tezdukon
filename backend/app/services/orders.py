@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
+from uuid import UUID
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -28,7 +29,7 @@ class OrderError(Exception):
 
 @dataclass
 class LineIn:
-    product_id: int
+    product_id: UUID
     qty: Decimal
 
 
@@ -37,7 +38,7 @@ async def create_order(
     tenant: Tenant,
     lines: list[LineIn],
     *,
-    customer_id: int | None,
+    customer_id: UUID | None,
     contact_name: str,
     contact_phone: str,
     address: str,
@@ -129,7 +130,7 @@ async def change_status(
     order: Order,
     new_status: OrderStatus,
     *,
-    user_id: int | None,
+    user_id: UUID | None,
 ) -> Order:
     """
     Holatni o'zgartiradi. Tasdiqlashda mahsulot ombordan chiqariladi; tasdiqlangan

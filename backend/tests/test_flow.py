@@ -1,5 +1,6 @@
 from decimal import Decimal
 from pathlib import Path
+from uuid import uuid4
 
 from sqlalchemy import func, select
 
@@ -163,9 +164,11 @@ async def test_webhook_requires_secret(client, owner):
 
 
 async def test_link_code_roundtrip():
-    code = make_link_code(42)
+    user_id = uuid4()
+    code = make_link_code(user_id)
+    assert len(f"staff_{code}") <= 64  # Telegram start parametri chegarasi
     assert len("staff_" + code) <= 64
-    assert read_link_code(code) == 42
+    assert read_link_code(code) == user_id
     assert read_link_code(code[:-1] + ("A" if code[-1] != "A" else "B")) is None
 
 
@@ -221,7 +224,7 @@ async def test_courier_sees_and_handles_only_own_orders(client, owner):
 
     for o in (mine, other):
         await client.post(f"/api/orders/{o['id']}/status", json={"status": "confirmed"}, headers=staff)
-    await client.patch(f"/api/orders/{mine['id']}", json={"courier_id": courier_user.id}, headers=staff)
+    await client.patch(f"/api/orders/{mine['id']}", json={"courier_id": str(courier_user.id)}, headers=staff)
 
     listed = (await client.get("/api/orders", headers=courier)).json()["items"]
     assert [o["id"] for o in listed] == [mine["id"]]

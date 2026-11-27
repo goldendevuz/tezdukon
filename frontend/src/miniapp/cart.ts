@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-export type Cart = Record<number, number>; // product_id -> miqdor
+export type Cart = Record<string, number>; // product_id -> miqdor
 
 let slug = "";
 let cart: Cart = {};
@@ -11,7 +11,9 @@ const key = () => `tz.cart.${slug}`;
 export function initCart(tenantSlug: string) {
   slug = tenantSlug;
   try {
-    cart = JSON.parse(localStorage.getItem(key()) ?? "{}") as Cart;
+    const saved = JSON.parse(localStorage.getItem(key()) ?? "{}") as Cart;
+    // UUID'ga o'tishdan oldingi (raqamli) savat qatorlari tashlab yuboriladi
+    cart = Object.fromEntries(Object.entries(saved).filter(([id]) => id.includes("-")));
   } catch {
     cart = {};
   }
@@ -27,7 +29,7 @@ function commit(next: Cart) {
   listeners.forEach((fn) => fn());
 }
 
-export function setQty(productId: number, qty: number) {
+export function setQty(productId: string, qty: number) {
   const next = { ...cart };
   if (qty <= 0) delete next[productId];
   else next[productId] = Math.round(qty * 1000) / 1000;

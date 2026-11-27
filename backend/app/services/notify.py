@@ -6,6 +6,7 @@ javob qaytgandan keyin chaqiriladi. Xato bo'lsa log qilinadi, buyurtma oqimi to'
 import io
 import logging
 from html import escape
+from uuid import UUID
 
 from aiogram.exceptions import TelegramAPIError
 from sqlalchemy import select
@@ -21,7 +22,7 @@ log = logging.getLogger(__name__)
 STAFF_NOTIFY_ROLES = (Role.OWNER, Role.ADMIN, Role.OPERATOR)
 
 
-async def _load(order_id: int):
+async def _load(order_id: UUID):
     session = SessionLocal()
     order = await session.get(Order, order_id)
     tenant = await session.get(Tenant, order.tenant_id) if order else None
@@ -56,7 +57,7 @@ def _order_summary(order: Order) -> str:
     )
 
 
-async def new_order_to_staff(order_id: int) -> None:
+async def new_order_to_staff(order_id: UUID) -> None:
     session, order, tenant = await _load(order_id)
     async with session:
         if not order or not (bot := tenant_bot(tenant)):
@@ -69,7 +70,7 @@ async def new_order_to_staff(order_id: int) -> None:
                 log.exception("staff notify failed user=%s", user.id)
 
 
-async def order_status_to_customer(order_id: int) -> None:
+async def order_status_to_customer(order_id: UUID) -> None:
     session, order, tenant = await _load(order_id)
     async with session:
         if not order or not order.customer_id or not (bot := tenant_bot(tenant)):
@@ -97,7 +98,7 @@ async def order_status_to_customer(order_id: int) -> None:
             log.exception("customer notify failed order=%s", order.id)
 
 
-async def order_to_courier(order_id: int) -> None:
+async def order_to_courier(order_id: UUID) -> None:
     session, order, tenant = await _load(order_id)
     async with session:
         if not order or not order.courier_id or not (bot := tenant_bot(tenant)):
@@ -111,7 +112,7 @@ async def order_to_courier(order_id: int) -> None:
             log.exception("courier notify failed order=%s", order.id)
 
 
-async def receipt_to_staff(order_id: int) -> None:
+async def receipt_to_staff(order_id: UUID) -> None:
     session, order, tenant = await _load(order_id)
     async with session:
         if not order or not order.payment_receipt_file_id or not (bot := tenant_bot(tenant)):

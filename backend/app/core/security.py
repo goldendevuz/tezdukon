@@ -8,6 +8,7 @@ import time
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
 from urllib.parse import parse_qsl
+from uuid import UUID
 
 import bcrypt
 import jwt
@@ -36,13 +37,21 @@ def verify_password(password: str, hashed: str) -> bool:
     return bcrypt.checkpw(password.encode(), hashed.encode())
 
 
-def create_token(sub_id: int, kind: Subject, tenant_id: int | None, *, refresh: bool = False) -> str:
+def subject_id(data: dict[str, Any]) -> UUID:
+    """Token egasi. Eski (raqamli) tokenlar hech kimga mos kelmaydigan nol UUID beradi."""
+    try:
+        return UUID(str(data.get("sub")))
+    except ValueError:
+        return UUID(int=0)
+
+
+def create_token(sub_id: UUID, kind: Subject, tenant_id: UUID | None, *, refresh: bool = False) -> str:
     s = get_settings()
     ttl = timedelta(days=s.refresh_token_days) if refresh else timedelta(minutes=s.access_token_minutes)
     payload = {
         "sub": str(sub_id),
         "kind": kind,
-        "tid": tenant_id,
+        "tid": str(tenant_id) if tenant_id else None,
         "typ": "refresh" if refresh else "access",
         "exp": datetime.now(UTC) + ttl,
     }
@@ -53,22 +62,28 @@ def decode_token(token: str) -> dict[str, Any]:
     return jwt.decode(token, get_settings().secret_key, algorithms=[ALGORITHM])
 
 
-def _link_sig(user_id: int, exp: int) -> str:
+def _link_sig(user_id: UUID, exp: int) -> str:
     key = get_settings().secret_key.encode()
     digest = hmac.new(key, f"tg_link:{user_id}:{exp}".encode(), hashlib.sha256).digest()
     return base64.urlsafe_b64encode(digest)[:16].decode()
 
 
-def make_link_code(user_id: int, ttl: int = 15 * 60) -> str:
-    """Xodimni botga bog'lash kodi. Telegram start parametri ≤64 belgi, shuning uchun JWT emas."""
+def make_link_code(user_id: UUID, ttl: int = 15 * 60) -> str:
+    """
+    Xodimni botga bog'lash kodi. Telegram start parametri ≤64 belgi, shuning uchun JWT emas:
+    22 belgi (UUID, base64url) + "_" + muddat + "_" + 16 belgi imzo.
+    """
     exp = int(time.time()) + ttl
-    return f"{user_id}_{exp}_{_link_sig(user_id, exp)}"
+    uid = base64.urlsafe_b64encode(user_id.bytes).decode().rstrip("=")
+    return f"{uid}_{exp}_{_link_sig(user_id, exp)}"
 
 
-def read_link_code(code: str) -> int | None:
+def read_link_code(code: str) -> UUID | None:
+    # base64url ichida ham "_" bo'lishi mumkin, shuning uchun qat'iy uzunlik bo'yicha kesamiz
+    uid, rest = code[:22], code[23:]
     try:
-        uid, exp, sig = code.split("_", 2)
-        user_id, exp_i = int(uid), int(exp)
+        exp, sig = rest.split("_", 1)
+        user_id, exp_i = UUID(bytes=base64.urlsafe_b64decode(uid + "==")), int(exp)
     except ValueError:
         return None
     if exp_i < time.time() or not hmac.compare_digest(sig, _link_sig(user_id, exp_i)):

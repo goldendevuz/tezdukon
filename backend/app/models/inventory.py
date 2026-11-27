@@ -1,6 +1,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
+from uuid import UUID
 
 from sqlalchemy import (
     BigInteger,
@@ -11,10 +12,12 @@ from sqlalchemy import (
     Numeric,
     String,
     UniqueConstraint,
+    Uuid,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.core.ids import uuid7
 from app.models.base import Base, IdMixin, TenantMixin
 
 
@@ -41,22 +44,20 @@ class StockMovement(IdMixin, TenantMixin, Base):
 
     __tablename__ = "stock_movements"
 
-    warehouse_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("warehouses.id", ondelete="CASCADE"), index=True
+    warehouse_id: Mapped[UUID] = mapped_column(
+        Uuid, ForeignKey("warehouses.id", ondelete="CASCADE"), index=True
     )
-    product_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("products.id", ondelete="CASCADE"), index=True
-    )
+    product_id: Mapped[UUID] = mapped_column(Uuid, ForeignKey("products.id", ondelete="CASCADE"), index=True)
     kind: Mapped[str] = mapped_column(String(16))
     #: Ishorali miqdor: kirim musbat, chiqim manfiy
     qty: Mapped[Decimal] = mapped_column(Numeric(12, 3))
     unit_cost: Mapped[int | None] = mapped_column(BigInteger)
     expires_on: Mapped[date | None] = mapped_column(Date)
-    order_id: Mapped[int | None] = mapped_column(
-        BigInteger, ForeignKey("orders.id", ondelete="SET NULL"), index=True
+    order_id: Mapped[UUID | None] = mapped_column(
+        Uuid, ForeignKey("orders.id", ondelete="SET NULL"), index=True
     )
     note: Mapped[str | None] = mapped_column(String(500))
-    created_by_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("users.id", ondelete="SET NULL"))
+    created_by_id: Mapped[UUID | None] = mapped_column(Uuid, ForeignKey("users.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), index=True
     )
@@ -66,9 +67,7 @@ class StockLevel(TenantMixin, Base):
     __tablename__ = "stock_levels"
     __table_args__ = (UniqueConstraint("warehouse_id", "product_id"),)
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    warehouse_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("warehouses.id", ondelete="CASCADE"))
-    product_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("products.id", ondelete="CASCADE"), index=True
-    )
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid7)
+    warehouse_id: Mapped[UUID] = mapped_column(Uuid, ForeignKey("warehouses.id", ondelete="CASCADE"))
+    product_id: Mapped[UUID] = mapped_column(Uuid, ForeignKey("products.id", ondelete="CASCADE"), index=True)
     qty: Mapped[Decimal] = mapped_column(Numeric(12, 3), default=Decimal(0))

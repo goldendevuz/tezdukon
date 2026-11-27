@@ -23,7 +23,7 @@ export interface ShopInfo {
 }
 
 export interface CustomerInfo {
-  id: number;
+  id: string;
   full_name: string;
   phone: string | null;
   address: string | null;

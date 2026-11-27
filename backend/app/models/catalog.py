@@ -1,6 +1,7 @@
 from decimal import Decimal
+from uuid import UUID
 
-from sqlalchemy import BigInteger, Boolean, ForeignKey, Integer, Numeric, String, UniqueConstraint
+from sqlalchemy import BigInteger, Boolean, ForeignKey, Integer, Numeric, String, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, IdMixin, TenantMixin, TimestampMixin
@@ -31,10 +32,10 @@ class Product(IdMixin, TenantMixin, TimestampMixin, Base):
     __tablename__ = "products"
     __table_args__ = (UniqueConstraint("tenant_id", "external_id"),)
 
-    category_id: Mapped[int | None] = mapped_column(
-        BigInteger, ForeignKey("categories.id", ondelete="SET NULL"), index=True
+    category_id: Mapped[UUID | None] = mapped_column(
+        Uuid, ForeignKey("categories.id", ondelete="SET NULL"), index=True
     )
-    brand_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("brands.id", ondelete="SET NULL"))
+    brand_id: Mapped[UUID | None] = mapped_column(Uuid, ForeignKey("brands.id", ondelete="SET NULL"))
     #: Boshqa tizimdagi ID (masalan, DoctorSales eksportidagi "d0_12")
     external_id: Mapped[str | None] = mapped_column(String(64))
 

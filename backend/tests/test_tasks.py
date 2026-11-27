@@ -86,11 +86,13 @@ async def test_visibility_by_role_and_assignment(client, owner):
 
     # Administrator yordamchi tayinlaydi → u shu vazifani ko'radi va yopa oladi
     r = await client.put(
-        "/api/tasks/fill_stock/assignees", json={"user_ids": [helper_user.id, keeper_user.id]}, headers=staff
+        "/api/tasks/fill_stock/assignees",
+        json={"user_ids": [str(helper_user.id), str(keeper_user.id)]},
+        headers=staff,
     )
     assert r.status_code == 200 and {a["id"] for a in r.json()["assignees"]} == {
-        helper_user.id,
-        keeper_user.id,
+        str(helper_user.id),
+        str(keeper_user.id),
     }
     mine = (await _tasks(client, helper))["fill_stock"]
     assert mine["assigned_to_me"] is True
@@ -108,7 +110,9 @@ async def test_visibility_by_role_and_assignment(client, owner):
     # Boshqa tenant xodimi tayinlanmaydi
     other = await make_tenant("boshqa")
     foreign = await make_user(other, "+998907770020", [Role.WAREHOUSE])
-    r = await client.put("/api/tasks/fill_stock/assignees", json={"user_ids": [foreign.id]}, headers=staff)
+    r = await client.put(
+        "/api/tasks/fill_stock/assignees", json={"user_ids": [str(foreign.id)]}, headers=staff
+    )
     assert r.status_code == 422
 
 
