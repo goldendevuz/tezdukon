@@ -21,7 +21,7 @@ async def _product(tenant, name: str, **kw) -> Product:
 def fake_ai(monkeypatch):
     sent: list[str] = []
 
-    async def complete(message: str) -> str:
+    async def complete(message: str, model: str) -> str:
         sent.append(message)
         rows = [{"n": r["n"], "name_uz": "Sut", "description_uz": "Yangi sut."} for r in json.loads(message)]
         return "```json\n" + json.dumps(rows) + "\n```"
@@ -64,3 +64,18 @@ async def test_suggestions_need_editor_role_and_configuration(client, owner, mon
     await make_user(tenant, "+998907770099", [Role.CASHIER])
     cashier = await login(client, "+998907770099")
     assert (await client.post("/api/ai/products/suggest", headers=cashier)).status_code == 403
+
+
+async def test_a_failed_attempt_is_retried_with_the_next_model(monkeypatch):
+    tried: list[str] = []
+
+    async def complete(message: str, model: str) -> str:
+        tried.append(model)
+        if len(tried) == 1:
+            raise ai.AIError("unavailable")
+        return '[{"n":1,"name_uz":"Sut","description_uz":"a"}]'
+
+    monkeypatch.setattr(get_settings(), "ai_model", "fast, backup")
+    monkeypatch.setattr(ai, "complete", complete)
+    assert list(await ai.suggest([("Молоко", "")])) == [1]
+    assert tried == ["fast", "backup"]
