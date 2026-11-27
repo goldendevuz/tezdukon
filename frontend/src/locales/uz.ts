@@ -245,6 +245,15 @@ const uz = {
     pickProducts: "Chapdan mahsulot tanlang",
     submit: "Buyurtmani saqlash · {{total}}",
   },
+  ai: {
+    title: "AI yordamchi",
+    pending: "{{n}} ta mahsulotda o‘zbekcha tavsif yo‘q",
+    suggest: "Taklif olish",
+    check: "AI xato qilishi mumkin: nom, og‘irlik va foizni tekshiring.",
+    save: "Tasdiqlab saqlash ({{n}})",
+    description: "Tavsif (o‘zbekcha)",
+    failed: "AI javob bermadi. Birozdan keyin qayta urining.",
+  },
   products: {
     uploadImage: "Rasm yuklash (JPG, PNG, WebP, 8 MB gacha)",
     removeImage: "Rasmni o'chirish",

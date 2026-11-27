@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     platform_bot_token: str | None = None
     platform_admin_ids: list[int] = []
 
+    # AI yordamchi (OpenAI bilan mos API). Kalit bo'sh bo'lsa funksiya o'chiq.
+    ai_base_url: str | None = None
+    ai_api_key: str | None = None
+    ai_model: str = "auto"
+
 
 @lru_cache
 def get_settings() -> Settings:

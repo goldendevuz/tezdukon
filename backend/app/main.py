@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.api import auth, catalog, hr, inventory, orders, shop, tasks, telegram, users
+from app.api import ai, auth, catalog, hr, inventory, orders, shop, tasks, telegram, users
 from app.bot import runtime
 from app.core.config import get_settings
 from app.services.media import media_root
@@ -29,7 +29,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for r in (auth, catalog, inventory, orders, hr, tasks, users, shop, telegram):
+for r in (ai, auth, catalog, inventory, orders, hr, tasks, users, shop, telegram):
     app.include_router(r.router)
 
 

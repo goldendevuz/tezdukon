@@ -44,7 +44,7 @@
 - [ ] O'z-o'zidan ro'yxatdan o'tish: @tezdukon_bot → tenant yaratish → bot tokenini ulash (5 daqiqa)
 - [ ] Tarif rejalar, bepul sinov, obuna to'lovi
 - [ ] Click / Payme / Uzum onlayn to'lov
-- [ ] AI: mahsulot ta'riflari, tarjimalar
+- [x] AI: mahsulot nomlari tarjimasi va tavsifi (panel → Mahsulotlar, tasdiqlash bilan)
 - [ ] Subdomenlar: `<slug>.tezdukon.uz` — ochiq veb-vitrina (SEO), wildcard DNS va TLS
 - [ ] Menyu (kafe/restoran) va bron rejimlari
 - [ ] Desktop (Tauri) va mobil ilovalar (Capacitor yoki Tauri mobile) — React kodi qayta ishlatiladi

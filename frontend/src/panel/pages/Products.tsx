@@ -8,6 +8,7 @@ import { money, qty } from "../../shared/format";
 import { pick } from "../../shared/i18n";
 import type { Category, Page, Product } from "../../shared/types";
 import { Button, Card, Empty, Field, Input, Select, Spinner } from "../../shared/ui";
+import { AiTranslate } from "../components/AiTranslate";
 import { api } from "../session";
 
 export function Products() {
@@ -88,6 +89,8 @@ export function Products() {
           {t("products.onlyNoPrice")}
         </label>
       </div>
+
+      <AiTranslate />
 
       {creating && categories.data && (
         <NewProduct categories={categories.data} onClose={() => setCreating(false)} />
