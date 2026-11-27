@@ -15,13 +15,9 @@ Subdomenlar: `azizon.tezdukon.uz` — har tenantning ochiq vitrinasi (wildcard D
 
 ## Qidiruvda ko'rinishi (SEO)
 
-- **Title (uz):** `Tezdukon — Telegramda do‘kon va menyu 5 daqiqada` (47 belgi)
-- **Meta description (uz, 137 belgi):** `Kodsiz Telegram bot va Mini App: katalog, savat, buyurtma va Click orqali to‘lov. AI mahsulot ta’riflarini yozadi. Bepul sinab ko‘ring.`
-- **Title (ru):** `Tezdukon — магазин и меню в Telegram за 5 минут`
-- **Meta description (ru):** `Telegram-бот и Mini App без кода: каталог, корзина, заказы и оплата через Click. AI пишет описания товаров. Попробуйте бесплатно.`
+- Sarlavha va tavsiflar: `frontend/tools/landing.mjs` (uz, ru, en). Faqat hozir ishlaydigan imkoniyatlar va’da qilinadi.
 - **Logo:** `frontend/public/logo.svg`, favicon'lar, `og.png` (1200×630). Google'da logo chiqishi uchun `Organization` JSON-LD `index.html`'da bor.
 
-> Eslatma: Click to'lovi va AI ta'riflar hali yozilmagan (roadmap'da). Landing'da ular "tez orada" deb ko'rsatiladi. Ishga tushirishdan oldin yo shu funksiyalarni yozamiz, yo matnni o'zgartiramiz — aks holda va'da haqiqatga mos kelmaydi.
 
 ## GitHub
 
@@ -37,9 +33,9 @@ Vazifasi: biznes egalari ro'yxatdan o'tadi, o'z do'konini ochadi va bildirishnom
 
 - **Name:** `Tezdukon — Telegramda do‘kon`
 - **About (uz, 120 belgigacha):**
-  `Telegramda do‘kon, menyu va bron — 5 daqiqada. Kodsiz. tezdukon.uz`
+  `Do‘koningiz Telegramda: katalog, buyurtma, ombor va yetkazib berish. tezdukon.uz`
 - **About (ru):**
-  `Магазин, меню и бронь в Telegram за 5 минут. Без кода. tezdukon.uz`
+  `Ваш магазин в Telegram: каталог, заказы, склад и доставка. tezdukon.uz`
 - **Description (uz):**
   ```
   Tezdukon — biznesingiz uchun Telegram do‘kon.
@@ -47,7 +43,7 @@ Vazifasi: biznes egalari ro'yxatdan o'tadi, o'z do'konini ochadi va bildirishnom
   ✅ Katalog, savat va buyurtmalar Mini App ichida
   ✅ Ombor qoldig‘i, xodimlar va yetkazib berish — bitta panelda
   ✅ O‘zbek va rus tillarida
-  ✅ Kod yozish shart emas — 5 daqiqada ishga tushadi
+  ✅ Kod yozish shart emas — do‘konni birga ochamiz
 
   Boshlash uchun /start bosing.
   ```
@@ -58,7 +54,7 @@ Vazifasi: biznes egalari ro'yxatdan o'tadi, o'z do'konini ochadi va bildirishnom
   ✅ Каталог, корзина и заказы в Mini App
   ✅ Склад, сотрудники и доставка — в одной панели
   ✅ На узбекском и русском
-  ✅ Без программирования — запуск за 5 минут
+  ✅ Без программирования — откроем магазин вместе
 
   Нажмите /start, чтобы начать.
   ```
@@ -73,8 +69,8 @@ Muqobili: `@tezdukon_support`. Avval oddiy Telegram akkaunt bo'ladi, keyin suppo
 Muqobillari: `@tezdukon_uz`, `@tezdukonuz`.
 
 - **Nomi:** `Tezdukon`
-- **Tavsif (uz):** `Telegramda do‘kon, menyu va bron — 5 daqiqada. Yangiliklar, qo‘llanmalar va mijozlar tajribasi. Sinab ko‘ring: @tezdukon_bot · tezdukon.uz`
-- **Tavsif (ru):** `Магазин, меню и бронь в Telegram за 5 минут. Новости, инструкции и кейсы клиентов. Попробовать: @tezdukon_bot · tezdukon.uz`
+- **Tavsif (uz):** `Do‘koningiz Telegramda. Yangiliklar, qo‘llanmalar va mijozlar tajribasi. Sinab ko‘ring: @tezdukon_bot · tezdukon.uz`
+- **Tavsif (ru):** `Ваш магазин в Telegram. Новости, инструкции и кейсы клиентов. Попробовать: @tezdukon_bot · tezdukon.uz`
 
 ### Tenant botlari
 Har bir biznesning o'z boti bor, masalan `@AzizonQuqonBot`. Tezdukon boti ularning o'rnini bosmaydi. Tenant botlariga bitta qo'shimcha qator qo'shish tavsiya etiladi:
@@ -82,6 +78,7 @@ Har bir biznesning o'z boti bor, masalan `@AzizonQuqonBot`. Tezdukon boti ularni
 
 ## Brend
 
+- Logo: savdo xaltasi va chaqmoq (`frontend/public/logo.svg`).
 - Ranglar: binafsha `#6849E4` → moviy `#1784BC` gradienti, to'q fon `#0B0914`, och fon `#F4F3F8`.
 - Shrift: **Manrope**. Brendbukdagi wordmark maxsus shriftda chizilgan; dizaynerdan wordmark'ning SVG faylini olish kerak.
-- Shior: **Telegramda do‘kon, menyu va bron. 5 daqiqada.**
+- Shior: **Do‘koningiz Telegramda.**

@@ -1,4 +1,4 @@
-import { CheckCircle2 } from "lucide-react";
+import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { money } from "../../shared/format";
 import type { Order } from "../../shared/types";
@@ -8,8 +8,10 @@ export function Success({ shop, order, onContinue }: { shop: ShopInfo; order: Or
   const { t } = useTranslation();
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-4 p-8 text-center">
-      <CheckCircle2 className="size-16 text-emerald-500" strokeWidth={1.5} />
-      <h1 className="text-xl font-extrabold">{t("shop.success")}</h1>
+      <span className="mx-rise flex size-24 -rotate-6 items-center justify-center rounded-[30px] border-2 border-[var(--mx-text)] bg-emerald-300 text-ink-950 shadow-[4px_5px_0_var(--mx-text)]">
+        <Check className="size-12" strokeWidth={3} />
+      </span>
+      <h1 className="text-2xl font-extrabold">{t("shop.success")}</h1>
       <p className="text-[var(--mx-hint)]">{t("shop.successHint", { n: order.number })}</p>
       {order.payment_method === "card_transfer" && shop.payment_card_number && (
         <div className="w-full max-w-sm rounded-2xl bg-[var(--mx-bg)] p-4 text-sm">
@@ -20,9 +22,9 @@ export function Success({ shop, order, onContinue }: { shop: ShopInfo; order: Or
       <button
         type="button"
         onClick={onContinue}
-        className="mt-2 h-12 rounded-2xl bg-[var(--mx-accent)] px-8 font-bold text-[var(--mx-accent-text)]"
+        className="mx-cta mt-2 h-12 rounded-full bg-[var(--mx-accent)] px-8 font-bold text-[var(--mx-accent-text)]"
       >
-        OK
+        {t("shop.continue")}
       </button>
     </div>
   );

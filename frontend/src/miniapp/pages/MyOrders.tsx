@@ -19,7 +19,7 @@ export function MyOrders({ base, onBack }: { base: string; onBack: () => void })
       ) : (
         <ul className="space-y-2.5">
           {orders.data.map((o) => (
-            <li key={o.id} className="rounded-2xl bg-[var(--mx-bg)] p-4">
+            <li key={o.id} className="mx-card mx-rise bg-[var(--mx-bg)] p-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-bold">#{o.number}</span>
                 <Badge tone={statusTone[o.status]}>{t(`status.${o.status}`)}</Badge>

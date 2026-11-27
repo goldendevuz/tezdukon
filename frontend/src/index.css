@@ -89,6 +89,26 @@
   background-image: linear-gradient(135deg, #7b3fe8 0%, #4f5bdb 55%, #1593b8 100%);
 }
 
+/* Yangi uslub: qalin kontur va siljigan soya, bosilganda "prujina" */
+@utility pop {
+  border: 2px solid var(--color-ink-950);
+  box-shadow: 3px 4px 0 var(--color-ink-950);
+  transition: transform 0.3s cubic-bezier(0.2, 1.5, 0.4, 1), box-shadow 0.2s, background-color 0.2s;
+  &:hover { transform: translate(-1px, -2px); box-shadow: 4px 6px 0 var(--color-ink-950); }
+  &:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--color-ink-950); }
+  &:where(.dark, .dark *) { border-color: var(--color-brand-300); box-shadow: 3px 4px 0 #000; }
+}
+
+@utility card-pop {
+  border: 2px solid color-mix(in srgb, var(--color-ink-950) 85%, transparent);
+  box-shadow: 4px 5px 0 color-mix(in srgb, var(--color-ink-950) 14%, transparent);
+  &:where(.dark, .dark *) { border-color: var(--color-ink-700); box-shadow: 4px 5px 0 #000; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }

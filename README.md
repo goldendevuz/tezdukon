@@ -1,6 +1,6 @@
 <p align="center"><img src="frontend/public/logo.svg" width="72" alt="Tezdukon"></p>
 <h1 align="center">Tezdukon</h1>
-<p align="center"><b>Telegramda do‘kon, menyu va bron. 5 daqiqada.</b><br>
+<p align="center"><b>Do‘koningiz Telegramda.</b><br>
 Multi-tenant SaaS: har bir biznes o'z Telegram boti va Mini App do'koniga ega; ombor, buyurtma, yetkazib berish va xodimlar — bitta web panelda.</p>
 
 ---
