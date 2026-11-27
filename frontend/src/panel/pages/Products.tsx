@@ -68,14 +68,16 @@ export function Products() {
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400" />
           <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("common.search")} className="pl-9" />
         </div>
-        <Select value={categoryId} onChange={(e) => setParam("category", e.target.value || null)} className="w-auto">
-          <option value="">{t("common.all")}</option>
-          {categories.data?.map((c) => (
-            <option key={c.id} value={c.id}>
-              {pick(c)}
-            </option>
-          ))}
-        </Select>
+        <div className="w-full sm:w-56">
+          <Select value={categoryId} onChange={(e) => setParam("category", e.target.value || null)}>
+            <option value="">{t("common.all")}</option>
+            {categories.data?.map((c) => (
+              <option key={c.id} value={c.id}>
+                {pick(c)}
+              </option>
+            ))}
+          </Select>
+        </div>
         <label className="flex h-10 items-center gap-2 rounded-xl bg-white px-3 text-sm font-medium ring-1 ring-zinc-200 dark:bg-ink-900 dark:ring-ink-700">
           <input
             type="checkbox"

@@ -110,9 +110,11 @@ export function OrderDetail() {
             <a href={`tel:${o.contact_phone}`} className="flex items-center gap-2 text-brand-600 dark:text-brand-300">
               <Phone className="size-4" /> {o.contact_phone}
             </a>
-            <p className="flex gap-2">
-              <MapPin className="mt-0.5 size-4 shrink-0 text-zinc-400" /> {o.address}
-            </p>
+            {o.address && (
+              <p className="flex gap-2">
+                <MapPin className="mt-0.5 size-4 shrink-0 text-zinc-400" /> {o.address}
+              </p>
+            )}
             {o.comment && (
               <p className="flex gap-2 text-zinc-600 dark:text-zinc-400">
                 <MessageSquare className="mt-0.5 size-4 shrink-0 text-zinc-400" /> {o.comment}
