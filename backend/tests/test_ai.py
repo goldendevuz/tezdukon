@@ -79,3 +79,8 @@ async def test_a_failed_attempt_is_retried_with_the_next_model(monkeypatch):
     monkeypatch.setattr(ai, "complete", complete)
     assert list(await ai.suggest([("Молоко", "")])) == [1]
     assert tried == ["fast", "backup"]
+
+
+def test_an_answer_with_no_usable_rows_is_a_failure():
+    with pytest.raises(ai.AIError):
+        ai.parse('[{"n":1}]', 1)
