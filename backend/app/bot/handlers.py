@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from aiogram import Bot, F, Router
 from aiogram.filters import CommandObject, CommandStart
 from aiogram.types import (
@@ -26,7 +28,7 @@ def _locale(message: Message, tenant: Tenant) -> str:
 
 
 @router.message(CommandStart())
-async def start(message: Message, command: CommandObject, bot: Bot, tenant_id: int):
+async def start(message: Message, command: CommandObject, bot: Bot, tenant_id: UUID):
     async with SessionLocal() as session:
         tenant = await session.get(Tenant, tenant_id)
         assert tenant is not None
@@ -56,7 +58,7 @@ async def start(message: Message, command: CommandObject, bot: Bot, tenant_id: i
 
 
 @router.message(F.photo)
-async def payment_receipt(message: Message, tenant_id: int):
+async def payment_receipt(message: Message, tenant_id: UUID):
     """Mijoz kartaga to'lov chekini yuboradi — oxirgi to'lanmagan buyurtmaga biriktiramiz."""
     async with SessionLocal() as session:
         tenant = await session.get(Tenant, tenant_id)

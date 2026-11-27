@@ -1,5 +1,6 @@
 from datetime import date, datetime
 from decimal import Decimal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -35,7 +36,7 @@ class MiniAppAuthIn(BaseModel):
 
 
 class TenantOut(ORM):
-    id: int
+    id: UUID
     slug: str
     name: str
     default_locale: str
@@ -75,7 +76,7 @@ class ShopInfoOut(ORM):
 
 
 class UserOut(ORM):
-    id: int
+    id: UUID
     phone: str
     full_name: str
     roles: list[str]
@@ -114,7 +115,7 @@ class UserUpdate(BaseModel):
 
 
 class CategoryOut(ORM):
-    id: int
+    id: UUID
     name_uz: str
     name_ru: str
     sort: int
@@ -129,14 +130,14 @@ class CategoryIn(BaseModel):
 
 
 class BrandOut(ORM):
-    id: int
+    id: UUID
     name: str
 
 
 class ProductOut(ORM):
-    id: int
-    category_id: int | None
-    brand_id: int | None
+    id: UUID
+    category_id: UUID | None
+    brand_id: UUID | None
     external_id: str | None
     name_uz: str
     name_ru: str
@@ -156,8 +157,8 @@ class ProductOut(ORM):
 
 
 class ProductIn(BaseModel):
-    category_id: int | None = None
-    brand_id: int | None = None
+    category_id: UUID | None = None
+    brand_id: UUID | None = None
     name_uz: str = Field(min_length=1)
     name_ru: str = Field(min_length=1)
     description_uz: str | None = None
@@ -175,8 +176,8 @@ class ProductIn(BaseModel):
 
 
 class ProductPatch(BaseModel):
-    category_id: int | None = None
-    brand_id: int | None = None
+    category_id: UUID | None = None
+    brand_id: UUID | None = None
     name_uz: str | None = None
     name_ru: str | None = None
     description_uz: str | None = None
@@ -193,8 +194,8 @@ class ProductPatch(BaseModel):
 
 
 class ShopProductOut(ORM):
-    id: int
-    category_id: int | None
+    id: UUID
+    category_id: UUID | None
     name_uz: str
     name_ru: str
     description_uz: str | None
@@ -216,7 +217,7 @@ class ShopCatalogOut(BaseModel):
 
 
 class MovementIn(BaseModel):
-    product_id: int
+    product_id: UUID
     kind: str = Field(pattern="^(receipt|writeoff|adjustment)$")
     #: receipt/writeoff uchun musbat son; adjustment uchun — haqiqiy sanalgan qoldiq
     qty: Decimal
@@ -226,23 +227,23 @@ class MovementIn(BaseModel):
 
 
 class MovementOut(ORM):
-    id: int
-    product_id: int
-    warehouse_id: int
+    id: UUID
+    product_id: UUID
+    warehouse_id: UUID
     kind: str
     qty: Decimal
     unit_cost: int | None
     expires_on: date | None
-    order_id: int | None
+    order_id: UUID | None
     note: str | None
     created_at: datetime
 
 
 class StockRow(BaseModel):
-    product_id: int
+    product_id: UUID
     name_uz: str
     name_ru: str
-    category_id: int | None
+    category_id: UUID | None
     unit: str
     qty: Decimal
     price: int
@@ -256,7 +257,7 @@ class StockRow(BaseModel):
 
 
 class OrderLineIn(BaseModel):
-    product_id: int
+    product_id: UUID
     qty: Decimal = Field(gt=0, le=10000)
 
 
@@ -273,8 +274,8 @@ class OrderCreateIn(BaseModel):
 
 
 class OrderItemOut(ORM):
-    id: int
-    product_id: int | None
+    id: UUID
+    product_id: UUID | None
     name: str
     unit_price: int
     qty: Decimal
@@ -282,13 +283,13 @@ class OrderItemOut(ORM):
 
 
 class CourierOut(ORM):
-    id: int
+    id: UUID
     full_name: str
     phone: str
 
 
 class OrderOut(ORM):
-    id: int
+    id: UUID
     number: int
     status: OrderStatus
     channel: str
@@ -316,7 +317,7 @@ class OrderStatusIn(BaseModel):
 
 
 class OrderPatch(BaseModel):
-    courier_id: int | None = None
+    courier_id: UUID | None = None
     payment_status: PaymentStatus | None = None
     comment: str | None = None
 

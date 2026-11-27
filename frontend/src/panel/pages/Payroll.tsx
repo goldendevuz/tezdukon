@@ -188,7 +188,7 @@ function Entries({ row, month }: { row: PayrollRow; month: string }) {
     },
   });
   const remove = useMutation({
-    mutationFn: (id: number) => api.delete(`/api/payroll/entries/${id}`),
+    mutationFn: (id: string) => api.delete(`/api/payroll/entries/${id}`),
     onSuccess: refresh,
   });
 

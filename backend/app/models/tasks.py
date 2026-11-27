@@ -1,6 +1,7 @@
 from datetime import datetime
+from uuid import UUID
 
-from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, String, UniqueConstraint, func
+from sqlalchemy import Boolean, DateTime, ForeignKey, String, UniqueConstraint, Uuid, func
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -21,12 +22,10 @@ class TaskState(IdMixin, TenantMixin, Base):
     #: open | done | dismissed
     status: Mapped[str] = mapped_column(String(12), default="open")
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    completed_by_id: Mapped[int | None] = mapped_column(
-        BigInteger, ForeignKey("users.id", ondelete="SET NULL")
-    )
+    completed_by_id: Mapped[UUID | None] = mapped_column(Uuid, ForeignKey("users.id", ondelete="SET NULL"))
     #: True — tizim o'zi aniqladi (masalan, hamma mahsulotga narx qo'yildi); orqaga qaytsa qayta ochiladi
     auto_completed: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
-    assignee_ids: Mapped[list[int]] = mapped_column(ARRAY(BigInteger), default=list, server_default="{}")
+    assignee_ids: Mapped[list[UUID]] = mapped_column(ARRAY(Uuid), default=list, server_default="{}")
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )

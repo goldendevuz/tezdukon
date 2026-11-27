@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile, status
 from sqlalchemy import func, or_, select
 
@@ -34,7 +36,7 @@ async def create_category(body: CategoryIn, session: Session, ctx: StaffCtx = ed
 
 
 @router.patch("/categories/{cat_id}", response_model=CategoryOut)
-async def update_category(cat_id: int, body: CategoryIn, session: Session, ctx: StaffCtx = editor):
+async def update_category(cat_id: UUID, body: CategoryIn, session: Session, ctx: StaffCtx = editor):
     cat = await session.get(Category, cat_id)
     if cat is None or cat.tenant_id != ctx.tenant.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
@@ -54,7 +56,7 @@ async def list_products(
     ctx: Staff,
     session: Session,
     q: str | None = None,
-    category_id: int | None = None,
+    category_id: UUID | None = None,
     no_price: bool = False,
     limit: int = Query(50, le=500),
     offset: int = 0,
@@ -90,14 +92,14 @@ async def list_products(
     return Page(items=items, total=total or 0)
 
 
-async def _get_product(session: Session, ctx: StaffCtx, product_id: int) -> Product:
+async def _get_product(session: Session, ctx: StaffCtx, product_id: UUID) -> Product:
     p = await session.get(Product, product_id)
     if p is None or p.tenant_id != ctx.tenant.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
     return p
 
 
-async def _check_refs(session: Session, ctx: StaffCtx, category_id: int | None, brand_id: int | None):
+async def _check_refs(session: Session, ctx: StaffCtx, category_id: UUID | None, brand_id: UUID | None):
     for model, ref in ((Category, category_id), (Brand, brand_id)):
         if ref is not None:
             obj = await session.get(model, ref)
@@ -115,7 +117,7 @@ async def create_product(body: ProductIn, session: Session, ctx: StaffCtx = edit
 
 
 @router.patch("/products/{product_id}", response_model=ProductOut)
-async def update_product(product_id: int, body: ProductPatch, session: Session, ctx: StaffCtx = editor):
+async def update_product(product_id: UUID, body: ProductPatch, session: Session, ctx: StaffCtx = editor):
     p = await _get_product(session, ctx, product_id)
     data = body.model_dump(exclude_unset=True)
     await _check_refs(session, ctx, data.get("category_id"), data.get("brand_id"))
@@ -127,7 +129,7 @@ async def update_product(product_id: int, body: ProductPatch, session: Session, 
 
 @router.post("/products/{product_id}/image", response_model=ProductOut)
 async def upload_product_image(
-    product_id: int, session: Session, file: UploadFile = File(...), ctx: StaffCtx = editor
+    product_id: UUID, session: Session, file: UploadFile = File(...), ctx: StaffCtx = editor
 ):
     p = await _get_product(session, ctx, product_id)
     data = await file.read(MAX_UPLOAD_BYTES + 1)
@@ -142,7 +144,7 @@ async def upload_product_image(
 
 
 @router.delete("/products/{product_id}/image", response_model=ProductOut)
-async def delete_product_image(product_id: int, session: Session, ctx: StaffCtx = editor):
+async def delete_product_image(product_id: UUID, session: Session, ctx: StaffCtx = editor):
     p = await _get_product(session, ctx, product_id)
     old, p.image_url = p.image_url, None
     await session.commit()

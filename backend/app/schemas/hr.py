@@ -1,6 +1,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -15,8 +16,8 @@ class ORM(BaseModel):
 
 
 class AttendanceOut(ORM):
-    id: int
-    user_id: int
+    id: UUID
+    user_id: UUID
     work_date: date
     check_in: datetime | None
     check_out: datetime | None
@@ -32,7 +33,7 @@ class AttendanceToday(BaseModel):
 class AttendanceUpsert(BaseModel):
     """Administrator xodimning kunini qo'lda to'g'rilaydi (tenant vaqti, HH:MM)."""
 
-    user_id: int
+    user_id: UUID
     work_date: date
     check_in: str | None = Field(None, pattern=HHMM)
     check_out: str | None = Field(None, pattern=HHMM)
@@ -49,7 +50,7 @@ class SalaryTerms(BaseModel):
 
 
 class PayrollRowOut(BaseModel):
-    user_id: int
+    user_id: UUID
     full_name: str
     roles: list[str]
     is_active: bool
@@ -77,7 +78,7 @@ class PayrollOut(BaseModel):
 
 
 class PayrollEntryIn(BaseModel):
-    user_id: int
+    user_id: UUID
     month: str = Field(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")
     kind: Literal["bonus", "penalty", "advance", "payout"]
     amount: int = Field(gt=0, le=10_000_000_000)
@@ -85,8 +86,8 @@ class PayrollEntryIn(BaseModel):
 
 
 class PayrollEntryOut(ORM):
-    id: int
-    user_id: int
+    id: UUID
+    user_id: UUID
     month: date
     kind: str
     amount: int
@@ -105,7 +106,7 @@ class ExpenseIn(BaseModel):
 
 
 class ExpenseOut(ORM):
-    id: int
+    id: UUID
     spent_on: date
     category: str
     amount: int
@@ -114,7 +115,7 @@ class ExpenseOut(ORM):
 
 
 class CourierDay(BaseModel):
-    user_id: int | None
+    user_id: UUID | None
     name: str | None
     delivered: int
     cash: int

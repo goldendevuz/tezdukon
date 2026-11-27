@@ -1,5 +1,6 @@
 from datetime import UTC, datetime, time
 from decimal import Decimal
+from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, status
 from fastapi.responses import Response
@@ -50,7 +51,7 @@ def courier_only(user: User) -> bool:
 COURIER_STATUSES = {OrderStatus.DELIVERING, OrderStatus.DELIVERED}
 
 
-async def _get_order(session: Session, ctx: StaffCtx, order_id: int, *, lock=False) -> Order:
+async def _get_order(session: Session, ctx: StaffCtx, order_id: UUID, *, lock=False) -> Order:
     query = select(Order).where(Order.id == order_id, Order.tenant_id == ctx.tenant.id)
     if courier_only(ctx.user):
         query = query.where(Order.courier_id == ctx.user.id)
@@ -90,7 +91,7 @@ async def list_orders(
 
 
 @router.get("/orders/{order_id}", response_model=OrderOut)
-async def get_order(order_id: int, ctx: Staff, session: Session):
+async def get_order(order_id: UUID, ctx: Staff, session: Session):
     return order_out(await _get_order(session, ctx, order_id))
 
 
@@ -115,7 +116,7 @@ async def create_panel_order(body: OrderCreateIn, session: Session, ctx: StaffCt
 
 @router.post("/orders/{order_id}/status", response_model=OrderOut)
 async def set_status(
-    order_id: int,
+    order_id: UUID,
     body: OrderStatusIn,
     background: BackgroundTasks,
     session: Session,
@@ -136,7 +137,7 @@ async def set_status(
 
 @router.patch("/orders/{order_id}", response_model=OrderOut)
 async def patch_order(
-    order_id: int,
+    order_id: UUID,
     body: OrderPatch,
     background: BackgroundTasks,
     session: Session,
@@ -161,7 +162,7 @@ async def patch_order(
 
 
 @router.get("/orders/{order_id}/receipt")
-async def order_receipt(order_id: int, ctx: Staff, session: Session):
+async def order_receipt(order_id: UUID, ctx: Staff, session: Session):
     """Mijoz botga yuborgan to'lov cheki suratini Telegram'dan olib beradi."""
     order = await _get_order(session, ctx, order_id)
     if not order.payment_receipt_file_id:

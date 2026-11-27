@@ -1,4 +1,5 @@
 from datetime import UTC, date, datetime
+from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import select
@@ -86,7 +87,9 @@ async def check_out(ctx: Staff, session: Session):
 
 
 @router.get("/attendance", response_model=list[AttendanceOut])
-async def list_attendance(ctx: Staff, session: Session, month: str | None = None, user_id: int | None = None):
+async def list_attendance(
+    ctx: Staff, session: Session, month: str | None = None, user_id: UUID | None = None
+):
     first = _month(month, ctx)
     # Oddiy xodim faqat o'zini ko'radi; administrator hammani yoki tanlanganini
     if not _can_manage(ctx):
@@ -124,7 +127,7 @@ async def upsert_attendance(body: AttendanceUpsert, session: Session, ctx: Staff
 
 
 @router.delete("/attendance/{attendance_id}", status_code=204)
-async def delete_attendance(attendance_id: int, session: Session, ctx: StaffCtx = admin):
+async def delete_attendance(attendance_id: UUID, session: Session, ctx: StaffCtx = admin):
     rec = await session.get(Attendance, attendance_id)
     if rec is None or rec.tenant_id != ctx.tenant.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
@@ -185,7 +188,7 @@ async def my_payroll(ctx: Staff, session: Session, month: str | None = None):
 
 @router.get("/payroll/entries", response_model=list[PayrollEntryOut])
 async def payroll_entries(
-    session: Session, month: str | None = None, user_id: int | None = None, ctx: StaffCtx = admin
+    session: Session, month: str | None = None, user_id: UUID | None = None, ctx: StaffCtx = admin
 ):
     first = _month(month, ctx)
     query = select(PayrollEntry).where(PayrollEntry.tenant_id == ctx.tenant.id, PayrollEntry.month == first)
@@ -215,7 +218,7 @@ async def add_payroll_entry(body: PayrollEntryIn, session: Session, ctx: StaffCt
 
 
 @router.delete("/payroll/entries/{entry_id}", status_code=204)
-async def delete_payroll_entry(entry_id: int, session: Session, ctx: StaffCtx = admin):
+async def delete_payroll_entry(entry_id: UUID, session: Session, ctx: StaffCtx = admin):
     entry = await session.get(PayrollEntry, entry_id)
     if entry is None or entry.tenant_id != ctx.tenant.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
@@ -255,7 +258,7 @@ async def add_expense(body: ExpenseIn, session: Session, ctx: StaffCtx = finance
 
 
 @router.delete("/expenses/{expense_id}", status_code=204)
-async def delete_expense(expense_id: int, session: Session, ctx: StaffCtx = finance):
+async def delete_expense(expense_id: UUID, session: Session, ctx: StaffCtx = finance):
     exp = await session.get(Expense, expense_id)
     if exp is None or exp.tenant_id != ctx.tenant.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND)

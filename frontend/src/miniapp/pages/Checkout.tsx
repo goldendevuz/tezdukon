@@ -20,7 +20,7 @@ export function Checkout({
 }: {
   shop: ShopInfo;
   customer: CustomerInfo | null;
-  products: Map<number, ShopProduct>;
+  products: Map<string, ShopProduct>;
   onDone: (order: Order) => void;
   onBack: () => void;
 }) {
@@ -50,7 +50,7 @@ export function Checkout({
   };
 
   const lines = Object.entries(cart)
-    .map(([id, qty]) => ({ product: products.get(Number(id)), qty }))
+    .map(([id, qty]) => ({ product: products.get(id), qty }))
     .filter((l): l is { product: ShopProduct; qty: number } => !!l.product);
   const subtotal = lines.reduce((s, l) => s + Math.round(l.product.price * l.qty), 0);
   const total = subtotal + shop.delivery_fee;

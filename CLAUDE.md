@@ -12,6 +12,7 @@ Multi-tenant SaaS: Telegram bot + Mini App do'kon + ombor/buyurtma/yetkazib beri
 
 ## Qoidalar
 - Kod har doim production/SEO/GitHub-ready: testlar, lint, CI yashil, maxfiy ma'lumot faqat `.env`'da (commit qilinmaydi).
+- Barcha identifikatorlar UUIDv7 (`app/core/ids.py`); ketma-ket raqamli id qo'shilmaydi.
 - Har domen so'rovi `tenant_id` bilan filtrlanadi; yangi endpoint uchun tenant izolyatsiyasi testi yoziladi.
 - Qoldiq faqat `services/inventory.apply_movement` orqali o'zgaradi.
 - Pul — butun so'm (int). Miqdor — Decimal.

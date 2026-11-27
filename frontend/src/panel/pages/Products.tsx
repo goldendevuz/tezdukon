@@ -32,7 +32,7 @@ export function Products() {
   });
 
   const update = useMutation({
-    mutationFn: ({ id, ...body }: Partial<Product> & { id: number }) =>
+    mutationFn: ({ id, ...body }: Partial<Product> & { id: string }) =>
       api.patch<Product>(`/api/products/${id}`, body),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["products"] });
@@ -46,7 +46,7 @@ export function Products() {
     else next.delete(key);
     setParams(next, { replace: true });
   };
-  const catName = (id: number | null) => {
+  const catName = (id: string | null) => {
     const c = categories.data?.find((x) => x.id === id);
     return c ? pick(c) : "—";
   };
@@ -255,7 +255,7 @@ function NewProduct({ categories, onClose }: { categories: Category[]; onClose: 
     mutationFn: () =>
       api.post<Product>("/api/products", {
         ...form,
-        category_id: form.category_id ? Number(form.category_id) : null,
+        category_id: form.category_id || null,
         price: Number(form.price) || 0,
       }),
     onSuccess: () => {

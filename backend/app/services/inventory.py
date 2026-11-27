@@ -2,6 +2,7 @@
 
 from datetime import date
 from decimal import Decimal
+from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
@@ -11,14 +12,14 @@ from app.models import MovementKind, StockLevel, StockMovement, Tenant, Warehous
 
 
 class InsufficientStock(Exception):
-    def __init__(self, product_id: int, available: Decimal, requested: Decimal):
+    def __init__(self, product_id: UUID, available: Decimal, requested: Decimal):
         self.product_id = product_id
         self.available = available
         self.requested = requested
         super().__init__(f"product {product_id}: {available} < {requested}")
 
 
-async def default_warehouse(session: AsyncSession, tenant_id: int) -> Warehouse:
+async def default_warehouse(session: AsyncSession, tenant_id: UUID) -> Warehouse:
     wh = await session.scalar(
         select(Warehouse)
         .where(Warehouse.tenant_id == tenant_id)
@@ -32,7 +33,9 @@ async def default_warehouse(session: AsyncSession, tenant_id: int) -> Warehouse:
     return wh
 
 
-async def ensure_level(session: AsyncSession, tenant: Tenant, *, warehouse_id: int, product_id: int) -> None:
+async def ensure_level(
+    session: AsyncSession, tenant: Tenant, *, warehouse_id: UUID, product_id: UUID
+) -> None:
     """Qoldiq qatorini yaratadi (0 bilan). Mahsulot «sanalgan» hisoblanishi uchun, harakatsiz."""
     await session.execute(
         insert(StockLevel)
@@ -45,15 +48,15 @@ async def apply_movement(
     session: AsyncSession,
     tenant: Tenant,
     *,
-    warehouse_id: int,
-    product_id: int,
+    warehouse_id: UUID,
+    product_id: UUID,
     kind: MovementKind,
     qty: Decimal,
-    order_id: int | None = None,
+    order_id: UUID | None = None,
     unit_cost: int | None = None,
     expires_on: date | None = None,
     note: str | None = None,
-    user_id: int | None = None,
+    user_id: UUID | None = None,
 ) -> StockMovement:
     """
     Harakat yozadi va qoldiqni qatorni qulflab yangilaydi (parallel buyurtmalarda

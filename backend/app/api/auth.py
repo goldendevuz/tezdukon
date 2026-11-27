@@ -3,7 +3,7 @@ from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 
 from app.api.deps import Session, Staff
-from app.core.security import create_token, decode_token, normalize_phone, verify_password
+from app.core.security import create_token, decode_token, normalize_phone, subject_id, verify_password
 from app.models import User
 from app.schemas import LoginIn, MeOut, RefreshIn, TenantOut, TokenOut, UserOut
 
@@ -38,7 +38,7 @@ async def refresh(body: RefreshIn, session: Session):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid_token") from e
     if data.get("typ") != "refresh" or data.get("kind") != "staff":
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid_token")
-    user = await session.get(User, int(data["sub"]))
+    user = await session.get(User, subject_id(data))
     if user is None or not user.is_active:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid_token")
     return _tokens(user)

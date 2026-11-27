@@ -1,6 +1,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, Field
 
@@ -11,7 +12,7 @@ class ProgressOut(BaseModel):
 
 
 class AssigneeOut(BaseModel):
-    id: int
+    id: UUID
     full_name: str
 
 
@@ -34,14 +35,14 @@ class TaskOut(BaseModel):
 
 
 class AssigneesIn(BaseModel):
-    user_ids: list[int] = Field(max_length=50)
+    user_ids: list[UUID] = Field(max_length=50)
 
 
 # ─── Ombor: progress va ommaviy kiritish ──────────────────────
 
 
 class CategoryProgress(BaseModel):
-    category_id: int | None
+    category_id: UUID | None
     name_uz: str
     name_ru: str
     total: int
@@ -55,7 +56,7 @@ class StockProgressOut(BaseModel):
 
 
 class BulkItem(BaseModel):
-    product_id: int
+    product_id: UUID
     qty: Decimal = Field(ge=0, le=10_000_000)
     unit_cost: int | None = Field(None, ge=0)
     expires_on: date | None = None

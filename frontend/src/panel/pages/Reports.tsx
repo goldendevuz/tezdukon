@@ -112,7 +112,7 @@ function Expenses({ report, date }: { report: DailyReport; date: string }) {
       refresh();
     },
   });
-  const remove = useMutation({ mutationFn: (id: number) => api.delete(`/api/expenses/${id}`), onSuccess: refresh });
+  const remove = useMutation({ mutationFn: (id: string) => api.delete(`/api/expenses/${id}`), onSuccess: refresh });
 
   const value = Number(amount.replace(/\s/g, ""));
   const submit = (e: FormEvent) => {

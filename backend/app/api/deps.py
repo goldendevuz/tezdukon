@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_session
-from app.core.security import decode_token
+from app.core.security import decode_token, subject_id
 from app.models import Customer, Role, Tenant, User
 
 Session = Annotated[AsyncSession, Depends(get_session)]
@@ -41,7 +41,7 @@ async def current_staff(
     session: Session, creds: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]
 ) -> StaffCtx:
     data = _payload(creds, "staff")
-    user = await session.get(User, int(data["sub"]))
+    user = await session.get(User, subject_id(data))
     if user is None or not user.is_active:
         raise _unauthorized()
     tenant = await session.get(Tenant, user.tenant_id)
@@ -84,9 +84,9 @@ async def current_customer(
     creds: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
 ) -> CustomerCtx:
     data = _payload(creds, "customer")
-    if data.get("tid") != tenant.id:
+    if data.get("tid") != str(tenant.id):
         raise _unauthorized("wrong_tenant")
-    customer = await session.get(Customer, int(data["sub"]))
+    customer = await session.get(Customer, subject_id(data))
     if customer is None or customer.tenant_id != tenant.id:
         raise _unauthorized()
     return CustomerCtx(customer=customer, tenant=tenant)

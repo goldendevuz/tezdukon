@@ -31,7 +31,7 @@ export function Catalog({
 }) {
   const { t } = useTranslation();
   const cart = useCart();
-  const [category, setCategory] = useState<number | null>(null);
+  const [category, setCategory] = useState<string | null>(null);
   const [q, setQ] = useState("");
 
   // Faqat mahsuloti bor toifalar
@@ -50,9 +50,9 @@ export function Catalog({
   }, [data.products, category, q]);
 
   const byId = useMemo(() => new Map(data.products.map((p) => [p.id, p])), [data.products]);
-  const items = Object.entries(cart).filter(([id]) => byId.has(Number(id)));
+  const items = Object.entries(cart).filter(([id]) => byId.has(id));
   const count = items.length;
-  const total = items.reduce((s, [id, n]) => s + byId.get(Number(id))!.price * n, 0);
+  const total = items.reduce((s, [id, n]) => s + byId.get(id)!.price * n, 0);
 
   return (
     <div className="pb-28">
@@ -113,7 +113,7 @@ export function Catalog({
 
       <div className="grid grid-cols-2 gap-3.5 p-3.5 sm:grid-cols-3">
         {visible.map((p, i) => (
-          <ProductCard key={p.id} product={p} qty={cart[p.id] ?? 0} tint={TILE_COLORS[(p.category_id ?? i) % TILE_COLORS.length]} />
+          <ProductCard key={p.id} product={p} qty={cart[p.id] ?? 0} tint={TILE_COLORS[(p.category_id ? parseInt(p.category_id.slice(-4), 16) : i) % TILE_COLORS.length]} />
         ))}
       </div>
 

@@ -229,12 +229,12 @@ function TaskCard({ task, defaultOpen }: { task: Task; defaultOpen: boolean }) {
 function Assign({ task, onDone, onCancel }: { task: Task; onDone: (t: Task) => void; onCancel: () => void }) {
   const { t } = useTranslation();
   const users = useQuery({ queryKey: ["users"], queryFn: () => api.get<User[]>("/api/users") });
-  const [selected, setSelected] = useState<number[]>(task.assignees.map((a) => a.id));
+  const [selected, setSelected] = useState<string[]>(task.assignees.map((a) => a.id));
   const save = useMutation({
     mutationFn: () => api.put<Task>(`/api/tasks/${task.key}/assignees`, { user_ids: selected }),
     onSuccess: onDone,
   });
-  const toggle = (id: number) => setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const toggle = (id: string) => setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
 
   return (
     <div className="space-y-3 border-t border-zinc-100 px-4 py-4 sm:px-5 dark:border-ink-800">

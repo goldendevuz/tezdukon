@@ -93,6 +93,8 @@ class Customer(IdMixin, TenantMixin, TimestampMixin, Base):
     __tablename__ = "customers"
     __table_args__ = (UniqueConstraint("tenant_id", "telegram_id"),)
 
+    #: UUID'ga o'tishdan oldingi raqam — SalesDoc'dagi mijoz kodi o'zgarmasligi uchun
+    legacy_id: Mapped[int | None] = mapped_column(BigInteger)
     telegram_id: Mapped[int | None] = mapped_column(BigInteger)
     telegram_username: Mapped[str | None] = mapped_column(String(64))
     full_name: Mapped[str] = mapped_column(String(200), default="")

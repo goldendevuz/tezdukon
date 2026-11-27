@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from uuid import uuid4
 
 from app.models import Role
 from app.services import hr
@@ -41,7 +42,7 @@ async def test_attendance_visibility_and_manual_edit(client, owner):
     month, days = await _month_and_days(client, staff, 2)
 
     body = {
-        "user_id": courier.id,
+        "user_id": str(courier.id),
         "work_date": days[0].isoformat(),
         "check_in": "09:00",
         "check_out": "18:30",
@@ -56,9 +57,11 @@ async def test_attendance_visibility_and_manual_edit(client, owner):
     assert (await client.put("/api/attendance", json=bad, headers=staff)).status_code == 422
 
     mine = (await client.get(f"/api/attendance?month={month}", headers=c)).json()
-    assert [a["user_id"] for a in mine] == [courier.id]
+    assert [a["user_id"] for a in mine] == [str(courier.id)]
     # Boshqa xodim yozuvini oddiy xodim ko'ra olmaydi
-    assert (await client.get(f"/api/attendance?month={month}&user_id=1", headers=cash)).status_code == 403
+    assert (
+        await client.get(f"/api/attendance?month={month}&user_id={uuid4()}", headers=cash)
+    ).status_code == 403
     assert len((await client.get(f"/api/attendance?month={month}", headers=staff)).json()) == 1
     assert (await client.get("/api/attendance?month=2026-13", headers=staff)).status_code == 422
 
@@ -82,7 +85,7 @@ async def test_payroll_computation(client, owner):
         r = await client.put(
             "/api/attendance",
             json={
-                "user_id": courier.id,
+                "user_id": str(courier.id),
                 "work_date": d.isoformat(),
                 "check_in": "09:00",
                 "check_out": "17:00",
@@ -105,20 +108,20 @@ async def test_payroll_computation(client, owner):
             )
         ).json()
         await client.post(f"/api/orders/{order['id']}/status", json={"status": "confirmed"}, headers=staff)
-        await client.patch(f"/api/orders/{order['id']}", json={"courier_id": courier.id}, headers=staff)
+        await client.patch(f"/api/orders/{order['id']}", json={"courier_id": str(courier.id)}, headers=staff)
         r = await client.post(f"/api/orders/{order['id']}/status", json={"status": "delivered"}, headers=c)
         assert r.status_code == 200, r.text
 
     for kind, amount in (("bonus", 50_000), ("penalty", 20_000), ("advance", 100_000)):
         r = await client.post(
             "/api/payroll/entries",
-            json={"user_id": courier.id, "month": month, "kind": kind, "amount": amount},
+            json={"user_id": str(courier.id), "month": month, "kind": kind, "amount": amount},
             headers=staff,
         )
         assert r.status_code == 201, r.text
 
     data = (await client.get(f"/api/payroll?month={month}", headers=staff)).json()
-    row = next(x for x in data["rows"] if x["user_id"] == courier.id)
+    row = next(x for x in data["rows"] if x["user_id"] == str(courier.id))
     assert row["days_worked"] == 13 and row["hours_worked"] == 104.0
     assert row["base_earned"] == 1_300_000  # 2 600 000 × 13 / 26
     assert row["deliveries"] == 2 and row["delivered_revenue"] == 60_000
@@ -129,13 +132,13 @@ async def test_payroll_computation(client, owner):
     # Oy oxirida to'liq to'lov: qarz nolga tushadi
     await client.post(
         "/api/payroll/entries",
-        json={"user_id": courier.id, "month": month, "kind": "payout", "amount": 1_240_600},
+        json={"user_id": str(courier.id), "month": month, "kind": "payout", "amount": 1_240_600},
         headers=staff,
     )
     row = next(
         x
         for x in (await client.get(f"/api/payroll?month={month}", headers=staff)).json()["rows"]
-        if x["user_id"] == courier.id
+        if x["user_id"] == str(courier.id)
     )
     assert row["due"] == 0
 
@@ -144,12 +147,12 @@ async def test_payroll_computation(client, owner):
     assert (
         await client.post(
             "/api/payroll/entries",
-            json={"user_id": courier.id, "month": month, "kind": "bonus", "amount": 1},
+            json={"user_id": str(courier.id), "month": month, "kind": "bonus", "amount": 1},
             headers=c,
         )
     ).status_code == 403
     mine = (await client.get(f"/api/payroll/me?month={month}", headers=c)).json()
-    assert mine["user_id"] == courier.id and mine["total_earned"] == 1_340_600
+    assert mine["user_id"] == str(courier.id) and mine["total_earned"] == 1_340_600
 
 
 async def test_payroll_entries_tenant_isolation(client, owner):
@@ -159,7 +162,7 @@ async def test_payroll_entries_tenant_isolation(client, owner):
     month, _ = await _month_and_days(client, staff, 1)
     r = await client.post(
         "/api/payroll/entries",
-        json={"user_id": foreign_user.id, "month": month, "kind": "bonus", "amount": 1000},
+        json={"user_id": str(foreign_user.id), "month": month, "kind": "bonus", "amount": 1000},
         headers=staff,
     )
     assert r.status_code == 404
@@ -181,7 +184,7 @@ async def test_expenses_and_daily_report(client, owner):
         )
     ).json()
     await client.post(f"/api/orders/{order['id']}/status", json={"status": "confirmed"}, headers=staff)
-    await client.patch(f"/api/orders/{order['id']}", json={"courier_id": courier.id}, headers=staff)
+    await client.patch(f"/api/orders/{order['id']}", json={"courier_id": str(courier.id)}, headers=staff)
     await client.post(f"/api/orders/{order['id']}/status", json={"status": "delivered"}, headers=c)
     await client.patch(f"/api/orders/{order['id']}", json={"payment_status": "paid"}, headers=c)
     await client.post("/api/attendance/check-in", headers=c)
