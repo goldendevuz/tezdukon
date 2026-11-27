@@ -9,6 +9,7 @@
   --mx-accent: var(--tg-theme-button-color, #6849e4);
   --mx-accent-text: var(--tg-theme-button-text-color, #ffffff);
   --mx-sep: color-mix(in srgb, var(--mx-hint) 22%, transparent);
+  --mx-line: color-mix(in srgb, var(--mx-text) 70%, transparent);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -31,3 +32,12 @@ body {
   color: var(--mx-text);
   overscroll-behavior-y: none;
 }
+
+/* Kartalar va asosiy tugma: mavzu rangidan kontur va soya */
+.mx-card { border: 2px solid var(--mx-line); border-radius: 22px; box-shadow: 3px 4px 0 var(--mx-sep); }
+.mx-cta { border: 2px solid var(--mx-text); box-shadow: 3px 4px 0 var(--mx-text); transition: transform 0.3s cubic-bezier(0.2, 1.5, 0.4, 1), box-shadow 0.2s; }
+.mx-cta:active:not(:disabled) { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--mx-text); }
+.mx-rise { animation: mx-rise 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) backwards; }
+.mx-pop { animation: mx-pop 0.4s cubic-bezier(0.2, 1.5, 0.4, 1); }
+@keyframes mx-rise { from { opacity: 0; translate: 0 18px; } }
+@keyframes mx-pop { 40% { transform: scale(1.04); } }

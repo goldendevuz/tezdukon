@@ -26,13 +26,18 @@ export function Login() {
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
-      <div className="relative hidden overflow-hidden bg-ink-950 p-12 text-white lg:flex lg:flex-col">
-        <div className="absolute -top-40 -right-40 size-[520px] rounded-full bg-brand-500/30 blur-3xl" />
-        <div className="absolute -bottom-48 -left-24 size-[420px] rounded-full bg-ocean-500/20 blur-3xl" />
-        <Logo className="relative [&>span]:text-2xl" />
-        <div className="relative mt-auto max-w-md">
-          <p className="text-4xl leading-tight font-bold">Telegramda do‘kon, menyu va bron.</p>
-          <p className="mt-2 text-4xl font-bold text-brand-300">5 daqiqada.</p>
+      <div className="relative m-4 hidden overflow-hidden rounded-[36px] border-2 border-ink-950 bg-brand-gradient p-12 text-white shadow-[6px_7px_0_var(--color-ink-950)] lg:flex lg:flex-col">
+        <div className="absolute -top-32 -right-32 size-[420px] rounded-full bg-amber-300/30 blur-3xl" />
+        <Logo className="relative [&>img]:rounded-[10px] [&>img]:ring-2 [&>img]:ring-white [&>span]:text-2xl" />
+        <div className="relative mt-auto max-w-md space-y-6">
+          <p className="text-4xl leading-tight font-extrabold">{t("login.slogan")}</p>
+          <ul className="flex flex-wrap gap-3 text-sm font-bold text-ink-950">
+            {(["orders", "stock", "deliveries"] as const).map((key, i) => (
+              <li key={key} className={`rounded-2xl border-2 border-ink-950 px-4 py-2 shadow-[3px_4px_0_var(--color-ink-950)] ${["bg-amber-300", "bg-emerald-300", "bg-white"][i]}`}>
+                {["🛍️", "📦", "🛵"][i]} {key === "deliveries" ? t("shop.delivery") : t(`nav.${key}`)}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 

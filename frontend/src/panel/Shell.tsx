@@ -97,7 +97,7 @@ export function Shell() {
       {/* Desktop: yon panel */}
       <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-zinc-200/70 bg-white px-4 py-4 lg:flex dark:border-ink-800 dark:bg-ink-900">
         <Logo className="px-2" />
-        <div className="mt-4 shrink-0 rounded-xl bg-mist px-3 py-2 dark:bg-ink-800">
+        <div className="card-pop mt-4 shrink-0 rounded-2xl bg-mist px-3 py-2 dark:bg-ink-800">
           <p className="truncate text-sm font-semibold">{tenant.name}</p>
           <p className="truncate text-xs text-zinc-500">{user.full_name}</p>
         </div>
@@ -109,10 +109,10 @@ export function Shell() {
               end={end}
               className={({ isActive }) =>
                 clsx(
-                  "flex shrink-0 items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition",
+                  "flex shrink-0 items-center gap-3 rounded-full border-2 px-3 py-2 text-sm font-bold transition",
                   isActive
-                    ? "bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200"
-                    : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-ink-800",
+                    ? "border-ink-950 bg-amber-300 text-ink-950 shadow-[3px_3px_0_var(--color-ink-950)] dark:border-brand-300 dark:shadow-[3px_3px_0_#000]"
+                    : "border-transparent text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-ink-800",
                 )
               }
             >

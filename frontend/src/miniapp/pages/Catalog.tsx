@@ -58,7 +58,7 @@ export function Catalog({
     <div className="pb-28">
       <header className="sticky top-0 z-10 space-y-3 bg-[var(--mx-bg)] px-4 pt-3 pb-3 shadow-[0_1px_0_var(--mx-sep)]">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="truncate text-lg font-extrabold tracking-tight">{shop.name}</h1>
+          <h1 className="truncate text-2xl font-extrabold tracking-tight">{shop.name}</h1>
           <div className="flex items-center gap-1">
             {canOrder && (
               <button
@@ -86,10 +86,10 @@ export function Catalog({
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={t("shop.search")}
-            className="h-10 w-full rounded-xl bg-[var(--mx-bg2)] pr-3 pl-9 text-[15px] outline-none placeholder:text-[var(--mx-hint)]"
+            className="h-11 w-full rounded-full border-2 border-[var(--mx-line)] bg-[var(--mx-bg2)] pr-3 pl-9 text-[15px] outline-none placeholder:text-[var(--mx-hint)]"
           />
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {[null, ...categories.map((c) => c.id)].map((id) => {
             const c = categories.find((x) => x.id === id);
             return (
@@ -98,10 +98,10 @@ export function Catalog({
                 type="button"
                 onClick={() => setCategory(id)}
                 className={clsx(
-                  "rounded-full px-3 py-1 text-[13px] font-semibold leading-5 transition",
+                  "rounded-full border-2 px-3.5 py-1 text-[13px] font-bold leading-5 transition",
                   category === id
-                    ? "bg-[var(--mx-accent)] text-[var(--mx-accent-text)]"
-                    : "bg-[var(--mx-bg2)] text-[var(--mx-text)]",
+                    ? "border-[var(--mx-text)] bg-[var(--mx-accent)] text-[var(--mx-accent-text)]"
+                    : "border-transparent bg-[var(--mx-bg2)] text-[var(--mx-text)]",
                 )}
               >
                 {c ? pick(c) : t("shop.all")}
@@ -111,7 +111,7 @@ export function Catalog({
         </div>
       </header>
 
-      <div className="grid grid-cols-2 gap-2.5 p-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3.5 p-3.5 sm:grid-cols-3">
         {visible.map((p, i) => (
           <ProductCard key={p.id} product={p} qty={cart[p.id] ?? 0} tint={TILE_COLORS[(p.category_id ?? i) % TILE_COLORS.length]} />
         ))}
@@ -120,12 +120,13 @@ export function Catalog({
       {count > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[var(--mx-bg2)] via-[var(--mx-bg2)] to-transparent px-3 pt-6 pb-[max(12px,env(safe-area-inset-bottom))]">
           <button
+            key={total}
             type="button"
             onClick={() => {
               haptic();
               onCheckout();
             }}
-            className="flex h-14 w-full items-center gap-3 rounded-2xl bg-[var(--mx-accent)] px-5 text-[var(--mx-accent-text)] shadow-lg active:scale-[0.99]"
+            className="mx-cta mx-pop flex h-14 w-full items-center gap-3 rounded-full bg-[var(--mx-accent)] px-5 text-[var(--mx-accent-text)]"
           >
             <span className="relative">
               <ShoppingBag className="size-5" />
@@ -157,7 +158,7 @@ function ProductCard({ product: p, qty, tint }: { product: ShopProduct; qty: num
   };
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-2xl bg-[var(--mx-bg)]">
+    <div className="mx-card mx-rise flex flex-col overflow-hidden bg-[var(--mx-bg)]">
       <div className={clsx("relative", p.image_url ? "aspect-square" : "aspect-[5/3]")} style={{ background: tint }}>
         <img src={p.image_url} alt={name} loading="lazy" onError={() => setImgFailed(true)} className="size-full object-cover" />
       </div>
@@ -171,12 +172,12 @@ function ProductCard({ product: p, qty, tint }: { product: ShopProduct; qty: num
           <button
             type="button"
             onClick={() => change(step)}
-            className="flex h-9 items-center justify-center gap-1 rounded-xl bg-[var(--mx-bg2)] text-sm font-bold text-[var(--mx-accent)] active:scale-95"
+            className="flex h-10 items-center justify-center gap-1 rounded-full border-2 border-[var(--mx-accent)] text-sm font-bold text-[var(--mx-accent)] active:scale-95"
           >
             <Plus className="size-4" /> {t("shop.add")}
           </button>
         ) : (
-          <div className="flex h-9 items-center justify-between rounded-xl bg-[var(--mx-accent)] text-[var(--mx-accent-text)]">
+          <div className="mx-pop flex h-10 items-center justify-between rounded-full bg-[var(--mx-accent)] text-[var(--mx-accent-text)]">
             <button type="button" onClick={() => change(qty - step)} className="flex h-full w-10 items-center justify-center" aria-label="-">
               <Minus className="size-4" />
             </button>

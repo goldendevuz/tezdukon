@@ -15,12 +15,10 @@ export function Logo({ className, withText = true }: { className?: string; withT
 type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 
 const buttonStyles: Record<ButtonVariant, string> = {
-  primary:
-    "bg-brand-500 text-white shadow-sm shadow-brand-500/25 hover:bg-brand-600 active:bg-brand-700",
-  secondary:
-    "bg-white text-ink-950 ring-1 ring-zinc-200 hover:bg-zinc-50 dark:bg-ink-800 dark:text-zinc-100 dark:ring-ink-700 dark:hover:bg-ink-700",
+  primary: "pop bg-brand-500 text-white hover:bg-brand-600",
+  secondary: "pop bg-white text-ink-950 hover:bg-brand-50 dark:bg-ink-800 dark:text-zinc-100 dark:hover:bg-ink-700",
   ghost: "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-ink-800",
-  danger: "bg-white text-red-600 ring-1 ring-red-200 hover:bg-red-50 dark:bg-ink-800 dark:ring-red-900/60",
+  danger: "pop bg-white text-red-600 hover:bg-red-50 dark:bg-ink-800",
 };
 
 export const Button = forwardRef<
@@ -36,7 +34,7 @@ export const Button = forwardRef<
       ref={ref}
       disabled={disabled || loading}
       className={clsx(
-        "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition disabled:pointer-events-none disabled:opacity-50",
+        "inline-flex items-center justify-center gap-2 rounded-full font-bold disabled:pointer-events-none disabled:opacity-50",
         size === "sm" && "h-8 px-3 text-sm",
         size === "md" && "h-10 px-4 text-sm",
         size === "lg" && "h-12 px-5 text-base",
@@ -52,7 +50,7 @@ export const Button = forwardRef<
 });
 
 const fieldBase =
-  "w-full rounded-xl border-0 bg-white px-3.5 text-sm text-ink-950 ring-1 ring-zinc-200 transition placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand-500 dark:bg-ink-900 dark:text-zinc-100 dark:ring-ink-700";
+  "w-full rounded-2xl border-0 bg-white px-3.5 text-sm text-ink-950 ring-2 ring-ink-950/15 transition placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand-500 dark:bg-ink-900 dark:text-zinc-100 dark:ring-ink-700";
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
   function Input({ className, ...rest }, ref) {
@@ -78,7 +76,7 @@ export function Card({ className, children }: { className?: string; children: Re
   return (
     <div
       className={clsx(
-        "rounded-2xl bg-white ring-1 ring-zinc-200/70 dark:bg-ink-900 dark:ring-ink-800",
+        "card-pop rounded-3xl bg-white dark:bg-ink-900",
         className,
       )}
     >

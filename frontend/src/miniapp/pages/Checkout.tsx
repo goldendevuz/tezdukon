@@ -173,7 +173,7 @@ export function Checkout({
           <button
             type="submit"
             disabled={!customer || belowMin || place.isPending}
-            className="h-14 w-full rounded-2xl bg-[var(--mx-accent)] text-base font-bold text-[var(--mx-accent-text)] shadow-lg transition disabled:opacity-50"
+            className="mx-cta h-14 w-full rounded-full bg-[var(--mx-accent)] text-base font-bold text-[var(--mx-accent-text)] disabled:opacity-50"
           >
             {belowMin ? t("shop.minTotal", { total: money(shop.min_order_total) }) : t("shop.place", { total: money(total) })}
           </button>
@@ -200,7 +200,7 @@ export function Screen({ title, onBack, children }: { title: string; onBack: () 
 
 function Section({ title, children }: { title?: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl bg-[var(--mx-bg)] px-4 py-3">
+    <section className="mx-card mx-rise bg-[var(--mx-bg)] px-4 py-3">
       {title && <h2 className="mb-2.5 text-xs font-bold tracking-wide text-[var(--mx-hint)] uppercase">{title}</h2>}
       {children}
     </section>
@@ -217,7 +217,7 @@ function TextInput({
       {...rest}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="h-11 w-full rounded-xl bg-[var(--mx-bg2)] px-3.5 text-[15px] outline-none placeholder:text-[var(--mx-hint)] focus:ring-2 focus:ring-[var(--mx-accent)]"
+      className="h-12 w-full rounded-2xl bg-[var(--mx-bg2)] px-3.5 text-[15px] outline-none placeholder:text-[var(--mx-hint)] focus:ring-2 focus:ring-[var(--mx-accent)]"
     />
   );
 }

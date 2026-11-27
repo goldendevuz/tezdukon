@@ -2,12 +2,12 @@
 
 TEXTS: dict[str, dict[str, str]] = {
     "welcome": {
-        "uz": "Assalomu alaykum! <b>{shop}</b> do'koniga xush kelibsiz.\n\n"
-        "Buyurtma berish uchun pastdagi tugmani bosing 👇",
-        "ru": "Здравствуйте! Добро пожаловать в <b>{shop}</b>.\n\n"
-        "Нажмите кнопку ниже, чтобы сделать заказ 👇",
+        "uz": "👋 Assalomu alaykum! <b>{shop}</b> do'koniga xush kelibsiz.\n\n"
+        "Mahsulot tanlang, savatga qo'shing va buyurtma bering — hammasi shu yerda 👇",
+        "ru": "👋 Здравствуйте! Добро пожаловать в <b>{shop}</b>.\n\n"
+        "Выбирайте товары, добавляйте в корзину и заказывайте — всё прямо здесь 👇",
     },
-    "open_shop": {"uz": "🛒 Buyurtma berish", "ru": "🛒 Сделать заказ"},
+    "open_shop": {"uz": "🛍 Do'konni ochish", "ru": "🛍 Открыть магазин"},
     "menu": {"uz": "Do'kon", "ru": "Магазин"},
     "receipt_saved": {
         "uz": "✅ Chek qabul qilindi (buyurtma #{number}). Tez orada tekshiramiz.",
