@@ -1,65 +1,59 @@
 """
-Tezdukon platforma boti (@tezdukon_bot): biznes egalariga startapni tanishtiradi.
+Tezdukon platforma boti (@tezdukon_bot) — do'kon egalari va xodimlari uchun kabinet.
+
+- Mijoz bo'lganlar: telefonini ulashib saytdagi hisobini ulaydi, ko'rsatkichlarni ko'radi va
+  panelni botning ichida parolsiz ochadi.
+- Mijoz bo'lmoqchilar: ariza qoldiradi, platforma administratorlariga xabar boradi.
+
 Tenant (do'kon) botlaridan alohida Dispatcher ishlatadi. Webhook yo'li: POST /tg/platform/webhook.
 """
 
 import hashlib
 import hmac
+import logging
+from html import escape
 
-from aiogram import Bot, Dispatcher, Router
+from aiogram import Bot, Dispatcher, F, Router
+from aiogram.exceptions import TelegramAPIError
 from aiogram.filters import Command, CommandStart
+from aiogram.fsm.context import FSMContext
+from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import (
+    CallbackQuery,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
+    KeyboardButton,
     MenuButtonWebApp,
     Message,
+    ReplyKeyboardMarkup,
+    ReplyKeyboardRemove,
     WebAppInfo,
 )
 
+from app.bot.platform_texts import TEXTS, TYPES
+from app.bot.texts import money
 from app.core.config import get_settings
+from app.core.db import SessionLocal
+from app.core.security import normalize_phone
+from app.models import ShopApplication
+from app.services import cabinet
+
+log = logging.getLogger(__name__)
 
 SUPPORT_URL = "https://t.me/TezdukonSupport"
 CHANNEL_URL = "https://t.me/tezdukon"
 
-TEXTS = {
-    "uz": {
-        "welcome": "👋 Assalomu alaykum! Bu <b>Tezdukon</b> — biznesingiz uchun Telegramdagi do'kon.\n\n"
-        "🛍 Katalog, savat va buyurtma Telegram ichida\n"
-        "📦 Ombor va qoldiq\n"
-        "🛵 Yetkazib berish va xodimlar\n\n"
-        "Do'kon ochmoqchimisiz? Bizga yozing, birga sozlaymiz 👇",
-        "open": "🚀 Do'kon ochish",
-        "site": "🌐 Imkoniyatlar va tariflar",
-        "panel": "🔐 Panelga kirish",
-        "channel": "📣 Yangiliklar",
-    },
-    "ru": {
-        "welcome": "👋 Здравствуйте! Это <b>Tezdukon</b> — магазин в Telegram для вашего бизнеса.\n\n"
-        "🛍 Каталог, корзина и заказы внутри Telegram\n"
-        "📦 Склад и остатки\n"
-        "🛵 Доставка и сотрудники\n\n"
-        "Хотите открыть магазин? Напишите нам, настроим вместе 👇",
-        "open": "🚀 Открыть магазин",
-        "site": "🌐 Возможности и тарифы",
-        "panel": "🔐 Войти в панель",
-        "channel": "📣 Новости",
-    },
-    "en": {
-        "welcome": "👋 Hello! This is <b>Tezdukon</b>, a store inside Telegram for your business.\n\n"
-        "🛍 Catalogue, cart and orders in Telegram\n"
-        "📦 Stock\n"
-        "🛵 Delivery and staff\n\n"
-        "The store and panel work in Uzbek and Russian today.\n"
-        "Want to open a store? Write to us and we set it up together 👇",
-        "open": "🚀 Open a store",
-        "site": "🌐 Features and pricing",
-        "panel": "🔐 Sign in",
-        "channel": "📣 News",
-    },
-}
-
 router = Router()
+# Shaxsiy ma'lumot guruhlarda so'ralmaydi va ko'rsatilmaydi
+router.message.filter(F.chat.type == "private")
 dp = Dispatcher()
+
+
+class Apply(StatesGroup):
+    name = State()
+    kind = State()
+    city = State()
+    phone = State()
 
 
 def webhook_secret() -> str:
@@ -72,36 +66,199 @@ def locale(language_code: str | None) -> str:
     return lang if lang in ("uz", "ru") else "en"
 
 
+def _url(path: str) -> str:
+    return f"{get_settings().public_url.rstrip('/')}{path}"
+
+
 def site_url(lang: str) -> str:
-    base = get_settings().public_url.rstrip("/")
-    return f"{base}/" if lang == "uz" else f"{base}/{lang}/"
+    return _url("/" if lang == "uz" else f"/{lang}/")
 
 
-def keyboard(lang: str) -> InlineKeyboardMarkup:
+def guest_keyboard(lang: str) -> InlineKeyboardMarkup:
     t = TEXTS[lang]
-    panel = f"{get_settings().public_url.rstrip('/')}/panel/"
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text=t["open"], url=SUPPORT_URL)],
+            [InlineKeyboardButton(text=t["apply"], callback_data="apply")],
+            [InlineKeyboardButton(text=t["link"], callback_data="link")],
             [InlineKeyboardButton(text=t["site"], web_app=WebAppInfo(url=site_url(lang)))],
             [
-                InlineKeyboardButton(text=t["panel"], url=panel),
+                InlineKeyboardButton(text=t["help"], url=SUPPORT_URL),
                 InlineKeyboardButton(text=t["channel"], url=CHANNEL_URL),
             ],
         ]
     )
 
 
+def cabinet_keyboard(lang: str, shop_bots: list[str]) -> InlineKeyboardMarkup:
+    t = TEXTS[lang]
+    rows = [[InlineKeyboardButton(text=t["panel"], web_app=WebAppInfo(url=_url("/panel/")))]]
+    rows += [[InlineKeyboardButton(text=f"🛍 @{name}", url=f"https://t.me/{name}")] for name in shop_bots]
+    rows.append(
+        [
+            InlineKeyboardButton(text=t["refresh"], callback_data="cabinet"),
+            InlineKeyboardButton(text=t["help"], url=SUPPORT_URL),
+        ]
+    )
+    rows.append([InlineKeyboardButton(text=t["logout"], callback_data="logout")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def contact_keyboard(lang: str) -> ReplyKeyboardMarkup:
+    return ReplyKeyboardMarkup(
+        keyboard=[[KeyboardButton(text=TEXTS[lang]["share"], request_contact=True)]],
+        resize_keyboard=True,
+        one_time_keyboard=True,
+    )
+
+
+async def show_home(message: Message, telegram_id: int, lang: str) -> None:
+    """Hisobi ulanganlarga kabinet, qolganlarga tanishtiruv."""
+    t = TEXTS[lang]
+    async with SessionLocal() as session:
+        found = await cabinet.accounts(session, telegram_id)
+        cards = [await cabinet.shop_card(session, user, tenant) for user, tenant in found]
+    if not found:
+        await message.answer(t["welcome"], reply_markup=guest_keyboard(lang))
+        return
+    blocks = [t["cabinet"].format(name=escape(found[0][0].full_name))]
+    for card in cards:
+        block = t["card"].format(shop=escape(card.name), orders=card.orders_today, new=card.new_orders)
+        if card.revenue_today is not None:
+            block += "\n" + t["revenue"].format(sum=money(card.revenue_today))
+        blocks.append(block)
+    bots = [c.bot_username for c in cards if c.bot_username]
+    await message.answer("\n\n".join(blocks), reply_markup=cabinet_keyboard(lang, bots))
+
+
 @router.message(CommandStart())
-@router.message(Command("help"))
-async def start(message: Message, bot: Bot):
-    lang = locale(message.from_user and message.from_user.language_code)
+@router.message(Command("help", "cabinet"))
+async def start(message: Message, bot: Bot, state: FSMContext):
+    await state.clear()
+    lang = locale(message.from_user.language_code)
     # Chatda eski do'kon tugmasi qolgan bo'lishi mumkin — startap sahifasiga almashtiramiz
     await bot.set_chat_menu_button(
         chat_id=message.chat.id,
         menu_button=MenuButtonWebApp(text="Tezdukon", web_app=WebAppInfo(url=site_url(lang))),
     )
-    await message.answer(TEXTS[lang]["welcome"], reply_markup=keyboard(lang))
+    await show_home(message, message.from_user.id, lang)
+
+
+@router.message(Command("cancel"))
+async def cancel(message: Message, state: FSMContext):
+    await state.clear()
+    lang = locale(message.from_user.language_code)
+    await message.answer(TEXTS[lang]["cancelled"], reply_markup=ReplyKeyboardRemove())
+
+
+@router.callback_query(F.data.in_({"cabinet", "logout", "link", "apply"}))
+async def menu(query: CallbackQuery, state: FSMContext):
+    await query.answer()
+    if query.message is None or query.message.chat.type != "private":
+        return
+    lang = locale(query.from_user.language_code)
+    t = TEXTS[lang]
+    await state.clear()
+    if query.data == "link":
+        await query.message.answer(t["ask_link"], reply_markup=contact_keyboard(lang))
+    elif query.data == "apply":
+        await state.set_state(Apply.name)
+        await query.message.answer(t["ask_name"], reply_markup=ReplyKeyboardRemove())
+    else:
+        if query.data == "logout":
+            async with SessionLocal() as session:
+                await cabinet.unlink(session, query.from_user.id)
+        await show_home(query.message, query.from_user.id, lang)
+
+
+@router.message(Apply.name, F.text)
+async def apply_name(message: Message, state: FSMContext):
+    lang = locale(message.from_user.language_code)
+    await state.update_data(name=message.text.strip()[:120])
+    await state.set_state(Apply.kind)
+    rows = [
+        [InlineKeyboardButton(text=label[lang], callback_data=f"kind:{key}")] for key, label in TYPES.items()
+    ]
+    await message.answer(TEXTS[lang]["ask_type"], reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+
+
+@router.callback_query(Apply.kind, F.data.startswith("kind:"))
+async def apply_kind(query: CallbackQuery, state: FSMContext):
+    await query.answer()
+    key = query.data.removeprefix("kind:")
+    if key not in TYPES or query.message is None:
+        return
+    lang = locale(query.from_user.language_code)
+    await state.update_data(kind=key)
+    await state.set_state(Apply.city)
+    await query.message.answer(TEXTS[lang]["ask_city"])
+
+
+@router.message(Apply.city, F.text)
+async def apply_city(message: Message, state: FSMContext):
+    lang = locale(message.from_user.language_code)
+    await state.update_data(city=message.text.strip()[:80])
+    await state.set_state(Apply.phone)
+    await message.answer(TEXTS[lang]["ask_phone"], reply_markup=contact_keyboard(lang))
+
+
+@router.message(Apply.phone, F.contact | F.text)
+async def apply_phone(message: Message, state: FSMContext, bot: Bot):
+    lang = locale(message.from_user.language_code)
+    t = TEXTS[lang]
+    phone = normalize_phone(message.contact.phone_number if message.contact else message.text)
+    if not 10 <= len(phone) <= 16:
+        await message.answer(t["bad_phone"])
+        return
+    data = await state.get_data()
+    await state.clear()
+    application = ShopApplication(
+        telegram_id=message.from_user.id,
+        telegram_username=message.from_user.username,
+        business_name=data["name"],
+        business_type=data["kind"],
+        city=data["city"],
+        phone=phone,
+    )
+    async with SessionLocal() as session:
+        session.add(application)
+        await session.commit()
+    await message.answer(t["applied"], reply_markup=ReplyKeyboardRemove())
+    username = f"@{message.from_user.username}" if message.from_user.username else str(message.from_user.id)
+    note = (
+        "🆕 <b>Do'kon ochish arizasi</b>\n"
+        f"🏪 {escape(application.business_name)}\n"
+        f"🗂 {TYPES[application.business_type]['uz']}\n"
+        f"📍 {escape(application.city)}\n"
+        f"📞 {escape(application.phone)}\n"
+        f"👤 {escape(username)}"
+    )
+    for admin_id in get_settings().platform_admin_ids:
+        try:
+            await bot.send_message(admin_id, note)
+        except TelegramAPIError:
+            log.exception("Ariza haqida xabar yuborilmadi")
+
+
+@router.message(F.contact)
+async def link_account(message: Message):
+    lang = locale(message.from_user.language_code)
+    t = TEXTS[lang]
+    contact = message.contact
+    # Boshqa odamning kontaktini ulashib hisobga kirib bo'lmaydi
+    if contact.user_id != message.from_user.id or message.forward_origin is not None:
+        await message.answer(t["own_contact"], reply_markup=contact_keyboard(lang))
+        return
+    async with SessionLocal() as session:
+        linked = await cabinet.link_by_phone(
+            session, message.from_user.id, normalize_phone(contact.phone_number)
+        )
+    await message.answer(t["linked"] if linked else t["not_found"], reply_markup=ReplyKeyboardRemove())
+    await show_home(message, message.from_user.id, lang)
+
+
+@router.message()
+async def anything_else(message: Message):
+    await show_home(message, message.from_user.id, locale(message.from_user.language_code))
 
 
 dp.include_router(router)

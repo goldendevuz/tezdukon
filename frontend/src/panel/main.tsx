@@ -7,6 +7,7 @@ import { ApiError } from "../shared/api";
 import { initI18n } from "../shared/i18n";
 import { applyTheme } from "../shared/theme";
 import { App } from "./App";
+import { telegramLogin } from "./session";
 
 applyTheme();
 initI18n();
@@ -20,12 +21,14 @@ const queryClient = new QueryClient({
   },
 });
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter basename="/panel">
-        <App />
-      </BrowserRouter>
-    </QueryClientProvider>
-  </StrictMode>,
-);
+void telegramLogin().finally(() => {
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter basename="/panel">
+          <App />
+        </BrowserRouter>
+      </QueryClientProvider>
+    </StrictMode>,
+  );
+});

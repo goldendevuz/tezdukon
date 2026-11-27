@@ -31,11 +31,14 @@ class Tenant(IdMixin, TimestampMixin, Base):
     #: Shu masofagacha yetkazish bepul; uzoqroqqa narx kelishiladi. Bo'sh — masofa cheklovi yo'q
     free_delivery_km: Mapped[int | None] = mapped_column(Integer)
     min_order_total: Mapped[int] = mapped_column(BigInteger, default=0)
+    #: Yetkazish shartlari mijoz tilida (masalan, "Qo'qon shahri ichida bepul")
+    delivery_note_uz: Mapped[str | None] = mapped_column(String(200))
+    delivery_note_ru: Mapped[str | None] = mapped_column(String(200))
 
     @property
     def order_delivery_fee(self) -> int:
         """Buyurtmaga avtomatik qo'shiladigan yetkazish haqi."""
-        return 0 if self.free_delivery_km else self.delivery_fee
+        return 0 if self.free_delivery_km or self.delivery_note_uz else self.delivery_fee
 
     #: Inventarizatsiya tugaguncha qoldiq manfiyga tushishiga ruxsat
     allow_negative_stock: Mapped[bool] = mapped_column(Boolean, default=True)
@@ -78,6 +81,9 @@ class User(IdMixin, TenantMixin, TimestampMixin, Base):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     #: Bot orqali bildirishnoma olish uchun
     telegram_id: Mapped[int | None] = mapped_column(BigInteger)
+
+    #: @tezdukon_bot kabinetiga ulangan Telegram hisobi — faqat tasdiqlangan kontakt orqali yoziladi
+    platform_telegram_id: Mapped[int | None] = mapped_column(BigInteger, index=True)
 
     # Ish haqi shartlari (so'mda). Faqat ega/administrator ko'radi va o'zgartiradi.
     base_salary: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")

@@ -45,6 +45,8 @@ class TenantOut(ORM):
     payment_card_holder: str | None
     delivery_fee: int
     free_delivery_km: int | None
+    delivery_note_uz: str | None
+    delivery_note_ru: str | None
     min_order_total: int
     allow_negative_stock: bool
     work_days_per_month: int
@@ -58,6 +60,8 @@ class TenantUpdate(BaseModel):
     payment_card_holder: str | None = None
     delivery_fee: int | None = Field(None, ge=0)
     free_delivery_km: int | None = Field(None, ge=1, le=500)
+    delivery_note_uz: str | None = Field(None, max_length=200)
+    delivery_note_ru: str | None = Field(None, max_length=200)
     min_order_total: int | None = Field(None, ge=0)
     allow_negative_stock: bool | None = None
     work_days_per_month: int | None = Field(None, ge=1, le=31)
@@ -75,6 +79,8 @@ class ShopInfoOut(ORM):
     payment_card_holder: str | None
     delivery_fee: int
     free_delivery_km: int | None
+    delivery_note_uz: str | None
+    delivery_note_ru: str | None
     min_order_total: int
 
 

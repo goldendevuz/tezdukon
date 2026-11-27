@@ -20,6 +20,8 @@ export function Settings() {
     payment_card_holder: tenant.payment_card_holder ?? "",
     delivery_fee: String(tenant.delivery_fee),
     free_delivery_km: String(tenant.free_delivery_km ?? ""),
+    delivery_note_uz: tenant.delivery_note_uz ?? "",
+    delivery_note_ru: tenant.delivery_note_ru ?? "",
     min_order_total: String(tenant.min_order_total),
     work_days_per_month: String(tenant.work_days_per_month),
     allow_negative_stock: tenant.allow_negative_stock,
@@ -32,6 +34,8 @@ export function Settings() {
         payment_card_number: form.payment_card_number || null,
         payment_card_holder: form.payment_card_holder || null,
         delivery_fee: Number(form.delivery_fee) || 0,
+        delivery_note_uz: form.delivery_note_uz.trim() || null,
+        delivery_note_ru: form.delivery_note_ru.trim() || null,
         free_delivery_km: Math.min(500, Math.round(Number(form.free_delivery_km))) || null,
         min_order_total: Number(form.min_order_total) || 0,
         work_days_per_month: Math.min(31, Math.max(1, Number(form.work_days_per_month) || 26)),
@@ -87,7 +91,13 @@ export function Settings() {
               <Input inputMode="numeric" value={form.free_delivery_km} onChange={set("free_delivery_km")} />
             </Field>
             <Field label={t("settings.deliveryFee")}>
-              <Input inputMode="numeric" value={form.delivery_fee} onChange={set("delivery_fee")} disabled={!!form.free_delivery_km.trim()} />
+              <Input inputMode="numeric" value={form.delivery_fee} onChange={set("delivery_fee")} disabled={!!form.free_delivery_km.trim() || !!form.delivery_note_uz.trim()} />
+            </Field>
+            <Field label={t("settings.deliveryNoteUz")} hint={t("settings.deliveryNoteHint")}>
+              <Input maxLength={200} value={form.delivery_note_uz} onChange={set("delivery_note_uz")} />
+            </Field>
+            <Field label={t("settings.deliveryNoteRu")}>
+              <Input maxLength={200} value={form.delivery_note_ru} onChange={set("delivery_note_ru")} />
             </Field>
             <Field label={t("settings.minOrder")}>
               <Input inputMode="numeric" value={form.min_order_total} onChange={set("min_order_total")} />

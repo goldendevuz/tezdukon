@@ -15,3 +15,7 @@ async def test_owner_sets_and_clears_the_free_radius(client, owner):
     assert r.json()["free_delivery_km"] is None
     bad = await client.patch("/api/tenant", json={"free_delivery_km": 0}, headers=staff)
     assert bad.status_code == 422
+
+
+def test_written_delivery_terms_stop_the_automatic_fee():
+    assert Tenant(delivery_fee=15000, delivery_note_uz="Shahar ichida bepul").order_delivery_fee == 0
