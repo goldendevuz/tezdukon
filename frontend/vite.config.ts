@@ -29,6 +29,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         landing: resolve(import.meta.dirname, "index.html"),
+        landingRu: resolve(import.meta.dirname, "ru/index.html"),
+        landingEn: resolve(import.meta.dirname, "en/index.html"),
         panel: resolve(import.meta.dirname, "panel/index.html"),
         app: resolve(import.meta.dirname, "app/index.html"),
       },

@@ -1,7 +1,7 @@
 {
   "name": "Tezdukon",
   "short_name": "Tezdukon",
-  "description": "Telegramda do‘kon, menyu va bron. 5 daqiqada.",
+  "description": "Telegramda do‘kon, ombor va yetkazib berish.",
   "start_url": "/panel/",
   "scope": "/panel/",
   "display": "standalone",
