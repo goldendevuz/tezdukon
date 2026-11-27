@@ -84,3 +84,16 @@ async def test_a_failed_attempt_is_retried_with_the_next_model(monkeypatch):
 def test_an_answer_with_no_usable_rows_is_a_failure():
     with pytest.raises(ai.AIError):
         ai.parse('[{"n":1}]', 1)
+
+
+async def test_a_cyrillic_uzbek_name_is_replaced(client, owner, fake_ai):
+    tenant, staff = owner
+    # Importdan kelgan nom ruschadan faqat bitta probel bilan farq qiladi
+    await _product(tenant, "Молоко", name_uz="Моло ко")
+    r = await client.post("/api/ai/products/suggest", headers=staff)
+    assert r.json()[0]["name_uz"] == "Sut"
+
+
+def test_an_untranslated_name_is_rejected():
+    rows = '[{"n":1,"name_uz":"Молоко","description_uz":"a"},{"n":2,"name_uz":"Sut","description_uz":"a"}]'
+    assert list(ai.parse(rows, 2)) == [2]

@@ -65,8 +65,10 @@ async def suggest_products(session: Session, ctx: StaffCtx = editor):
         SuggestionOut(
             product_id=p.id,
             name_ru=p.name_ru,
-            # Qo'lda tarjima qilingan nom saqlanib qoladi
-            name_uz=found[n].name_uz if p.name_uz == p.name_ru else p.name_uz,
+            # Qo'lda tarjima qilingan (kirillsiz) nom saqlanib qoladi
+            name_uz=found[n].name_uz
+            if ai.CYRILLIC.search(p.name_uz) or p.name_uz == p.name_ru
+            else p.name_uz,
             description_uz=found[n].description_uz,
         )
         for n, (p, _) in enumerate(rows, 1)
