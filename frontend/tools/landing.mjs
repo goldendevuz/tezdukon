@@ -5,7 +5,7 @@ import { writeFileSync } from "node:fs";
 
 const SITE = "https://tezdukon.uz";
 const SUPPORT = "https://t.me/TezdukonSupport";
-const DEMO = "https://t.me/tezdukon_bot";
+const BOT = "https://t.me/tezdukon_bot";
 const PATHS = { uz: "/", ru: "/ru/", en: "/en/" };
 const OG = { uz: "uz_UZ", ru: "ru_RU", en: "en_US" };
 
@@ -17,7 +17,7 @@ const T = {
     chip: "Telegram ichidagi do‘kon",
     h1: ["Do‘koningiz ", "Telegramda", ". Mijoz ilova o‘rnatmaydi."],
     lead: "O‘z botingiz va do‘koningiz bo‘ladi. Mijoz tanlab buyurtma beradi, siz ombor va yetkazib berishni bitta panelda boshqarasiz.",
-    start: "Do‘kon ochish", demo: "Namuna do‘konni ko‘rish",
+    start: "Do‘kon ochish", demo: "Telegram botimiz",
     shop: "Namuna do‘kon", cart: "Savat", tap: "Mahsulotni bosing", som: "so‘m",
     goods: ["Mozzarella", "Kolbasa", "Kefir", "Suzma"],
     floats: ["Yangi buyurtma", "Kuryer yo‘lda", "Qoldiq yangilandi"],
@@ -54,7 +54,7 @@ const T = {
     chip: "Магазин внутри Telegram",
     h1: ["Ваш магазин ", "в Telegram", ". Клиенту не нужно ставить приложение."],
     lead: "У вас будет свой бот и магазин. Клиент выбирает и заказывает, а вы управляете складом и доставкой в одной панели.",
-    start: "Открыть магазин", demo: "Посмотреть пример",
+    start: "Открыть магазин", demo: "Наш бот в Telegram",
     shop: "Пример магазина", cart: "Корзина", tap: "Нажмите на товар", som: "сум",
     goods: ["Моцарелла", "Колбаса", "Кефир", "Сюзьма"],
     floats: ["Новый заказ", "Курьер в пути", "Остаток обновлён"],
@@ -91,7 +91,7 @@ const T = {
     chip: "A store inside Telegram",
     h1: ["Your store ", "in Telegram", ". Nothing to install for customers."],
     lead: "You get your own bot and storefront. Customers pick and order, you run stock and delivery from one panel. Built in Uzbekistan.",
-    start: "Open a store", demo: "See a sample store",
+    start: "Open a store", demo: "Our Telegram bot",
     shop: "Sample store", cart: "Cart", tap: "Tap a product", som: "UZS",
     goods: ["Mozzarella", "Sausage", "Kefir", "Soft cheese"],
     floats: ["New order", "Courier on the way", "Stock updated"],
@@ -188,7 +188,7 @@ function page(lang) {
           <p class="chip">● ${t.chip}</p>
           <h1>${t.h1[0]}<mark>${t.h1[1]}</mark>${t.h1[2]}</h1>
           <p class="lead">${t.lead}</p>
-          <div class="row"><a class="btn" href="${SUPPORT}">${t.start}</a><a class="btn alt" href="${DEMO}">${t.demo}</a></div>
+          <div class="row"><a class="btn" href="${SUPPORT}">${t.start}</a><a class="btn alt" href="${BOT}">${t.demo}</a></div>
         </div>
         <div class="scene">
           <div class="phone" data-phone><div class="screen">

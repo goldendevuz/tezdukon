@@ -15,7 +15,7 @@ import secrets
 from aiogram.types import MenuButtonWebApp, WebAppInfo
 from sqlalchemy import select
 
-from app.bot import runtime
+from app.bot import platform, runtime
 from app.core.config import get_settings
 from app.core.db import SessionLocal
 from app.core.security import hash_password, normalize_phone
@@ -97,6 +97,13 @@ async def setup_platform_bot(_a) -> None:
         raise SystemExit("PLATFORM_BOT_TOKEN .env'da yo'q")
     bot = runtime.get_bot(token)
     await apply_profile(bot)
+    base = get_settings().public_url.rstrip("/")
+    await bot.set_webhook(
+        f"{base}/tg/platform/webhook", secret_token=platform.webhook_secret(), drop_pending_updates=True
+    )
+    await bot.set_chat_menu_button(
+        menu_button=MenuButtonWebApp(text="Tezdukon", web_app=WebAppInfo(url=f"{base}/"))
+    )
     me = await bot.get_me()
     print(f"@{me.username} profili yangilandi")
     await runtime.close_all()
