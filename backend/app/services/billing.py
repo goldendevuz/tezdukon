@@ -24,6 +24,8 @@ log = logging.getLogger(__name__)
 
 PERIOD_DAYS = 30
 MONTH_OPTIONS = (1, 3, 12)
+#: Yillik to'lovda 2 oy bepul
+FREE_MONTHS = {12: 2}
 #: Shu vaqt ichida qayta bosilsa, yangi to'lov ochilmaydi
 REUSE_FOR = timedelta(minutes=30)
 SIGNATURE_TTL = 300
@@ -44,6 +46,10 @@ class Access:
 
 def enabled() -> bool:
     return bool(get_settings().inpay_api_key)
+
+
+def price_for(months: int) -> int:
+    return get_settings().subscription_price * (months - FREE_MONTHS.get(months, 0))
 
 
 def access(tenant: Tenant, now: datetime | None = None) -> Access:
@@ -76,7 +82,7 @@ async def create_payment(
     if months not in MONTH_OPTIONS:
         raise BillingError("bad_months")
     s = get_settings()
-    amount = s.subscription_price * months
+    amount = price_for(months)
     recent = await session.scalar(
         select(SubscriptionPayment)
         .where(
@@ -100,7 +106,7 @@ async def create_payment(
     body = {
         "amount": amount,
         "currency": "UZS",
-        "description": f"Tezdukon obunasi: {tenant.name}, {months} oy",
+        "description": f"Tezdukon «Biznes» obunasi: {tenant.name}, {months} oy",
         "metadata": {"payment_id": str(payment.id), "tenant_id": str(tenant.id)},
     }
     # inPAY faqat ochiq internetdagi manzillarni qabul qiladi

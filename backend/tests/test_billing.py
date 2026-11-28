@@ -71,7 +71,9 @@ async def test_payment_extends_once_after_trial(client, owner, inpay):
     before = datetime.fromisoformat((await state(client, headers))["until"])
     r = await client.post("/api/billing/payments", json={"months": 3}, headers=headers)
     assert r.status_code == 201, r.text
-    assert r.json()["amount"] == 450_000
+    assert r.json()["amount"] == 597_000
+    options = {o["months"]: o["amount"] for o in (await state(client, headers))["options"]}
+    assert options == {1: 199_000, 3: 597_000, 12: 1_990_000}
     again = await client.post("/api/billing/payments", json={"months": 3}, headers=headers)
     assert again.json()["id"] == r.json()["id"] and len(inpay) == 1
 
@@ -100,7 +102,7 @@ async def test_wrong_amount_or_test_payment_in_production_ignored(client, owner,
     r = await client.post("/api/billing/refresh", headers=headers)
     assert r.json()["trial"] is True
 
-    inpay["p1"]["amount"] = 150_000
+    inpay["p1"]["amount"] = 199_000
     monkeypatch.setattr(get_settings(), "env", "production")
     r = await client.post("/api/billing/refresh", headers=headers)
     assert r.json()["trial"] is True

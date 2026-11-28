@@ -37,10 +37,15 @@ class PaymentOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class OptionOut(BaseModel):
+    months: int
+    amount: int
+
+
 class BillingOut(BaseModel):
     enabled: bool
     price: int
-    months: list[int]
+    options: list[OptionOut]
     until: datetime
     active: bool
     trial: bool
@@ -67,7 +72,7 @@ async def _overview(session: Session, ctx: StaffCtx) -> BillingOut:
     return BillingOut(
         enabled=billing.enabled(),
         price=get_settings().subscription_price,
-        months=list(billing.MONTH_OPTIONS),
+        options=[OptionOut(months=n, amount=billing.price_for(n)) for n in billing.MONTH_OPTIONS],
         until=now.until,
         active=now.active,
         trial=now.trial,

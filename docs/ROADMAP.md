@@ -47,7 +47,7 @@
 
 ## v1.0 — SaaS (startup)
 - [ ] O'z-o'zidan ro'yxatdan o'tish: @tezdukon_bot → tenant yaratish → bot tokenini ulash (5 daqiqa)
-- [ ] Tarif rejalar, bepul sinov, obuna to'lovi (bitta tarif, 14 kun sinov, inPAY orqali to'lov panelda va botda tayyor; inPAY kassasi tasdig'i va kalit kutilmoqda; muddat tugasa hozircha faqat ogohlantiriladi)
+- [ ] Tarif rejalar, bepul sinov, obuna to'lovi («Biznes» 199 000 so'm, 30 kun sinov, yillik 2 oy bepul; inPAY orqali to'lov panelda va botda tayyor; inPAY kassasi tasdig'i va kalit kutilmoqda; muddat tugasa hozircha faqat ogohlantiriladi)
 - [ ] Click / Payme / Uzum onlayn to'lov
 - [x] AI: mahsulot nomlari tarjimasi va tavsifi (panel → Mahsulotlar, tasdiqlash bilan)
 - [ ] AI sotuvchi: botda katalog bo'yicha javob (1-bosqich tayyor, standart o'chiq); buyurtma qoralamasi, operatorga o'tkazish va panelda boshqarish keyingi bosqichda

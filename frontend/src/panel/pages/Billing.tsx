@@ -55,6 +55,12 @@ export function Billing() {
             </p>
           </div>
         </div>
+        <p className="text-sm font-medium text-zinc-500">
+          {t("billing.chain")}{" "}
+          <a className="underline" href="https://t.me/TezdukonSupport" target="_blank" rel="noreferrer">
+            @TezdukonSupport
+          </a>
+        </p>
         <p className="tabular text-2xl font-extrabold">{t("billing.perMonth", { sum: money(data.price) })}</p>
 
         {data.enabled ? (
@@ -62,11 +68,12 @@ export function Billing() {
             <Segmented
               value={months}
               onChange={setMonths}
-              options={data.months.map((n) => ({ value: String(n), label: t("billing.months", { n }) }))}
+              options={data.options.map((o) => ({ value: String(o.months), label: t("billing.months", { n: o.months }) }))}
             />
             <Button type="button" disabled={pay.isPending} onClick={() => pay.mutate()}>
-              {t("billing.pay")} · {money(data.price * Number(months))}
+              {t("billing.pay")} · {money(data.options.find((o) => String(o.months) === months)?.amount ?? data.price)}
             </Button>
+            <p className="text-sm font-medium text-zinc-500">{t("billing.yearly")}</p>
           </>
         ) : (
           <Notice tone="warn">

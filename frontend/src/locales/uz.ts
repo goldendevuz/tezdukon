@@ -344,6 +344,8 @@ const uz = {
   billing: {
     title: "Obuna",
     trial: "Bepul sinov davri",
+    yearly: "Yillik to'lovda 2 oy bepul.",
+    chain: "«Biznes» tarifi. «Tarmoq» tarifi uchun yozing:",
     active: "Obuna faol",
     expired: "Obuna muddati tugagan",
     until: "{{date}} gacha amal qiladi",
@@ -352,7 +354,7 @@ const uz = {
     months: "{{n}} oy",
     pay: "To'lash",
     soon: "Onlayn to'lov tez orada ishga tushadi. Savollar uchun:",
-    banner: "Obuna muddati tugagan.",
+    banner: "«Biznes» tarifi muddati tugagan.",
     error: "To'lov tizimi bilan bog'lanib bo'lmadi. Birozdan so'ng qayta urinib ko'ring.",
     history: "To'lovlar",
     check: "Holatni tekshirish",

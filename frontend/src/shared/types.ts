@@ -280,7 +280,7 @@ export interface SubscriptionPayment {
 export interface Billing {
   enabled: boolean;
   price: number;
-  months: number[];
+  options: { months: number; amount: number }[];
   until: string;
   active: boolean;
   trial: boolean;

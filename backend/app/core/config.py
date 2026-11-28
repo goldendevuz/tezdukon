@@ -41,8 +41,9 @@ class Settings(BaseSettings):
     inpay_base_url: str = "https://inpay.uz/api/v2"
     inpay_api_key: str | None = None
     inpay_webhook_secret: str | None = None
-    subscription_price: int = 150_000
-    subscription_trial_days: int = 14
+    # «Biznes» tarifi — saytdagi narx bilan bir xil (frontend/tools/landing.mjs)
+    subscription_price: int = 199_000
+    subscription_trial_days: int = 30
     # Loyihani qo'llab-quvvatlash havolasi (bo'sh bo'lsa tugma ko'rinmaydi)
     donate_url: str | None = None
 
