@@ -55,6 +55,8 @@ class TenantOut(ORM):
     online_payment: bool
     web_store_enabled: bool
     web_url: str
+    moderation: str
+    moderation_note: str | None
     #: Do'konning o'z kassasi ulangan
     own_inpay: bool
     platform_payments: bool
@@ -110,6 +112,14 @@ class UserOut(ORM):
     locale: str
     is_active: bool
     telegram_id: int | None
+
+
+class RegisterIn(BaseModel):
+    shop_name: str = Field(min_length=2, max_length=100)
+    slug: str = Field(min_length=3, max_length=32)
+    full_name: str = Field(min_length=2, max_length=200)
+    phone: str = Field(min_length=9, max_length=20)
+    password: str = Field(min_length=8, max_length=72)
 
 
 class MeOut(BaseModel):

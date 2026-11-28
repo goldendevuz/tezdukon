@@ -16,7 +16,7 @@ from app.models.order import (
 from app.models.platform import ShopApplication
 from app.models.sync import AppliedOperation
 from app.models.tasks import TaskState
-from app.models.tenant import Customer, Role, Tenant, User
+from app.models.tenant import Customer, Moderation, Role, Tenant, User
 
 __all__ = [
     "AppliedOperation",
@@ -32,6 +32,7 @@ __all__ = [
     "Brand",
     "Category",
     "Customer",
+    "Moderation",
     "MovementKind",
     "Order",
     "OrderChannel",

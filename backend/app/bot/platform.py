@@ -12,6 +12,7 @@ import hashlib
 import hmac
 import logging
 from html import escape
+from uuid import UUID
 
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.exceptions import TelegramAPIError
@@ -35,8 +36,8 @@ from app.bot.texts import money
 from app.core.config import get_settings
 from app.core.db import SessionLocal
 from app.core.security import normalize_phone
-from app.models import Role, ShopApplication
-from app.services import billing, cabinet
+from app.models import Role, ShopApplication, Tenant
+from app.services import billing, cabinet, moderation, onboarding
 from app.services.hr import tz_of
 
 log = logging.getLogger(__name__)
@@ -84,6 +85,7 @@ def guest_keyboard(lang: str) -> InlineKeyboardMarkup:
     t = TEXTS[lang]
     return InlineKeyboardMarkup(
         inline_keyboard=[
+            [InlineKeyboardButton(text=t["signup"], web_app=WebAppInfo(url=_url("/panel/register")))],
             [InlineKeyboardButton(text=t["apply"], callback_data="apply")],
             [InlineKeyboardButton(text=t["link"], callback_data="link")],
             [InlineKeyboardButton(text=t["site"], web_app=WebAppInfo(url=site_url(lang)))],
@@ -303,6 +305,59 @@ async def apply_phone(message: Message, state: FSMContext, bot: Bot):
             await bot.send_message(admin_id, note)
         except TelegramAPIError:
             log.exception("Ariza haqida xabar yuborilmadi")
+
+
+class Reject(StatesGroup):
+    reason = State()
+
+
+async def _decide(tenant_id: str, action: str, note: str | None = None) -> str | None:
+    try:
+        key = UUID(tenant_id)
+    except ValueError:
+        return None
+    async with SessionLocal() as session:
+        tenant = await session.get(Tenant, key, with_for_update=True)
+        if tenant is None:
+            return None
+        onboarding.moderate(tenant, action, note)
+        await session.commit()
+        label = {"approve": "✅ tasdiqlandi", "reject": "❌ rad etildi", "block": "⛔ bloklandi"}[action]
+        result = f"{escape(tenant.name)}: {label}"
+    await moderation.decided(key)
+    return result
+
+
+@router.callback_query(F.data.startswith("mod:"))
+async def moderate(query: CallbackQuery, state: FSMContext):
+    await query.answer()
+    # Tugmani faqat platforma administratori bosa oladi
+    if query.from_user.id not in get_settings().platform_admin_ids or query.message is None:
+        return
+    _, action, tenant_id = query.data.split(":", 2)
+    if action == "other":
+        await state.set_state(Reject.reason)
+        await state.update_data(tenant_id=tenant_id)
+        await query.message.answer("Rad etish sababini yozing (egasi ko'radi). Bekor qilish: /cancel")
+        return
+    if action in onboarding.REASONS:
+        result = await _decide(tenant_id, "reject", onboarding.REASONS[action])
+    elif action in ("approve", "block"):
+        result = await _decide(tenant_id, action)
+    else:
+        return
+    if result:
+        await query.message.answer(result)
+
+
+@router.message(Reject.reason, F.text)
+async def reject_reason(message: Message, state: FSMContext):
+    data = await state.get_data()
+    await state.clear()
+    if message.from_user.id not in get_settings().platform_admin_ids:
+        return
+    if result := await _decide(data["tenant_id"], "reject", message.text):
+        await message.answer(result)
 
 
 @router.message(F.contact)

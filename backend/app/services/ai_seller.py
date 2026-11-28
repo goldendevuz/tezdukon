@@ -448,7 +448,7 @@ class Outcome:
 
 
 def enabled_for(tenant: Tenant) -> bool:
-    return ai.enabled() and tenant.is_active and tenant.ai_seller_enabled
+    return ai.enabled() and tenant.is_active and tenant.approved and tenant.ai_seller_enabled
 
 
 async def respond(tenant_id: UUID, tg_user_id: int, text: str, locale: str) -> Outcome | None:

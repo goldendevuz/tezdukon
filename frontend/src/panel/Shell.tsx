@@ -30,6 +30,7 @@ import { Logo } from "../shared/ui";
 import type { Task, User } from "../shared/types";
 import { canSeeReports, isAdmin, isCourierOnly, useMe } from "./App";
 import { BillingBanner } from "./components/BillingBanner";
+import { ModerationBanner } from "./components/ModerationBanner";
 import { SyncStatus } from "./components/SyncStatus";
 import { useSync } from "./offline/outbox";
 import { logout as signOut } from "./offline/start";
@@ -171,6 +172,7 @@ export function Shell() {
 
       <main className="mx-auto max-w-6xl px-4 pt-6 pb-32 sm:px-6 lg:px-6 lg:pt-6 lg:pb-12 xl:px-8">
         <SyncStatus />
+        <ModerationBanner />
         {isAdmin(user) && <BillingBanner />}
         <Outlet />
       </main>

@@ -9,6 +9,7 @@ Boshqaruv buyruqlari:
     uv run python -m app.cli ai-seller <slug> on|off             # AI sotuvchi (standart: o'chiq)
     uv run python -m app.cli extend <slug> --days 30             # obunani qo'lda uzaytirish
     uv run python -m app.cli payouts                             # do'konlarga qarz (Tezdukon kassasi)
+    uv run python -m app.cli moderate <slug> approve|reject|block --reason "..."
     uv run python -m app.cli payout <slug>                       # o'tkazib berilganini belgilash
 """
 
@@ -25,7 +26,7 @@ from app.core.config import get_settings
 from app.core.db import SessionLocal
 from app.core.security import hash_password, normalize_phone
 from app.models import Order, Role, Tenant, User
-from app.services import ai, billing, shop_payments
+from app.services import ai, billing, onboarding, shop_payments
 from app.services.catalog_import import import_csv
 
 
@@ -139,6 +140,17 @@ async def payout(a) -> None:
         print(f"{tenant.slug}: {len(ids)} buyurtma, {due} so'm o'tkazilgan deb belgilandi")
 
 
+async def moderate(a) -> None:
+    async with SessionLocal() as session:
+        tenant = await _tenant(session, a.slug)
+        try:
+            onboarding.moderate(tenant, a.action, a.reason)
+        except onboarding.OnboardingError as e:
+            raise SystemExit(f"xato: {e.code}") from e
+        await session.commit()
+        print(f"{tenant.slug}: {tenant.moderation}, faol={tenant.is_active}")
+
+
 async def setup_platform_bot(_a) -> None:
     from app.bot.platform_profile import apply_profile
 
@@ -202,6 +214,12 @@ def main() -> None:
     c = sub.add_parser("payout", help="do'konga pul o'tkazilganini belgilash")
     c.add_argument("slug")
     c.set_defaults(fn=payout)
+
+    c = sub.add_parser("moderate", help="do'konni tasdiqlash, rad etish yoki bloklash")
+    c.add_argument("slug")
+    c.add_argument("action", choices=["approve", "reject", "block"])
+    c.add_argument("--reason")
+    c.set_defaults(fn=moderate)
 
     c = sub.add_parser("setup-platform-bot")
     c.set_defaults(fn=setup_platform_bot)

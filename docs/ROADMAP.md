@@ -54,7 +54,7 @@ Raqobatchi tahlilidan olingan g'oyalar, tartib — ustuvorlik bo'yicha.
 - [x] `<slug>.tezdukon.uz` subdomenlari (nginx tayyor; Cloudflare wildcard)
 - [x] O'z kassasi yo'q do'kon uchun Tezdukon kassasi (egasi yoqadi; `app.cli payouts` / `payout`)
 
-1. [ ] O'zi ro'yxatdan o'tish: telefon raqam bilan do'kon yaratish, bot tokenini ulash (5 daqiqa)
+1. [x] O'zi ro'yxatdan o'tish (/panel/register) va moderatsiya: tasdiqlash / sabab bilan rad etish / bloklash (platforma botida yoki `app.cli moderate`). [ ] Telefonni bot orqali tasdiqlash
 2. [x] Xaridor uchun onlayn to'lov: har do'kon o'z inPAY kassasini ulaydi (Sozlamalar), to'lov avtomatik tasdiqlanadi; haqiqiy to'lov hali sinalmagan. To'g'ridan-to'g'ri Click/Payme — YaTT ochilgach
 3. [ ] AI sotuvchi: buyurtma qoralamasi, to'lov havolasi, operatorga o'tkazish, panelda suhbatlar (1-bosqich — katalog bo'yicha javob — tayyor, standart o'chiq)
 4. [ ] Excel'dan oson import va «mahsulotlarni o'zimiz ko'chirib beramiz» xizmati

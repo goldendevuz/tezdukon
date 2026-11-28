@@ -1,5 +1,5 @@
 import jwt
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, status
 from sqlalchemy import select
 
 from app.api.deps import Session, Staff
@@ -14,8 +14,18 @@ from app.core.security import (
     verify_password,
 )
 from app.models import User
-from app.schemas import LoginIn, MeOut, MiniAppAuthIn, RefreshIn, TenantOut, TokenOut, UserOut
-from app.services import cabinet
+from app.schemas import (
+    LoginIn,
+    MeOut,
+    MiniAppAuthIn,
+    RefreshIn,
+    RegisterIn,
+    TenantOut,
+    TokenOut,
+    UserOut,
+)
+from app.services import cabinet, onboarding
+from app.services import moderation as moderation_bot
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -54,6 +64,18 @@ async def telegram_login(body: MiniAppAuthIn, session: Session):
     if not found:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "not_linked")
     return _tokens(found[0][0])
+
+
+@router.post("/register", response_model=TokenOut, status_code=201)
+async def register(body: RegisterIn, session: Session, background: BackgroundTasks):
+    """Yangi do'kon: darhol ishlaydi va moderatsiyaga tushadi."""
+    try:
+        user = await onboarding.register(session, **body.model_dump())
+    except onboarding.OnboardingError as e:
+        codes = {"slug_taken": 409, "phone_has_pending": 409, "too_many_signups": 429}
+        raise HTTPException(codes.get(e.code, 422), e.code) from e
+    background.add_task(moderation_bot.submitted, user.tenant_id)
+    return _tokens(user)
 
 
 @router.post("/refresh", response_model=TokenOut)

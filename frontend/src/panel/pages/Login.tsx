@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { ApiError } from "../../shared/api";
 import { Button, Field, Input, Logo } from "../../shared/ui";
 import { api, setTokens } from "../session";
@@ -79,6 +80,11 @@ export function Login() {
           <Button type="submit" size="lg" loading={busy} className="w-full">
             {t("login.submit")}
           </Button>
+          <p className="text-center text-sm font-bold">
+            <Link className="underline" to="/register">
+              {t("signup.link")}
+            </Link>
+          </p>
         </form>
       </div>
     </div>

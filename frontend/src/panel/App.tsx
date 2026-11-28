@@ -14,6 +14,7 @@ import { OrderDetail } from "./pages/OrderDetail";
 import { Orders } from "./pages/Orders";
 import { Payroll } from "./pages/Payroll";
 import { Products } from "./pages/Products";
+import { Register } from "./pages/Register";
 import { Reports } from "./pages/Reports";
 import { Settings } from "./pages/Settings";
 import { Staff } from "./pages/Staff";
@@ -56,6 +57,7 @@ export function App() {
   if (!loggedIn) {
     return (
       <Routes>
+        <Route path="register" element={<Register />} />
         <Route path="*" element={<Login />} />
       </Routes>
     );

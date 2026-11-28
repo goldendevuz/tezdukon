@@ -38,7 +38,7 @@ def _pending(tenant_id: UUID):
 @router.get("/status", response_model=AIStatus)
 async def ai_status(ctx: Staff, session: Session):
     pending = await session.scalar(select(func.count(Product.id)).where(*_pending(ctx.tenant.id)))
-    return AIStatus(enabled=ai.enabled(), pending=pending or 0)
+    return AIStatus(enabled=ai.enabled() and ctx.tenant.approved, pending=pending or 0)
 
 
 @router.post("/products/suggest", response_model=list[SuggestionOut])
@@ -46,6 +46,8 @@ async def suggest_products(session: Session, ctx: StaffCtx = editor):
     """Navbatdagi mahsulotlar uchun takliflar. Avval do'konda ko'rinadiganlari."""
     if not ai.enabled():
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "ai_disabled")
+    if not ctx.tenant.approved:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "moderation_required")
     rows = (
         await session.execute(
             select(Product, Category.name_ru)

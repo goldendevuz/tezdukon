@@ -13,7 +13,8 @@ TEXTS = {
         "welcome": "👋 Assalomu alaykum! Bu <b>Tezdukon</b> — do'kon egalari uchun bot.\n\n"
         "Telegramda o'z do'koningiz, ombor va yetkazib berish — bitta panelda.\n\n"
         "Nimadan boshlaymiz? 👇",
-        "apply": "🚀 Do'kon ochmoqchiman",
+        "signup": "🆓 Do'konni hozir o'zim ochaman",
+        "apply": "🤝 Yordam bilan ochmoqchiman",
         "link": "🔐 Do'konim bor — hisobni ulash",
         "site": "🌐 Imkoniyatlar va tariflar",
         "help": "💬 Yordam",
@@ -52,7 +53,8 @@ TEXTS = {
         "welcome": "👋 Здравствуйте! Это <b>Tezdukon</b> — бот для владельцев магазинов.\n\n"
         "Свой магазин в Telegram, склад и доставка — в одной панели.\n\n"
         "С чего начнём? 👇",
-        "apply": "🚀 Хочу открыть магазин",
+        "signup": "🆓 Открыть магазин самому",
+        "apply": "🤝 Открыть с вашей помощью",
         "link": "🔐 У меня есть магазин — подключить аккаунт",
         "site": "🌐 Возможности и тарифы",
         "help": "💬 Помощь",
@@ -92,7 +94,8 @@ TEXTS = {
         "Your own store in Telegram, stock and delivery in one panel.\n"
         "The store and panel work in Uzbek and Russian today.\n\n"
         "Where do we start? 👇",
-        "apply": "🚀 I want to open a store",
+        "signup": "🆓 Create my store now",
+        "apply": "🤝 Open it with your help",
         "link": "🔐 I have a store — connect my account",
         "site": "🌐 Features and pricing",
         "help": "💬 Help",

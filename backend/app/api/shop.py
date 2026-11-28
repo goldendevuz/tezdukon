@@ -8,7 +8,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, status
 from pydantic import BaseModel
 from sqlalchemy import select
 
-from app.api.deps import Session, ShopCustomer, ShopTenant
+from app.api.deps import AnyShopTenant, Session, ShopCustomer, ShopTenant
 from app.api.orders import order_error, order_out
 from app.core.config import get_settings
 from app.core.security import InitDataError, create_token, validate_init_data
@@ -168,7 +168,7 @@ async def pay_order(order_id: UUID, ctx: ShopCustomer, session: Session, backgro
 
 @router.post("/payments/webhook", include_in_schema=False)
 async def payment_webhook(
-    request: Request, tenant: ShopTenant, session: Session, background: BackgroundTasks
+    request: Request, tenant: AnyShopTenant, session: Session, background: BackgroundTasks
 ):
     raw = await request.body()
     try:

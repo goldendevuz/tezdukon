@@ -19,6 +19,12 @@ from app.core.config import get_settings
 from app.models.base import Base, IdMixin, TenantMixin, TimestampMixin
 
 
+class Moderation(StrEnum):
+    PENDING = "pending"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+
+
 class Tenant(IdMixin, TimestampMixin, Base):
     """Tenant — bitta biznes (masalan, diler). Har tenant o'z Telegram botiga ega."""
 
@@ -61,7 +67,7 @@ class Tenant(IdMixin, TimestampMixin, Base):
 
     @property
     def online_payment(self) -> bool:
-        return bool(self.inpay_api_key) or bool(self.platform_payments and get_settings().inpay_api_key)
+        return bool(self.inpay_api_key) or bool(self.platform_payments and self.platform_available)
 
     @property
     def own_inpay(self) -> bool:
@@ -69,7 +75,7 @@ class Tenant(IdMixin, TimestampMixin, Base):
 
     @property
     def platform_available(self) -> bool:
-        return bool(get_settings().inpay_api_key)
+        return bool(get_settings().inpay_api_key) and self.approved
 
     @property
     def platform_fee_percent(self) -> float:
@@ -82,6 +88,18 @@ class Tenant(IdMixin, TimestampMixin, Base):
 
     #: Tezdukon obunasi to'langan muddat; bo'sh bo'lsa — hali sinov davri
     paid_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    #: Moderatsiya (services/onboarding.py); qo'lda ochilgan do'konlar tasdiqlangan hisoblanadi
+    moderation: Mapped[str] = mapped_column(
+        String(10), default=Moderation.APPROVED, server_default="approved"
+    )
+    moderation_note: Mapped[str | None] = mapped_column(String(500))
+    moderated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    self_registered: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+
+    @property
+    def approved(self) -> bool:
+        return self.moderation in (None, Moderation.APPROVED)
 
     #: Brauzerdagi veb-vitrina (/s/<slug>): Telegramsiz xaridorlar ham buyurtma bera oladi
     web_store_enabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())

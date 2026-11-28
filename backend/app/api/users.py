@@ -3,7 +3,7 @@ from uuid import UUID
 
 from aiogram.exceptions import TelegramAPIError
 from aiogram.types import MenuButtonWebApp, WebAppInfo
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -22,7 +22,8 @@ from app.schemas import (
     UserOut,
     UserUpdate,
 )
-from app.services import shop_payments
+from app.services import moderation as moderation_bot
+from app.services import onboarding, shop_payments
 
 router = APIRouter(prefix="/api", tags=["users"])
 admin = require_roles(Role.ADMIN)
@@ -137,6 +138,17 @@ async def payouts(session: Session, ctx: StaffCtx = admin):
     """Tezdukon kassasiga tushgan va do'konga hali o'tkazilmagan pul."""
     count, total, fee = await shop_payments.owed(session, ctx.tenant.id)
     return PayoutOut(orders=count, total=total, commission=fee, due=total - fee)
+
+
+@router.post("/tenant/resubmit", response_model=TenantOut)
+async def resubmit(session: Session, background: BackgroundTasks, ctx: StaffCtx = owner_only):
+    try:
+        onboarding.resubmit(ctx.tenant)
+    except onboarding.OnboardingError as e:
+        raise HTTPException(status.HTTP_409_CONFLICT, e.code) from e
+    await session.commit()
+    background.add_task(moderation_bot.submitted, ctx.tenant.id)
+    return ctx.tenant
 
 
 @router.post("/tenant/bot", response_model=TenantOut)

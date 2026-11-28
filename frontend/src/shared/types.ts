@@ -18,6 +18,8 @@ export interface Tenant {
   online_payment: boolean;
   web_store_enabled: boolean;
   web_url: string;
+  moderation: "pending" | "approved" | "rejected";
+  moderation_note: string | null;
   own_inpay: boolean;
   platform_payments: boolean;
   platform_available: boolean;

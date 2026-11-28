@@ -239,7 +239,7 @@ function page(lang) {
           <p class="chip">● ${t.chip}</p>
           <h1>${t.h1[0]}<mark>${t.h1[1]}</mark>${t.h1[2]}</h1>
           <p class="lead">${t.lead}</p>
-          <div class="row"><a class="btn" href="${SUPPORT}">${t.start}</a><a class="btn alt" href="${BOT}">${t.demo}</a></div>
+          <div class="row"><a class="btn" href="/panel/register">${t.start}</a><a class="btn alt" href="${BOT}">${t.demo}</a></div>
         </div>
         <div class="scene">
           <div class="phone" data-phone><div class="screen">

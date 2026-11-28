@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_session
 from app.core.security import decode_token, subject_id
-from app.models import Customer, Role, Tenant, User
+from app.models import Customer, Moderation, Role, Tenant, User
 from app.services import operations
 
 Session = Annotated[AsyncSession, Depends(get_session)]
@@ -89,14 +89,26 @@ def require_roles(*roles: Role):
     return Depends(dep)
 
 
-async def tenant_by_slug(session: Session, slug: str) -> Tenant:
-    tenant = await session.scalar(select(Tenant).where(Tenant.slug == slug, Tenant.is_active.is_(True)))
+async def any_tenant_by_slug(session: Session, slug: str) -> Tenant:
+    """To'lov webhook'lari uchun: yopilgan do'konga tushgan pul ham qayd etilishi kerak."""
+    tenant = await session.scalar(select(Tenant).where(Tenant.slug == slug))
     if tenant is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "tenant_not_found")
     return tenant
 
 
+async def tenant_by_slug(session: Session, slug: str) -> Tenant:
+    """Xaridorlarga ochiq do'kon: bloklangan yoki moderatsiyada rad etilgani yopiq."""
+    tenant = await any_tenant_by_slug(session, slug)
+    if not tenant.is_active:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "tenant_not_found")
+    if tenant.moderation == Moderation.REJECTED:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "shop_unavailable")
+    return tenant
+
+
 ShopTenant = Annotated[Tenant, Depends(tenant_by_slug)]
+AnyShopTenant = Annotated[Tenant, Depends(any_tenant_by_slug)]
 
 
 @dataclass
