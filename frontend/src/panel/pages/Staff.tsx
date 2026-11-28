@@ -123,7 +123,8 @@ function NewUser({ onClose }: { onClose: () => void }) {
       qc.invalidateQueries({ queryKey: ["users"] });
       onClose();
     },
-    onError: (e) => setError(e instanceof ApiError && e.code === "phone_taken" ? form.phone : t("common.error")),
+    onError: (e) =>
+      setError(e instanceof ApiError && e.code === "staff_limit" ? t("staff.limit") : e instanceof ApiError && e.code === "phone_taken" ? t("staff.phoneTaken") : t("common.error")),
   });
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
 

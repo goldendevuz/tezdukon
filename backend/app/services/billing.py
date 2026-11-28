@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -23,6 +23,8 @@ PERIOD_DAYS = 30
 MONTH_OPTIONS = (1, 3, 12)
 #: Yillik to'lovda 2 oy bepul
 FREE_MONTHS = {12: 2}
+#: Bepul tarifda (sinov va obuna tugagach) faol xodimlar soni, egasi bilan
+FREE_STAFF_LIMIT = 3
 #: Shu vaqt ichida qayta bosilsa, yangi to'lov ochilmaydi
 REUSE_FOR = timedelta(minutes=30)
 
@@ -53,6 +55,19 @@ def access(tenant: Tenant, now: datetime | None = None) -> Access:
     trial_end = tenant.created_at + timedelta(days=get_settings().subscription_trial_days)
     until = max(trial_end, tenant.paid_until or trial_end)
     return Access(until=until, active=until > now, trial=tenant.paid_until is None)
+
+
+async def ensure_staff_slot(session: AsyncSession, tenant: Tenant) -> None:
+    """Yana bir xodim yoqish mumkinmi. Mavjud xodimlarga tegilmaydi."""
+    if access(tenant).active:
+        return
+    # Bir vaqtda kelgan ikki so'rov cheklovdan o'tib ketmasligi uchun tenant qatori qulflanadi
+    await session.execute(select(Tenant.id).where(Tenant.id == tenant.id).with_for_update())
+    count = await session.scalar(
+        select(func.count()).select_from(User).where(User.tenant_id == tenant.id, User.is_active)
+    )
+    if count >= FREE_STAFF_LIMIT:
+        raise BillingError("staff_limit")
 
 
 async def _request(method: str, path: str, **kw) -> dict:

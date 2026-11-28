@@ -170,3 +170,37 @@ async def test_bot_pay_button_only_for_own_shop(client, owner, inpay, monkeypatc
     await press(f"pay:{tenant.id}", 2)
     assert len(inpay) == 1
     assert "inpay.uz/checkout/p1" in str(methods[-1].reply_markup)
+
+
+async def test_free_plan_limits_active_staff(client):
+    tenant = await make_tenant("limitshop", created_at=datetime.now(UTC) - timedelta(days=60))
+    other = await make_tenant("paidshop", bot_token=None, paid_until=datetime.now(UTC) + timedelta(days=5))
+    await make_user(tenant, "+998900000001", [Role.OWNER])
+    second = await make_user(tenant, "+998900000002", [Role.COURIER])
+    # Boshqa do'kon xodimlari hisobga kirmaydi
+    for n in range(3, 7):
+        await make_user(other, f"+99890000000{n}", [Role.OWNER] if n == 3 else [Role.COURIER])
+    owner = await login(client, "+998900000001")
+
+    def body(phone):
+        return {"phone": phone, "full_name": "Xodim", "password": "secret1", "roles": ["courier"]}
+
+    r = await client.post("/api/users", json=body("+998900000011"), headers=owner)
+    assert r.status_code == 201, r.text
+    third = r.json()["id"]
+    r = await client.post("/api/users", json=body("+998900000012"), headers=owner)
+    assert (r.status_code, r.json()["detail"]) == (409, "staff_limit")
+
+    off = await client.patch(f"/api/users/{second.id}", json={"is_active": False}, headers=owner)
+    assert off.status_code == 200
+    r = await client.post("/api/users", json=body("+998900000012"), headers=owner)
+    assert r.status_code == 201
+    r = await client.patch(f"/api/users/{second.id}", json={"is_active": True}, headers=owner)
+    assert r.status_code == 409
+    # Faol xodimni tahrirlash cheklanmaydi
+    r = await client.patch(f"/api/users/{third}", json={"is_active": True, "full_name": "A"}, headers=owner)
+    assert r.status_code == 200
+
+    paid = await login(client, "+998900000003")
+    r = await client.post("/api/users", json=body("+998900000013"), headers=paid)
+    assert r.status_code == 201

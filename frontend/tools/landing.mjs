@@ -33,19 +33,21 @@ const T = {
     ],
     howTitle: "Qanday boshlanadi",
     steps: [
-      ["Bizga yozing", "Biznesingiz haqida ayting. Do‘koningizni birga ochamiz va botingizni ulaymiz."],
+      ["Do‘konni oching", "Ro‘yxatdan o‘tib, do‘koningizni o‘zingiz yaratasiz va botingizni panelda ulaysiz."],
       ["Mahsulot qo‘shing", "Ro‘yxatni CSV’dan yuklang yoki panelda qo‘shing va narx qo‘ying."],
       ["Buyurtma qabul qiling", "Mijoz botda buyurtma beradi, u darhol sizga keladi."],
     ],
     cta: "Do‘koningizni Telegramga olib chiqamiz.",
-    pricesTitle: "Tariflar", pricesLead: "Kichik do‘kon bepul boshlaydi. Biznes o‘sganda tarifni o‘zgartirasiz.",
-    month: "so‘m/oy", popular: "Eng ko‘p narsa shu yerda",
+    pricesTitle: "Tariflar", pricesLead: "Kichik do‘kon bepul boshlaydi. Ro‘yxatdan o‘tganda 30 kun «Biznes» sinovi, karta so‘ralmaydi.",
+    month: "so‘m/oy", year: "so‘m/yil", monthly: "Oylik", yearly: "Yillik · 2 oy bepul", popular: "Eng ko‘p narsa shu yerda",
     plans: [
-      ["Boshlang‘ich", "0", ["1 ta do‘kon", "3 tagacha xodim", "Mahsulot va buyurtmalar cheklovsiz", "Telegram bot va Mini App do‘kon"]],
-      ["Biznes", "199 000", ["1 ta do‘kon", "Cheksiz xodim", "Ombor, kuryer va oylik hisobotlari", "Ombor harakati tarixi"]],
-      ["Tarmoq", "399 000", ["5 tagacha do‘kon yoki ombor", "Cheksiz xodim", "Biznes tarifidagi hammasi", "Ustuvor yordam"]],
+      { name: "Boshlang‘ich", price: ["0", "0"], list: ["1 ta do‘kon", "3 tagacha faol xodim (egasi bilan)", "Mahsulot va buyurtmalar cheklovsiz", "Telegram bot, Mini App va brauzer vitrinasi", "Ombor, yetkazib berish va hisobotlar", "Panel internetsiz ham ochiladi"], cta: ["Bepul boshlash", "/panel/register"] },
+      { name: "Biznes", price: ["199 000", "1 990 000"], list: ["Boshlang‘ichdagi hammasi", "Cheksiz xodim", "30 kun bepul sinov", "1, 3 yoki 12 oyga oldindan to‘lov"], cta: ["30 kun sinab ko‘rish", "/panel/register"] },
+      { name: "Tarmoq", price: "Kelishuv asosida", list: ["Bir nechta do‘kon yoki filial", "Biznes tarifidagi hammasi", "Ulash va sozlashda yordam", "CRM integratsiyasi — zaruratga qarab"], cta: ["Bog‘lanish", SUPPORT] },
     ],
-    note: `Yillik to‘lovda 2 oy bepul. Pullik tariflarda 30 kunlik bepul sinov. Onlayn to‘lov hali ulanmagan — tarif tanlash uchun <a href="${SUPPORT}">@TezdukonSupport</a> ga yozing.`,
+    compare: { title: "Tariflarni solishtirish", head: ["Imkoniyat", "Boshlang‘ich", "Biznes", "Tarmoq"], rows: [["Do‘konlar", "1", "1", "Kelishiladi"], ["Faol xodimlar", "3", "Cheksiz", "Cheksiz"], ["Mahsulot va buyurtmalar", "Cheksiz", "Cheksiz", "Cheksiz"], ["Telegram bot va Mini App", "✓", "✓", "✓"], ["Brauzer vitrinasi", "✓", "✓", "✓"], ["Ombor, yetkazib berish, hisobotlar", "✓", "✓", "✓"], ["Internetsiz panel", "✓", "✓", "✓"]] },
+    faqTitle: "Savol-javob", more: "Solishtirish va savol-javob",
+    note: "Yillik to‘lovda 2 oy bepul. Obuna oldindan to‘lanadi va avtomatik yechilmaydi.",
     channel: "Telegram kanal", help: "Yordam",
   },
   ru: {
@@ -70,19 +72,21 @@ const T = {
     ],
     howTitle: "С чего начать",
     steps: [
-      ["Напишите нам", "Расскажите о бизнесе. Вместе откроем магазин и подключим вашего бота."],
+      ["Откройте магазин", "Зарегистрируйтесь, создайте магазин сами и подключите бота в панели."],
       ["Добавьте товары", "Загрузите список из CSV или добавьте в панели и укажите цены."],
       ["Принимайте заказы", "Клиент заказывает в боте, заказ сразу приходит вам."],
     ],
     cta: "Перенесём ваш магазин в Telegram.",
-    pricesTitle: "Тарифы", pricesLead: "Небольшой магазин начинает бесплатно. Тариф можно сменить, когда бизнес вырастет.",
-    month: "сум/мес", popular: "Больше всего возможностей",
+    pricesTitle: "Тарифы", pricesLead: "Небольшой магазин начинает бесплатно. После регистрации 30 дней пробного «Бизнеса», карта не нужна.",
+    month: "сум/мес", year: "сум/год", monthly: "Помесячно", yearly: "За год · 2 месяца бесплатно", popular: "Больше всего возможностей",
     plans: [
-      ["Начальный", "0", ["1 магазин", "До 3 сотрудников", "Товары и заказы без ограничений", "Telegram-бот и магазин в Mini App"]],
-      ["Бизнес", "199 000", ["1 магазин", "Сотрудники без ограничений", "Отчёты по складу, курьерам и за месяц", "История движения товаров"]],
-      ["Сеть", "399 000", ["До 5 магазинов или складов", "Сотрудники без ограничений", "Всё из тарифа «Бизнес»", "Приоритетная поддержка"]],
+      { name: "Начальный", price: ["0", "0"], list: ["1 магазин", "До 3 активных сотрудников (с владельцем)", "Товары и заказы без ограничений", "Telegram-бот, Mini App и витрина в браузере", "Склад, доставка и отчёты", "Панель открывается и без интернета"], cta: ["Начать бесплатно", "/panel/register"] },
+      { name: "Бизнес", price: ["199 000", "1 990 000"], list: ["Всё из «Начального»", "Сотрудники без ограничений", "30 дней бесплатно", "Предоплата на 1, 3 или 12 месяцев"], cta: ["Попробовать 30 дней", "/panel/register"] },
+      { name: "Сеть", price: "По договорённости", list: ["Несколько магазинов или филиалов", "Всё из тарифа «Бизнес»", "Помощь с подключением и настройкой", "Интеграция с CRM — по необходимости"], cta: ["Связаться", SUPPORT] },
     ],
-    note: `При оплате за год 2 месяца бесплатно. На платных тарифах 30 дней бесплатно. Онлайн-оплата пока не подключена — напишите <a href="${SUPPORT}">@TezdukonSupport</a>.`,
+    compare: { title: "Сравнение тарифов", head: ["Возможность", "Начальный", "Бизнес", "Сеть"], rows: [["Магазины", "1", "1", "Обсуждается"], ["Активные сотрудники", "3", "Без ограничений", "Без ограничений"], ["Товары и заказы", "Без ограничений", "Без ограничений", "Без ограничений"], ["Telegram-бот и Mini App", "✓", "✓", "✓"], ["Витрина в браузере", "✓", "✓", "✓"], ["Склад, доставка, отчёты", "✓", "✓", "✓"], ["Панель без интернета", "✓", "✓", "✓"]] },
+    faqTitle: "Вопросы и ответы", more: "Сравнение и вопросы",
+    note: "При оплате за год 2 месяца бесплатно. Подписка оплачивается заранее, автосписаний нет.",
     channel: "Telegram-канал", help: "Поддержка",
   },
   en: {
@@ -107,19 +111,21 @@ const T = {
     ],
     howTitle: "How to start",
     steps: [
-      ["Write to us", "Tell us about your business. We set up the store together and connect your bot."],
+      ["Open your store", "Register, create your store yourself and connect your bot in the panel."],
       ["Add products", "Import a CSV or add them in the panel and set prices."],
       ["Take orders", "Customers order in the bot and the order reaches you at once."],
     ],
     cta: "Let's bring your store to Telegram.",
-    pricesTitle: "Pricing", pricesLead: "A small store starts free. Change the plan as you grow. Prices are in Uzbek so‘m.",
-    month: "UZS/month", popular: "Most complete for one store",
+    pricesTitle: "Pricing", pricesLead: "A small store starts free. You get a 30-day Business trial when you register, no card needed. Prices are in Uzbek so‘m.",
+    month: "UZS/month", year: "UZS/year", monthly: "Monthly", yearly: "Yearly · 2 months free", popular: "Most complete for one store",
     plans: [
-      ["Starter", "0", ["1 store", "Up to 3 staff", "Unlimited products and orders", "Telegram bot and Mini App store"]],
-      ["Business", "199,000", ["1 store", "Unlimited staff", "Stock, courier and monthly reports", "Stock movement history"]],
-      ["Chain", "399,000", ["Up to 5 stores or warehouses", "Unlimited staff", "Everything in Business", "Priority support"]],
+      { name: "Starter", price: ["0", "0"], list: ["1 store", "Up to 3 active staff (owner included)", "Unlimited products and orders", "Telegram bot, Mini App and browser storefront", "Stock, delivery and reports", "The panel opens offline too"], cta: ["Start free", "/panel/register"] },
+      { name: "Business", price: ["199,000", "1,990,000"], list: ["Everything in Starter", "Unlimited staff", "30-day free trial", "Prepay for 1, 3 or 12 months"], cta: ["Try 30 days", "/panel/register"] },
+      { name: "Chain", price: "Custom", list: ["Several stores or branches", "Everything in Business", "Help with setup", "CRM integration where needed"], cta: ["Contact us", SUPPORT] },
     ],
-    note: `2 months free on yearly billing. 30-day free trial on paid plans. Online billing is not connected yet — message <a href="${SUPPORT}">@TezdukonSupport</a>.`,
+    compare: { title: "Compare plans", head: ["Feature", "Starter", "Business", "Chain"], rows: [["Stores", "1", "1", "By agreement"], ["Active staff", "3", "Unlimited", "Unlimited"], ["Products and orders", "Unlimited", "Unlimited", "Unlimited"], ["Telegram bot and Mini App", "✓", "✓", "✓"], ["Browser storefront", "✓", "✓", "✓"], ["Stock, delivery, reports", "✓", "✓", "✓"], ["Offline panel", "✓", "✓", "✓"]] },
+    faqTitle: "Questions and answers", more: "Comparison and questions",
+    note: "2 months free on yearly billing. Subscriptions are prepaid, with no automatic charges.",
     channel: "Telegram channel", help: "Support",
   },
 };
@@ -198,7 +204,27 @@ ${main}    </main>
 `;
 }
 
-const plans = (t) => `<div class="grid">${t.plans.map(([name, price, list], i) => `<article class="card plan reveal${i === 1 ? " main" : ""}">${i === 1 ? `<span class="tag">${t.popular}</span>` : ""}<h3>${name}</h3><p class="price">${price} <small>${t.month}</small></p><ul>${list.map((x) => `<li>✓ ${x}</li>`).join("")}</ul></article>`).join("")}</div>`;
+const price = (t, p) =>
+  Array.isArray(p)
+    ? `<p class="price monthly">${p[0]} <small>${t.month}</small></p><p class="price yearly">${p[1]} <small>${t.year}</small></p>`
+    : `<p class="price custom">${p}</p>`;
+
+// Oylik/yillik tanlovi JavaScript'siz ishlaydi (CSS :has)
+const plans = (t) => `<div class="pricing">
+          <fieldset class="period">
+            <label><input type="radio" name="period" value="m" checked /><span>${t.monthly}</span></label>
+            <label><input type="radio" name="period" value="y" /><span>${t.yearly}</span></label>
+          </fieldset>
+          <div class="grid">${t.plans.map((p, i) => `<article class="card plan reveal${i === 1 ? " main" : ""}">${i === 1 ? `<span class="tag">${t.popular}</span>` : ""}<h3>${p.name}</h3>${price(t, p.price)}<ul>${p.list.map((x) => `<li>✓ ${x}</li>`).join("")}</ul><a class="btn${i === 1 ? "" : " alt"}" href="${p.cta[1]}">${p.cta[0]}</a></article>`).join("")}</div>
+        </div>`;
+
+const compare = ({ title, head, rows }) => `<h2 class="sub">${title}</h2>
+        <div class="compare"><table>
+          <thead><tr>${head.map((x) => `<th scope="col">${x}</th>`).join("")}</tr></thead>
+          <tbody>${rows.map(([name, ...cells]) => `<tr><th scope="row">${name}</th>${cells.map((x) => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody>
+        </table></div>`;
+
+const faq = (sections) => `<div class="prose faq">${sections.map(([q, a]) => `<details class="card"><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>`;
 
 function subpage(lang, slug) {
   const t = T[lang];
@@ -208,8 +234,11 @@ function subpage(lang, slug) {
   const main = `      <section class="wrap page">
         <h1>${p.h1}</h1>
         <p class="lead">${p.lead}</p>
-        ${slug === "pricing" ? plans(t) : ""}
-        <div class="${legal ? "prose" : "grid"}">${cards}</div>
+        ${slug === "pricing" ? `${plans(t)}
+        <p class="note">${t.note}</p>
+        ${compare(t.compare)}
+        <h2 class="sub">${t.faqTitle}</h2>
+        ${faq(p.sections)}` : `<div class="${legal ? "prose" : "grid"}">${cards}</div>`}
         <div class="banner"><p>${t.cta}</p><a class="btn alt" href="${SUPPORT}">@TezdukonSupport</a></div>
       </section>
 `;
@@ -265,7 +294,7 @@ function page(lang) {
         <h2>${t.pricesTitle}</h2>
         <p class="lead">${t.pricesLead}</p>
         ${plans(t)}
-        <p class="note">${t.note}</p>
+        <p class="note">${t.note} <a href="${href(lang, "pricing")}">${t.more} →</a></p>
       </section>
 `;
   return shell(lang, { slug: "", title: t.title, desc: t.desc, main, ld });

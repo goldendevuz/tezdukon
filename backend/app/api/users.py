@@ -22,13 +22,20 @@ from app.schemas import (
     UserOut,
     UserUpdate,
 )
+from app.services import billing, onboarding, shop_payments
 from app.services import moderation as moderation_bot
-from app.services import onboarding, shop_payments
 
 router = APIRouter(prefix="/api", tags=["users"])
 admin = require_roles(Role.ADMIN)
 #: Rolsiz ro'yxat — faqat egasi o'tadi
 owner_only = require_roles()
+
+
+async def _staff_slot(session: Session, tenant: Tenant) -> None:
+    try:
+        await billing.ensure_staff_slot(session, tenant)
+    except billing.BillingError as e:
+        raise HTTPException(status.HTTP_409_CONFLICT, e.code) from e
 
 
 @router.get("/users", response_model=list[UserOut])
@@ -40,6 +47,7 @@ async def list_users(ctx: Staff, session: Session):
 async def create_user(body: UserCreate, session: Session, ctx: StaffCtx = admin):
     if Role.OWNER in body.roles and not ctx.user.is_owner:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "only_owner_can_grant_owner")
+    await _staff_slot(session, ctx.tenant)
     user = User(
         tenant_id=ctx.tenant.id,
         phone=normalize_phone(body.phone),
@@ -67,6 +75,8 @@ async def update_user(user_id: UUID, body: UserUpdate, session: Session, ctx: St
         raise HTTPException(status.HTTP_403_FORBIDDEN, "only_owner_can_edit_owner")
     if user.id == ctx.user.id and data.get("is_active") is False:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "cannot_deactivate_self")
+    if data.get("is_active") and not user.is_active:
+        await _staff_slot(session, ctx.tenant)
     if (phone := data.pop("phone", None)) is not None:
         user.phone = normalize_phone(phone)
     if (password := data.pop("password", None)) is not None:

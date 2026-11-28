@@ -347,6 +347,7 @@ const uz = {
     newPassword: "Yangi parol",
     newPasswordHint: "O'zgartirmaslik uchun bo'sh qoldiring",
     phoneTaken: "Bu raqam boshqa xodimga tegishli",
+    limit: "Bepul tarifda 3 tagacha faol xodim. Ko'proq uchun «Obuna» bo'limida «Biznes» tarifini to'lang.",
     title: "Xodimlar",
     new: "Yangi xodim",
     fullName: "F.I.Sh.",
