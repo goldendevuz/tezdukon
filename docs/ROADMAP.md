@@ -60,7 +60,7 @@ Raqobatchi tahlilidan olingan g'oyalar, tartib — ustuvorlik bo'yicha.
 Chegaralar: marketpleys va ijtimoiy tarmoqlar hozircha ulanmaydi. CRM / hisob tizimlari (SalesDoc tayyor; 1C, Billz, MoySklad, amoCRM, Bitrix) faqat mijoz ehtiyojiga qarab qo'shiladi.
 
 ## v1.0 — SaaS (startup)
-- [ ] Tarif rejalar, bepul sinov, obuna to'lovi («Biznes» 199 000 so'm, 30 kun sinov, yillik 2 oy bepul; inPAY orqali to'lov panelda va botda tayyor; inPAY kassasi tasdig'i va kalit kutilmoqda; muddat tugasa hozircha faqat ogohlantiriladi)
+- [ ] Tarif rejalar, bepul sinov, obuna to'lovi («Biznes» 199 000 so'm, 30 kun sinov, yillik 2 oy bepul; inPAY orqali to'lov panelda va botda tayyor; 2026-11-28 da yoqildi, haqiqiy to'lov hali sinalmagan; muddat tugasa hozircha faqat ogohlantiriladi)
 - [x] AI: mahsulot nomlari tarjimasi va tavsifi (panel → Mahsulotlar, tasdiqlash bilan)
 - [ ] Subdomenlar: `<slug>.tezdukon.uz` — ochiq veb-vitrina (SEO), wildcard DNS va TLS
 - [ ] Menyu (kafe/restoran) va bron rejimlari
