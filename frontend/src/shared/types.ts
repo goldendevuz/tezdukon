@@ -265,3 +265,24 @@ export interface DailyReport {
   present: number;
   staff_total: number;
 }
+
+export interface SubscriptionPayment {
+  id: string;
+  months: number;
+  amount: number;
+  status: "pending" | "paid" | "failed" | "canceled";
+  checkout_url: string | null;
+  created_at: string;
+  paid_at: string | null;
+  period_end: string | null;
+}
+
+export interface Billing {
+  enabled: boolean;
+  price: number;
+  months: number[];
+  until: string;
+  active: boolean;
+  trial: boolean;
+  payments: SubscriptionPayment[];
+}

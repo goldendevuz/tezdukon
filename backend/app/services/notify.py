@@ -11,11 +11,20 @@ from uuid import UUID
 from aiogram.exceptions import TelegramAPIError
 from sqlalchemy import select
 
-from app.bot.runtime import tenant_bot
+from app.bot.runtime import get_bot, tenant_bot
 from app.bot.texts import money, t
 from app.core.config import get_settings
 from app.core.db import SessionLocal
-from app.models import Customer, Order, PaymentMethod, Role, Tenant, User
+from app.models import (
+    Customer,
+    Order,
+    PaymentMethod,
+    Role,
+    SubscriptionPayment,
+    Tenant,
+    User,
+)
+from app.services.hr import tz_of
 
 log = logging.getLogger(__name__)
 
@@ -55,6 +64,33 @@ def _order_summary(order: Order) -> str:
         + "\n".join(lines)
         + f"\n\n{get_settings().public_url.rstrip('/')}/panel/orders/{order.id}"
     )
+
+
+async def subscription_paid(payment_id: UUID) -> None:
+    """Obuna to'lovi haqida platforma botidan: to'lagan xodimga va administratorlarga."""
+    s = get_settings()
+    if not s.platform_bot_token:
+        return
+    async with SessionLocal() as session:
+        payment = await session.get(SubscriptionPayment, payment_id)
+        if payment is None:
+            return
+        tenant = await session.get(Tenant, payment.tenant_id)
+        user = await session.get(User, payment.user_id) if payment.user_id else None
+    until = payment.period_end.astimezone(tz_of(tenant)).strftime("%d.%m.%Y")
+    text = (
+        f"✅ <b>{escape(tenant.name)}</b> — obuna to'landi: {money(payment.amount)} so'm\n"
+        f"Amal qiladi: {until} gacha"
+    )
+    chats = set(s.platform_admin_ids)
+    if user and user.platform_telegram_id:
+        chats.add(user.platform_telegram_id)
+    bot = get_bot(s.platform_bot_token)
+    for chat_id in chats:
+        try:
+            await bot.send_message(chat_id, text)
+        except TelegramAPIError:
+            log.exception("subscription notify failed chat=%s", chat_id)
 
 
 async def new_order_to_staff(order_id: UUID) -> None:

@@ -5,6 +5,7 @@ import type { Tenant, User } from "../shared/types";
 import { Spinner } from "../shared/ui";
 import { Shell } from "./Shell";
 import { Attendance } from "./pages/Attendance";
+import { Billing } from "./pages/Billing";
 import { Dashboard } from "./pages/Dashboard";
 import { Deliveries } from "./pages/Deliveries";
 import { Login } from "./pages/Login";
@@ -37,6 +38,11 @@ export function isCourierOnly(user: User): boolean {
 /** Kunlik hisobot va xarajatlar: ega, administrator, kassir (backend `finance` bilan mos). */
 export function canSeeReports(user: User): boolean {
   return (["owner", "admin", "cashier"] as const).some((r) => user.roles.includes(r));
+}
+
+/** Obuna va to'lov: faqat ega va administrator (backend `billing.admin` bilan mos). */
+export function isAdmin(user: User): boolean {
+  return user.roles.includes("owner") || user.roles.includes("admin");
 }
 
 export function useMe(): Me {
@@ -79,6 +85,7 @@ function Authenticated() {
           <Route path="reports" element={canSeeReports(me.data.user) ? <Reports /> : <Navigate to="/" replace />} />
           <Route path="staff" element={<Staff />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="billing" element={isAdmin(me.data.user) ? <Billing /> : <Navigate to="/" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

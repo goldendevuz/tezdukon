@@ -7,11 +7,13 @@ Boshqaruv buyruqlari:
     uv run python -m app.cli polling <slug>                      # lokal test uchun (webhooksiz)
     uv run python -m app.cli setup-platform-bot                  # @tezdukon_bot profili (uz/ru)
     uv run python -m app.cli ai-seller <slug> on|off             # AI sotuvchi (standart: o'chiq)
+    uv run python -m app.cli extend <slug> --days 30             # obunani qo'lda uzaytirish
 """
 
 import argparse
 import asyncio
 import secrets
+from datetime import timedelta
 
 from aiogram.types import MenuButtonWebApp, WebAppInfo
 from sqlalchemy import select
@@ -21,7 +23,7 @@ from app.core.config import get_settings
 from app.core.db import SessionLocal
 from app.core.security import hash_password, normalize_phone
 from app.models import Role, Tenant, User
-from app.services import ai
+from app.services import ai, billing
 from app.services.catalog_import import import_csv
 
 
@@ -101,6 +103,14 @@ async def ai_seller(a) -> None:
         print("Diqqat: AI_BASE_URL yoki AI_API_KEY bo'sh — AI javob bermaydi")
 
 
+async def extend(a) -> None:
+    async with SessionLocal() as session:
+        tenant = await _tenant(session, a.slug)
+        tenant.paid_until = billing.access(tenant).until + timedelta(days=a.days)
+        await session.commit()
+        print(f"{tenant.slug}: obuna {tenant.paid_until:%d.%m.%Y} gacha")
+
+
 async def setup_platform_bot(_a) -> None:
     from app.bot.platform_profile import apply_profile
 
@@ -152,6 +162,11 @@ def main() -> None:
     c.add_argument("slug")
     c.add_argument("state", choices=["on", "off"])
     c.set_defaults(fn=ai_seller)
+
+    c = sub.add_parser("extend", help="obuna muddatini to'lovsiz uzaytirish (pilot do'konlar)")
+    c.add_argument("slug")
+    c.add_argument("--days", type=int, required=True)
+    c.set_defaults(fn=extend)
 
     c = sub.add_parser("setup-platform-bot")
     c.set_defaults(fn=setup_platform_bot)

@@ -1,7 +1,17 @@
+from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
 
-from sqlalchemy import BigInteger, Boolean, Integer, Numeric, String, UniqueConstraint, false
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    DateTime,
+    Integer,
+    Numeric,
+    String,
+    UniqueConstraint,
+    false,
+)
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -39,6 +49,9 @@ class Tenant(IdMixin, TimestampMixin, Base):
     def order_delivery_fee(self) -> int:
         """Buyurtmaga avtomatik qo'shiladigan yetkazish haqi."""
         return 0 if self.free_delivery_km or self.delivery_note_uz else self.delivery_fee
+
+    #: Tezdukon obunasi to'langan muddat; bo'sh bo'lsa — hali sinov davri
+    paid_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     #: AI sotuvchi mijozlarning matnli xabarlariga javob beradi (xabarlar AI provayderga yuboriladi)
     ai_seller_enabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())

@@ -37,6 +37,15 @@ class Settings(BaseSettings):
     ai_daily_limit_per_tenant: int = 200
     ai_daily_limit_per_user: int = 30
 
+    # Tezdukon obunasi (inPAY API v2). Kalit bo'sh bo'lsa onlayn to'lov o'chiq.
+    inpay_base_url: str = "https://inpay.uz/api/v2"
+    inpay_api_key: str | None = None
+    inpay_webhook_secret: str | None = None
+    subscription_price: int = 150_000
+    subscription_trial_days: int = 14
+    # Loyihani qo'llab-quvvatlash havolasi (bo'sh bo'lsa tugma ko'rinmaydi)
+    donate_url: str | None = None
+
 
 @lru_cache
 def get_settings() -> Settings:

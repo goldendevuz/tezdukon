@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import {
   Boxes,
+  CreditCard,
   LayoutDashboard,
   CalendarCheck,
   ListChecks,
@@ -27,7 +28,8 @@ import { currentLocale, setLocale } from "../shared/i18n";
 import { getTheme, setTheme, type ThemeMode } from "../shared/theme";
 import { Logo } from "../shared/ui";
 import type { Task, User } from "../shared/types";
-import { canSeeReports, isCourierOnly, useMe } from "./App";
+import { canSeeReports, isAdmin, isCourierOnly, useMe } from "./App";
+import { BillingBanner } from "./components/BillingBanner";
 import { SyncStatus } from "./components/SyncStatus";
 import { useSync } from "./offline/outbox";
 import { logout as signOut } from "./offline/start";
@@ -46,6 +48,7 @@ const NAV: NavItem[] = [
   { to: "/reports", key: "reports", icon: BarChart3 },
   { to: "/staff", key: "staff", icon: Users },
   { to: "/settings", key: "settings", icon: SettingsIcon },
+  { to: "/billing", key: "billing", icon: CreditCard },
 ];
 
 /** Kuryer roli bo'lsa "Yetkazishlarim" ko'rinadi; faqat kuryer bo'lsa — faqat shu va buyurtmalar. */
@@ -57,7 +60,7 @@ function navFor(user: User): NavItem[] {
     if (n.key === "deliveries") return courier;
     if (n.key === "reports") return canSeeReports(user);
     // «Xodimlar» va «Sozlamalar» faqat ega/administrator uchun
-    if (["staff", "settings"].includes(n.key)) return admin;
+    if (["staff", "settings", "billing"].includes(n.key)) return admin;
     return true;
   });
 }
@@ -168,6 +171,7 @@ export function Shell() {
 
       <main className="mx-auto max-w-6xl px-4 pt-6 pb-32 sm:px-6 lg:px-6 lg:pt-6 lg:pb-12 xl:px-8">
         <SyncStatus />
+        {isAdmin(user) && <BillingBanner />}
         <Outlet />
       </main>
 

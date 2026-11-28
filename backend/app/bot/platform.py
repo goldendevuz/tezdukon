@@ -35,8 +35,9 @@ from app.bot.texts import money
 from app.core.config import get_settings
 from app.core.db import SessionLocal
 from app.core.security import normalize_phone
-from app.models import ShopApplication
-from app.services import cabinet
+from app.models import Role, ShopApplication
+from app.services import billing, cabinet
+from app.services.hr import tz_of
 
 log = logging.getLogger(__name__)
 
@@ -74,6 +75,11 @@ def site_url(lang: str) -> str:
     return _url("/" if lang == "uz" else f"/{lang}/")
 
 
+def donate_row(lang: str) -> list[list[InlineKeyboardButton]]:
+    url = get_settings().donate_url
+    return [[InlineKeyboardButton(text=TEXTS[lang]["donate"], url=url)]] if url else []
+
+
 def guest_keyboard(lang: str) -> InlineKeyboardMarkup:
     t = TEXTS[lang]
     return InlineKeyboardMarkup(
@@ -85,11 +91,12 @@ def guest_keyboard(lang: str) -> InlineKeyboardMarkup:
                 InlineKeyboardButton(text=t["help"], url=SUPPORT_URL),
                 InlineKeyboardButton(text=t["channel"], url=CHANNEL_URL),
             ],
+            *donate_row(lang),
         ]
     )
 
 
-def cabinet_keyboard(lang: str, shop_bots: list[str]) -> InlineKeyboardMarkup:
+def cabinet_keyboard(lang: str, shop_bots: list[str], can_pay: bool = False) -> InlineKeyboardMarkup:
     t = TEXTS[lang]
     rows = [[InlineKeyboardButton(text=t["panel"], web_app=WebAppInfo(url=_url("/panel/")))]]
     rows += [[InlineKeyboardButton(text=f"🛍 @{name}", url=f"https://t.me/{name}")] for name in shop_bots]
@@ -99,6 +106,9 @@ def cabinet_keyboard(lang: str, shop_bots: list[str]) -> InlineKeyboardMarkup:
             InlineKeyboardButton(text=t["help"], url=SUPPORT_URL),
         ]
     )
+    if can_pay:
+        rows.append([InlineKeyboardButton(text=t["billing"], callback_data="billing")])
+    rows += donate_row(lang)
     rows.append([InlineKeyboardButton(text=t["logout"], callback_data="logout")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
@@ -127,7 +137,63 @@ async def show_home(message: Message, telegram_id: int, lang: str) -> None:
             block += "\n" + t["revenue"].format(sum=money(card.revenue_today))
         blocks.append(block)
     bots = [c.bot_username for c in cards if c.bot_username]
-    await message.answer("\n\n".join(blocks), reply_markup=cabinet_keyboard(lang, bots))
+    can_pay = billing.enabled() and any(user.has_any(Role.ADMIN) for user, _ in found)
+    await message.answer("\n\n".join(blocks), reply_markup=cabinet_keyboard(lang, bots, can_pay))
+
+
+async def _billing_accounts(session, telegram_id: int):
+    """Obunani faqat ega va administrator ko'radi va to'laydi."""
+    found = await cabinet.accounts(session, telegram_id)
+    return [(user, tenant) for user, tenant in found if user.has_any(Role.ADMIN)]
+
+
+@router.callback_query(F.data == "billing")
+async def billing_status(query: CallbackQuery):
+    await query.answer()
+    if query.message is None or query.message.chat.type != "private" or not billing.enabled():
+        return
+    lang = locale(query.from_user.language_code)
+    t = TEXTS[lang]
+    price = get_settings().subscription_price
+    async with SessionLocal() as session:
+        found = await _billing_accounts(session, query.from_user.id)
+    if not found:
+        return
+    blocks, rows = [], []
+    for _, tenant in found:
+        state = billing.access(tenant)
+        key = "sub_expired" if not state.active else "sub_trial" if state.trial else "sub_active"
+        date = state.until.astimezone(tz_of(tenant)).strftime("%d.%m.%Y")
+        blocks.append(t[key].format(shop=escape(tenant.name), date=date))
+        text = t["pay_month"].format(shop=tenant.name, sum=money(price))
+        rows.append([InlineKeyboardButton(text=text, callback_data=f"pay:{tenant.id}")])
+    blocks.append(t["sub_price"].format(sum=money(price)))
+    await query.message.answer("\n\n".join(blocks), reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+
+
+@router.callback_query(F.data.startswith("pay:"))
+async def pay(query: CallbackQuery):
+    await query.answer()
+    if query.message is None or query.message.chat.type != "private":
+        return
+    lang = locale(query.from_user.language_code)
+    t = TEXTS[lang]
+    wanted = query.data.removeprefix("pay:")
+    async with SessionLocal() as session:
+        # Tugma ma'lumotiga ishonilmaydi: do'kon shu hisobga tegishliligi qayta tekshiriladi
+        for user, tenant in await _billing_accounts(session, query.from_user.id):
+            if str(tenant.id) != wanted:
+                continue
+            try:
+                payment = await billing.create_payment(session, tenant, user, 1)
+            except billing.BillingError:
+                await query.message.answer(t["pay_error"])
+                return
+            button = InlineKeyboardButton(text=t["pay_button"], url=payment.checkout_url)
+            await query.message.answer(
+                t["pay_open"], reply_markup=InlineKeyboardMarkup(inline_keyboard=[[button]])
+            )
+            return
 
 
 @router.message(CommandStart())
