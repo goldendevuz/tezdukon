@@ -88,7 +88,7 @@ footer a { margin-right: 14px; text-decoration: underline; }
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; }
   .top nav { flex-wrap: wrap; border-radius: 28px; }
-  .links { order: 1; width: 100%; overflow-x: auto; }
+  .links { order: 1; width: 100%; flex-wrap: wrap; }
   .link { font-size: .85rem; padding: 4px 9px; }
   .float { font-size: .72rem; }
   .f1, .f3 { left: 0; }
