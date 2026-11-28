@@ -59,6 +59,18 @@ uv run python -m app.cli setup-platform-bot
 
 Mini App faqat HTTPS orqali ochiladi. Lokal sinov uchun tunnel kerak (masalan, `cloudflared tunnel --url http://localhost:5173`) va `PUBLIC_URL` shu manzilga o'rnatiladi.
 
+### AI sotuvchi (sinov bosqichi)
+
+Do'kon botiga yozilgan savolga AI katalog bo'yicha javob beradi: mahsulot, narx, mavjudlik. Buyurtma Mini App orqali beriladi.
+
+```bash
+uv run python -m app.cli ai-seller azizon on   # standart holatda o'chiq
+```
+
+- `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` kerak (OpenAI bilan mos, tool chaqiruvini qo'llaydigan API).
+- Yoqilgan do'konda mijoz yozgan matn AI provayderga yuboriladi; telefon va karta raqamlari niqoblanadi, ism va Telegram ID yuborilmaydi. Birinchi javobda mijoz bundan xabardor qilinadi.
+- Javobdagi summalar katalog bilan tekshiriladi. Kunlik chegaralar: `AI_DAILY_LIMIT_PER_TENANT`, `AI_DAILY_LIMIT_PER_USER`.
+
 ## Testlar va sifat
 
 ```bash

@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     ai_base_url: str | None = None
     ai_api_key: str | None = None
     ai_model: str = "auto"
+    # AI sotuvchi: kuniga javob beriladigan xabarlar chegarasi (do'kon vaqt zonasida)
+    ai_daily_limit_per_tenant: int = 200
+    ai_daily_limit_per_user: int = 30
 
 
 @lru_cache
