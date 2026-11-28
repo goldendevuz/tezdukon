@@ -7,6 +7,7 @@ import { Button, Card } from "../../shared/ui";
 import { useMe } from "../App";
 import { timeIn } from "../hr";
 import { api } from "../session";
+import { IconBadge } from "./kit";
 
 /** Xodimning o'zi «Keldim / Ketdim» bosadigan kartasi. Bosh sahifada va Davomat sahifasida ishlatiladi. */
 export function CheckInCard() {
@@ -33,12 +34,12 @@ export function CheckInCard() {
 
   return (
     <Card className="flex flex-wrap items-center gap-4 p-4 sm:p-5">
-      <div className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ${state === "working" ? "bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30" : "bg-brand-50 text-brand-600 dark:bg-brand-900/30"}`}>
-        {state === "idle" ? <LogIn className="size-5" /> : <LogOut className="size-5" />}
-      </div>
+      <IconBadge accent={state === "working" ? "mint" : state === "done" ? "aqua" : "sun"}>
+        {state === "idle" ? <LogIn /> : <LogOut />}
+      </IconBadge>
       <div className="min-w-0 flex-1">
         <p className="text-xs font-semibold text-zinc-500">{t("attendance.today")}</p>
-        <p className="font-bold">
+        <p className="text-lg leading-snug font-extrabold">
           {!d
             ? "…"
             : state === "idle"

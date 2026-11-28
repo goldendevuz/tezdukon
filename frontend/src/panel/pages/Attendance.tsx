@@ -9,6 +9,7 @@ import { Button, Card, Field, Input, Spinner } from "../../shared/ui";
 import { useMe } from "../App";
 import { CheckInCard } from "../components/CheckInCard";
 import { MonthNav } from "../components/MonthNav";
+import { IconButton, Notice, PageHeader } from "../components/kit";
 import { dateLabel, dayKey, daysInMonth, hoursBetween, monthOf, timeIn, todayIn, weekdayIndex } from "../hr";
 import { api } from "../session";
 
@@ -26,10 +27,9 @@ export function Attendance() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight">{t("attendance.title")}</h1>
+      <PageHeader title={t("attendance.title")}>
         <MonthNav value={month} onChange={setMonth} max={nowMonth} />
-      </div>
+      </PageHeader>
       <CheckInCard />
       {records.isLoading ? <Spinner /> : isAdmin ? <TeamGrid month={month} records={records.data ?? []} /> : <MyMonth records={records.data ?? []} />}
     </div>
@@ -51,10 +51,10 @@ function MyMonth({ records }: { records: AttendanceRecord[] }) {
   }
   return (
     <Card className="overflow-hidden">
-      <p className="border-b border-zinc-100 px-4 py-3 text-sm font-semibold dark:border-ink-800">
+      <p className="rule-b px-4 py-3 text-sm font-semibold">
         {t("attendance.total", { n: records.filter((r) => r.check_in).length, h: hours.toFixed(1) })}
       </p>
-      <ul className="divide-y divide-zinc-100 dark:divide-ink-800">
+      <ul className="rows">
         {records.map((r) => {
           const h = hoursBetween(r.check_in, r.check_out);
           return (
@@ -91,19 +91,19 @@ function TeamGrid({ month, records }: { month: string; records: AttendanceRecord
           <table className="w-full border-separate border-spacing-0 text-xs">
             <thead>
               <tr>
-                <th className="sticky left-0 z-10 min-w-36 border-b border-zinc-100 bg-white px-3 py-2 text-left font-semibold text-zinc-500 dark:border-ink-800 dark:bg-ink-900">
+                <th className="sticky left-0 z-10 min-w-32 rule-b bg-white px-3 py-2 text-left font-semibold text-zinc-500 dark:bg-ink-900">
                   {t("attendance.staff")}
                 </th>
                 {days.map((d) => {
                   const key = dayKey(month, d);
                   const weekend = weekdayIndex(key) >= 5;
                   return (
-                    <th key={d} className={clsx("border-b border-zinc-100 px-0.5 py-2 text-center font-semibold dark:border-ink-800", weekend ? "text-red-400" : "text-zinc-500", key === today && "text-brand-600")}>
+                    <th key={d} className={clsx("rule-b px-px py-2 text-center font-semibold", weekend ? "text-red-400" : "text-zinc-500", key === today && "text-brand-600")}>
                       {d}
                     </th>
                   );
                 })}
-                <th className="border-b border-zinc-100 px-3 py-2 text-right font-semibold text-zinc-500 dark:border-ink-800">{t("attendance.daysWorked")}</th>
+                <th className="rule-b px-3 py-2 text-right font-semibold text-zinc-500">{t("attendance.daysWorked")}</th>
               </tr>
             </thead>
             <tbody>
@@ -111,22 +111,22 @@ function TeamGrid({ month, records }: { month: string; records: AttendanceRecord
                 const worked = records.filter((r) => r.user_id === u.id && r.check_in).length;
                 return (
                   <tr key={u.id}>
-                    <td className="sticky left-0 z-10 max-w-40 truncate border-b border-zinc-100 bg-white px-3 py-1.5 text-sm font-medium dark:border-ink-800 dark:bg-ink-900">{u.full_name}</td>
+                    <td className="sticky left-0 z-10 max-w-40 truncate rule-b bg-white px-3 py-1.5 text-sm font-medium dark:bg-ink-900">{u.full_name}</td>
                     {days.map((d) => {
                       const key = dayKey(month, d);
                       const rec = byKey.get(`${u.id}:${key}`) ?? null;
                       const present = !!rec?.check_in;
                       const open = present && !rec?.check_out && key < today;
                       return (
-                        <td key={d} className="border-b border-zinc-100 p-0.5 text-center dark:border-ink-800">
+                        <td key={d} className="rule-b px-px py-0.5 text-center">
                           <button
                             type="button"
                             disabled={key > today}
                             onClick={() => setEditing({ user: u, date: key, record: rec })}
                             title={`${u.full_name} · ${dateLabel(key)}${rec ? ` · ${timeIn(rec.check_in, tenant.timezone)}–${timeIn(rec.check_out, tenant.timezone)}` : ""}`}
                             className={clsx(
-                              "size-6 rounded-md transition disabled:cursor-default disabled:opacity-30",
-                              present ? (open ? "bg-amber-400" : "bg-emerald-500") : "bg-zinc-100 hover:bg-zinc-200 dark:bg-ink-800 dark:hover:bg-ink-700",
+                              "size-6 rounded-lg border-[1.5px] transition hover:scale-110 disabled:cursor-default disabled:opacity-30 disabled:hover:scale-100",
+                              present ? (open ? "border-ink-950 bg-sun" : "border-ink-950 bg-mint") : "border-transparent bg-zinc-100 hover:bg-zinc-200 dark:bg-ink-800 dark:hover:bg-ink-700",
                               key === today && "ring-2 ring-brand-500",
                             )}
                             aria-label={`${u.full_name} ${key}`}
@@ -134,16 +134,16 @@ function TeamGrid({ month, records }: { month: string; records: AttendanceRecord
                         </td>
                       );
                     })}
-                    <td className="tabular border-b border-zinc-100 px-3 py-1.5 text-right text-sm font-bold dark:border-ink-800">{worked}</td>
+                    <td className="tabular rule-b px-3 py-1.5 text-right text-sm font-bold">{worked}</td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-zinc-100 px-4 py-3 text-xs text-zinc-500 dark:border-ink-800">
-          <Legend color="bg-emerald-500" label={t("attendance.legendPresent")} />
-          <Legend color="bg-amber-400" label={t("attendance.legendOpen")} />
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rule-t px-4 py-3 text-xs text-zinc-500">
+          <Legend color="border-[1.5px] border-ink-950 bg-mint" label={t("attendance.legendPresent")} />
+          <Legend color="border-[1.5px] border-ink-950 bg-sun" label={t("attendance.legendOpen")} />
           <Legend color="bg-zinc-200 dark:bg-ink-700" label={t("attendance.legendAbsent")} />
           <span className="ml-auto">{t("attendance.clickHint")}</span>
         </div>
@@ -193,18 +193,18 @@ function EditDay({ user, date, record, onClose }: { user: User; date: string; re
           setError(null);
           save.mutate();
         }}
-        className="relative w-full max-w-md space-y-4 rounded-t-3xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl dark:bg-ink-900"
+        className="card-pop relative w-full max-w-md space-y-4 rounded-t-3xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-3xl dark:bg-ink-900"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="font-bold">{t("attendance.editTitle")}</p>
+            <p className="text-lg font-extrabold">{t("attendance.editTitle")}</p>
             <p className="text-sm text-zinc-500">
               {user.full_name} · {dateLabel(date)}
             </p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-zinc-500" aria-label={t("common.cancel")}>
+          <IconButton onClick={onClose} aria-label={t("common.cancel")}>
             <X className="size-5" />
-          </button>
+          </IconButton>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <Field label={t("attendance.in")}>
@@ -217,7 +217,7 @@ function EditDay({ user, date, record, onClose }: { user: User; date: string; re
         <Field label={t("attendance.note")}>
           <Input value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />
         </Field>
-        {error && <p className="text-sm font-medium text-red-600">{error}</p>}
+        {error && <Notice tone="error">{error}</Notice>}
         <div className="flex gap-2">
           <Button type="submit" loading={save.isPending}>
             {t("common.save")}

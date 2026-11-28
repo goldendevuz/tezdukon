@@ -1,13 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Check, ImageIcon, MapPin, MessageSquare, Phone, Truck, X } from "lucide-react";
+import { Check, ImageIcon, MapPin, MessageSquare, Phone, Truck, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 import { ApiError } from "../../shared/api";
 import { dateTime, money } from "../../shared/format";
 import type { Order, OrderStatus, PaymentStatus, User } from "../../shared/types";
 import { Badge, Button, Card, Input, Select, Spinner, statusTone } from "../../shared/ui";
 import { isCourierOnly, useMe } from "../App";
+import { BackLink, Notice, PageHeader } from "../components/kit";
 import { api } from "../session";
 
 const NEXT: Partial<Record<OrderStatus, { status: OrderStatus; key: string; icon: typeof Check }[]>> = {
@@ -61,55 +62,53 @@ export function OrderDetail() {
 
   return (
     <div className="space-y-5">
-      <Link to="/orders" className="inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200">
-        <ArrowLeft className="size-4" /> {t("orders.title")}
-      </Link>
+      <BackLink to="/orders">{t("orders.title")}</BackLink>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-bold tracking-tight">{t("orders.number", { n: o.number })}</h1>
-        <Badge tone={statusTone[o.status]}>{t(`status.${o.status}`)}</Badge>
-        <span className="text-sm text-zinc-500">{dateTime(o.created_at)}</span>
-      </div>
+      <PageHeader
+        title={t("orders.number", { n: o.number })}
+        subtitle={
+          <span className="inline-flex items-center gap-2">
+            <Badge tone={statusTone[o.status]}>{t(`status.${o.status}`)}</Badge>
+            {dateTime(o.created_at)}
+          </span>
+        }
+      />
 
-      {error && (
-        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700 dark:bg-red-900/30 dark:text-red-300">
-          {error}
-        </p>
-      )}
+      {error && <Notice tone="error">{error}</Notice>}
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <h2 className="px-5 pt-4 pb-2 font-bold">{t("orders.items")}</h2>
-          <ul className="divide-y divide-zinc-100 dark:divide-ink-800">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
+        <Card className="min-w-0 overflow-hidden lg:col-span-2">
+          <h2 className="px-5 pt-4 pb-2 text-lg font-extrabold tracking-tight">{t("orders.items")}</h2>
+          <ul className="rows">
             {o.items.map((i) => (
               <li key={i.id} className="flex items-center gap-3 px-5 py-3">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{i.name}</p>
+                  <p className="truncate font-bold">{i.name}</p>
                   <p className="tabular text-xs text-zinc-500">
                     {Number(i.qty)} × {money(i.unit_price)}
                   </p>
                 </div>
-                <p className="tabular font-semibold">{money(i.line_total)}</p>
+                <p className="tabular font-extrabold">{money(i.line_total)}</p>
               </li>
             ))}
           </ul>
-          <dl className="space-y-1.5 border-t border-zinc-100 px-5 py-4 text-sm dark:border-ink-800">
+          <dl className="space-y-1.5 rule-t px-5 py-4 text-sm">
             <Row label={t("orders.subtotal")} value={money(o.subtotal)} />
             {!final && !courierOnly && o.payment_status !== "paid" ? (
               <DeliveryFee key={o.delivery_fee} value={o.delivery_fee} busy={patch.isPending} onSave={(delivery_fee) => patch.mutate({ delivery_fee })} />
             ) : (
               <Row label={t("orders.delivery")} value={money(o.delivery_fee)} />
             )}
-            <div className="flex justify-between pt-1 text-base font-bold">
+            <div className="flex justify-between pt-1 text-xl font-extrabold">
               <dt>{t("orders.total")}</dt>
               <dd className="tabular">{money(o.total)}</dd>
             </div>
           </dl>
         </Card>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-5">
           <Card className="space-y-3 p-5 text-sm">
-            <h2 className="font-bold">{t("orders.customer")}</h2>
+            <h2 className="text-lg font-extrabold tracking-tight">{t("orders.customer")}</h2>
             <p className="font-semibold">{o.contact_name}</p>
             <a href={`tel:${o.contact_phone}`} className="flex items-center gap-2 text-brand-600 dark:text-brand-300">
               <Phone className="size-4" /> {o.contact_phone}
@@ -127,8 +126,8 @@ export function OrderDetail() {
           </Card>
 
           <Card className="space-y-3 p-5 text-sm">
-            <div className="flex items-center justify-between">
-              <h2 className="font-bold">{t(`payment.${o.payment_method}`)}</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg font-extrabold tracking-tight">{t(`payment.${o.payment_method}`)}</h2>
               <Badge tone={statusTone[o.payment_status]}>{t(`payment.${o.payment_status}`)}</Badge>
             </div>
             {o.has_receipt && <Receipt orderId={o.id} />}
@@ -145,7 +144,7 @@ export function OrderDetail() {
           </Card>
 
           <Card className="space-y-2 p-5 text-sm">
-            <h2 className="font-bold">{t("orders.courier")}</h2>
+            <h2 className="text-lg font-extrabold tracking-tight">{t("orders.courier")}</h2>
             <Select
               value={o.courier?.id ?? ""}
               disabled={final || courierOnly || patch.isPending}
@@ -163,7 +162,7 @@ export function OrderDetail() {
       </div>
 
       {!final && (
-        <div className="sticky bottom-20 z-10 flex flex-wrap gap-2 rounded-2xl bg-white/90 p-3 ring-1 ring-zinc-200/70 backdrop-blur lg:bottom-4 dark:bg-ink-900/90 dark:ring-ink-800">
+        <div className="card-pop sticky bottom-24 z-10 flex flex-wrap gap-3 rounded-[28px] bg-white/95 p-3 backdrop-blur lg:bottom-4 dark:bg-ink-900/95">
           {NEXT[o.status]?.filter((n) => !courierOnly || n.status !== "confirmed").map(({ status, key, icon: Icon }) => (
             <Button key={status} size="lg" loading={setStatus.isPending && setStatus.variables === status} onClick={() => setStatus.mutate(status)}>
               <Icon className="size-4" /> {t(key)}
@@ -231,7 +230,7 @@ function Receipt({ orderId }: { orderId: string }) {
   }, [orderId]);
 
   return url ? (
-    <a href={url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl ring-1 ring-zinc-200 dark:ring-ink-700">
+    <a href={url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-2xl border-2 border-[var(--line)]">
       <img src={url} alt={t("orders.receipt")} className="max-h-72 w-full object-contain" />
     </a>
   ) : (

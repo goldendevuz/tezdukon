@@ -1,16 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { ArrowLeft, Check, Download, Search, Upload } from "lucide-react";
+import { Check, Download, Upload } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
 import { qty as fmtQty } from "../../shared/format";
 import { pick } from "../../shared/i18n";
 import type { Category, StockProgress, StockRow } from "../../shared/types";
-import { Button, Card, Input, Spinner } from "../../shared/ui";
+import { Button, Card, Spinner } from "../../shared/ui";
 import { useMe } from "../App";
 import { api } from "../session";
 import { downloadCsv, parseCsv, parseQty } from "../csv";
+import { BackLink, CheckPill, Chip, ChipRow, Notice, PageHeader, SearchInput } from "../components/kit";
 import { ProgressBar } from "./Tasks";
 
 type Mode = "count" | "receipt";
@@ -201,39 +201,34 @@ export function StockEntry() {
 
   return (
     <div className="space-y-5 pb-24">
-      <Link to="/stock" className="inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200">
-        <ArrowLeft className="size-4" /> {t("stock.title")}
-      </Link>
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">{t("stockEntry.title")}</h1>
-        <p className="mt-1 text-sm text-zinc-500">{t("stockEntry.subtitle")}</p>
-      </div>
+      <BackLink to="/stock">{t("stock.title")}</BackLink>
+      <PageHeader title={t("stockEntry.title")} subtitle={t("stockEntry.subtitle")} />
 
       <Card className="space-y-3 p-4">
         <div className="flex items-center justify-between gap-3 text-sm">
-          <span className="font-semibold">{t("stockEntry.progress", { counted, total })}</span>
+          <span className="font-extrabold">{t("stockEntry.progress", { counted, total })}</span>
           <span className="tabular text-zinc-500">{total ? Math.round((counted / total) * 100) : 0}%</span>
         </div>
         <ProgressBar done={counted} total={total} />
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           {(["count", "receipt"] as const).map((m) => (
             <button
               key={m}
               type="button"
               onClick={() => setMode(m)}
               className={clsx(
-                "rounded-xl p-3 text-left ring-2 transition",
-                mode === m ? "bg-brand-50 ring-brand-500 dark:bg-brand-900/20" : "bg-mist ring-transparent dark:bg-ink-800",
+                "rounded-2xl border-2 p-3 text-left transition",
+                mode === m ? "border-ink-950 bg-sun text-ink-950 shadow-[3px_4px_0_var(--shade)] [&>span:last-child]:text-ink-950/75" : "border-ink-950/15 bg-mist hover:border-[var(--line)] dark:border-ink-700 dark:bg-ink-800",
               )}
             >
-              <span className="block text-sm font-bold">{t(m === "count" ? "stockEntry.modeCount" : "stockEntry.modeReceipt")}</span>
+              <span className="block text-sm font-extrabold">{t(m === "count" ? "stockEntry.modeCount" : "stockEntry.modeReceipt")}</span>
               <span className="block text-xs text-zinc-500">{t(m === "count" ? "stockEntry.modeCountHint" : "stockEntry.modeReceiptHint")}</span>
             </button>
           ))}
         </div>
       </Card>
 
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+      <ChipRow>
         <CategoryChip active={category === "all"} onClick={() => setCategory("all")} label={t("common.all")} counted={counted} total={total} />
         {(progress.data?.categories ?? []).map((c) => {
           const cat = categories.data?.find((x) => x.id === c.category_id);
@@ -248,20 +243,16 @@ export function StockEntry() {
             />
           );
         })}
-      </div>
+      </ChipRow>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-0 flex-1 sm:max-w-xs">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400" />
-          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("common.search")} className="pl-9" />
-        </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <SearchInput value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("common.search")} className="min-w-0 flex-1 basis-56 sm:max-w-xs" />
         {mode === "count" && (
-          <label className="flex h-10 items-center gap-2 rounded-xl bg-white px-3 text-sm font-medium ring-1 ring-zinc-200 dark:bg-ink-900 dark:ring-ink-700">
-            <input type="checkbox" className="accent-brand-500" checked={onlyUncounted} onChange={(e) => setOnlyUncounted(e.target.checked)} />
+          <CheckPill checked={onlyUncounted} onChange={setOnlyUncounted}>
             {t("stockEntry.onlyUncounted")}
-          </label>
+          </CheckPill>
         )}
-        <div className="ml-auto flex gap-2">
+        <div className="ml-auto flex flex-wrap gap-3">
           <Button size="sm" variant="secondary" className="whitespace-nowrap" onClick={exportCsv} title={t("stockEntry.csvHelp")}>
             <Download className="size-4" /> {t("stockEntry.csvDownload")}
           </Button>
@@ -282,19 +273,7 @@ export function StockEntry() {
         </div>
       </div>
 
-      {message && (
-        <p
-          role="status"
-          className={clsx(
-            "rounded-xl px-4 py-3 text-sm font-medium",
-            message.tone === "ok" && "bg-emerald-50 text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300",
-            message.tone === "warn" && "bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-300",
-            message.tone === "error" && "bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-300",
-          )}
-        >
-          {message.text}
-        </p>
-      )}
+      {message && <Notice tone={message.tone}>{message.text}</Notice>}
 
       <Card className="overflow-hidden">
         {rows.isLoading ? (
@@ -305,14 +284,14 @@ export function StockEntry() {
             {categoryComplete ? t("stockEntry.done") : t("common.empty")}
           </p>
         ) : (
-          <ul className="divide-y divide-zinc-100 dark:divide-ink-800">
+          <ul className="rows">
             {visible.map((r, index) => {
               const draft = current[r.product_id] ?? "";
               const invalid = invalidIds.has(r.product_id);
               return (
-                <li key={r.product_id} className={clsx("flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5", draft && !invalid && "bg-brand-50/50 dark:bg-brand-900/10")}>
+                <li key={r.product_id} className={clsx("flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5", draft && !invalid && "bg-sun/20")}>
                   <div className="min-w-0 flex-1 basis-48">
-                    <p className="text-sm font-medium">{pick(r)}</p>
+                    <p className="text-sm font-bold">{pick(r)}</p>
                     <p className="tabular text-xs text-zinc-500">
                       {r.counted ? `${t("stockEntry.current")}: ${fmtQty(r.qty, r.unit)}` : <span className="text-amber-600">{t("stockEntry.zeroHint")}</span>}
                     </p>
@@ -324,7 +303,7 @@ export function StockEntry() {
                       title={t("stockEntry.expires")}
                       value={expiry[r.product_id] ?? ""}
                       onChange={(e) => setExpiry((prev) => ({ ...prev, [r.product_id]: e.target.value }))}
-                      className="h-10 rounded-xl bg-white px-2 text-sm ring-1 ring-zinc-200 focus:ring-2 focus:ring-brand-500 focus:outline-none dark:bg-ink-900 dark:ring-ink-700"
+                      className="h-10 rounded-xl border-2 border-ink-950/20 bg-white px-2 text-sm focus:border-ink-950 focus:outline-none dark:border-ink-700 dark:bg-ink-900 dark:focus:border-brand-300"
                     />
                   )}
                   <div className="flex items-center gap-2">
@@ -349,8 +328,8 @@ export function StockEntry() {
                         }
                       }}
                       className={clsx(
-                        "tabular h-10 w-28 rounded-xl bg-white px-3 text-right text-base font-semibold ring-1 transition focus:ring-2 focus:outline-none dark:bg-ink-900",
-                        invalid ? "ring-red-400 focus:ring-red-500" : "ring-zinc-200 focus:ring-brand-500 dark:ring-ink-700",
+                        "tabular h-11 w-28 rounded-xl border-2 bg-white px-3 text-right text-base font-extrabold transition focus:shadow-[2px_3px_0_var(--color-brand-500)] focus:outline-none dark:bg-ink-900",
+                        invalid ? "border-coral" : "border-ink-950/20 focus:border-ink-950 dark:border-ink-700 dark:focus:border-brand-300",
                       )}
                     />
                     <span className="w-8 text-xs text-zinc-500">{unit(r)}</span>
@@ -363,11 +342,11 @@ export function StockEntry() {
       </Card>
 
       {dirtyCount > 0 && (
-        <div className="fixed inset-x-0 bottom-16 z-10 px-3 lg:bottom-4 lg:left-64 lg:px-8">
-          <div className="mx-auto flex max-w-6xl items-center gap-3 rounded-2xl bg-ink-950 p-3 text-white shadow-2xl ring-1 ring-white/10 dark:bg-white dark:text-ink-950">
+        <div className="fixed inset-x-0 bottom-24 z-10 px-3 lg:bottom-4 lg:left-[17.5rem] lg:px-6 xl:px-8">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 rounded-[28px] border-2 border-ink-950 bg-ink-950 p-3 text-white shadow-[4px_5px_0_var(--color-brand-500)] dark:bg-white dark:text-ink-950">
             <span className="tabular px-2 text-sm font-semibold">{t("stockEntry.changes", { n: dirtyCount })}</span>
             {invalidIds.size > 0 && <span className="text-xs font-semibold text-red-400">{invalidIds.size} ✕</span>}
-            <Button size="sm" variant="ghost" className="ml-auto text-inherit hover:bg-white/10 dark:hover:bg-ink-950/10" onClick={() => setDrafts((p) => ({ ...p, [mode]: {} }))}>
+            <Button size="sm" variant="ghost" className="ml-auto text-white! hover:bg-white/10! dark:text-ink-950! dark:hover:bg-ink-950/10!" onClick={() => setDrafts((p) => ({ ...p, [mode]: {} }))}>
               {t("stockEntry.discard")}
             </Button>
             <Button size="md" loading={save.isPending} disabled={invalidIds.size > 0} onClick={() => save.mutate()}>
@@ -383,20 +362,11 @@ export function StockEntry() {
 function CategoryChip({ active, onClick, label, counted, total }: { active: boolean; onClick: () => void; label: string; counted: number; total: number }) {
   const complete = total > 0 && counted >= total;
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={clsx(
-        "inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold transition",
-        active
-          ? "bg-ink-950 text-white dark:bg-white dark:text-ink-950"
-          : "bg-white text-zinc-600 ring-1 ring-zinc-200 hover:bg-zinc-50 dark:bg-ink-900 dark:text-zinc-400 dark:ring-ink-800",
-      )}
-    >
+    <Chip active={active} onClick={onClick}>
       {label}
-      <span className={clsx("tabular text-xs", complete ? "text-emerald-500" : "opacity-60")}>
+      <span className={clsx("tabular text-xs", complete ? "text-emerald-600" : "opacity-60")}>
         {complete ? <Check className="inline size-3.5" /> : `${counted}/${total}`}
       </span>
-    </button>
+    </Chip>
   );
 }

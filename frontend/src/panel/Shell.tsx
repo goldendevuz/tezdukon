@@ -93,15 +93,15 @@ export function Shell() {
   };
 
   return (
-    <div className="min-h-dvh lg:pl-64">
+    <div className="bg-blobs min-h-dvh lg:pl-[17.5rem]">
       {/* Desktop: yon panel */}
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-zinc-200/70 bg-white px-4 py-4 lg:flex dark:border-ink-800 dark:bg-ink-900">
-        <Logo className="px-2" />
-        <div className="card-pop mt-4 shrink-0 rounded-2xl bg-mist px-3 py-2 dark:bg-ink-800">
-          <p className="truncate text-sm font-semibold">{tenant.name}</p>
-          <p className="truncate text-xs text-zinc-500">{user.full_name}</p>
+      <aside className="card-pop fixed inset-y-3 left-3 hidden w-64 flex-col rounded-[28px] bg-white p-3 lg:flex dark:bg-ink-900">
+        <Logo className="px-2 pt-1" />
+        <div className="bg-brand-gradient mt-3 shrink-0 rounded-2xl border-2 border-ink-950 px-3.5 py-2.5 text-white shadow-[3px_4px_0_var(--shade)]">
+          <p className="truncate text-sm font-extrabold">{tenant.name}</p>
+          <p className="truncate text-xs font-medium text-white/85">{user.full_name}</p>
         </div>
-        <nav className="mt-4 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto pr-1">
+        <nav className="mt-3 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-0.5 pt-0.5 pr-1.5 pb-2">
           {nav.map(({ to, key, icon: Icon, end }) => (
             <NavLink
               key={to}
@@ -109,24 +109,24 @@ export function Shell() {
               end={end}
               className={({ isActive }) =>
                 clsx(
-                  "flex shrink-0 items-center gap-3 rounded-full border-2 px-3 py-2 text-sm font-bold transition",
+                  "flex shrink-0 items-center gap-3 rounded-full border-2 px-3 py-1.5 text-sm font-bold transition",
                   isActive
                     ? "border-ink-950 bg-amber-300 text-ink-950 shadow-[3px_3px_0_var(--color-ink-950)] dark:border-brand-300 dark:shadow-[3px_3px_0_#000]"
-                    : "border-transparent text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-ink-800",
+                    : "border-transparent text-zinc-600 hover:translate-x-1 hover:bg-mist dark:text-zinc-400 dark:hover:bg-ink-800",
                 )
               }
             >
               <Icon className="size-[18px]" />
               {t(`nav.${key}`)}
               {badge(key) > 0 && (
-                <span className="tabular ml-auto rounded-full bg-brand-500 px-2 py-0.5 text-[11px] font-bold text-white">
+                <span className="tabular ml-auto rounded-full border-2 border-ink-950 bg-coral px-1.5 text-[11px] leading-4 font-extrabold text-ink-950">
                   {badge(key)}
                 </span>
               )}
             </NavLink>
           ))}
         </nav>
-        <div className="flex shrink-0 items-center gap-1 border-t border-zinc-200/70 pt-3 dark:border-ink-800">
+        <div className="rule-t flex shrink-0 items-center gap-1 pt-3">
           <LocaleSwitch />
           <button
             type="button"
@@ -136,7 +136,7 @@ export function Shell() {
               setTheme(next);
               setThemeState(next);
             }}
-            className="rounded-lg p-2 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-ink-800"
+            className="rounded-full p-2 text-zinc-500 transition hover:bg-sun hover:text-ink-950"
           >
             <ThemeIcon className="size-4" />
           </button>
@@ -144,7 +144,7 @@ export function Shell() {
             type="button"
             onClick={logout}
             title={t("common.logout")}
-            className="ml-auto rounded-lg p-2 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-ink-800"
+            className="ml-auto rounded-full p-2 text-zinc-500 transition hover:bg-coral hover:text-ink-950"
           >
             <LogOut className="size-4" />
           </button>
@@ -152,25 +152,25 @@ export function Shell() {
       </aside>
 
       {/* Mobil: yuqori panel */}
-      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-zinc-200/70 bg-white/85 px-4 backdrop-blur lg:hidden dark:border-ink-800 dark:bg-ink-900/85">
+      <header className="card-pop sticky top-2 z-20 mx-3 mt-2 flex h-14 items-center justify-between rounded-full bg-white/90 px-3 backdrop-blur lg:hidden dark:bg-ink-900/90">
         <Logo withText={false} />
-        <span className="truncate px-3 text-sm font-semibold">{tenant.name}</span>
+        <span className="min-w-0 truncate px-3 text-sm font-extrabold">{tenant.name}</span>
         <div className="flex items-center gap-1">
           <LocaleSwitch />
-          <button type="button" onClick={logout} className="rounded-lg p-2 text-zinc-500">
+          <button type="button" onClick={logout} title={t("common.logout")} aria-label={t("common.logout")} className="rounded-full p-2 text-zinc-500">
             <LogOut className="size-4" />
           </button>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 pt-5 pb-28 sm:px-6 lg:px-8 lg:pt-8 lg:pb-12">
+      <main className="mx-auto max-w-6xl px-4 pt-6 pb-32 sm:px-6 lg:px-6 lg:pt-6 lg:pb-12 xl:px-8">
         <Outlet />
       </main>
 
       {/* Mobil: pastki navigatsiya — asosiy bo'limlar + «Menyu» varag'i */}
       <nav
         style={{ gridTemplateColumns: `repeat(${primary.length + (overflow.length ? 1 : 0)}, minmax(0, 1fr))` }}
-        className="fixed inset-x-0 bottom-0 z-20 grid border-t border-zinc-200/70 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden dark:border-ink-800 dark:bg-ink-900/95"
+        className="card-pop fixed inset-x-2 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 grid rounded-[26px] bg-white/95 p-1 backdrop-blur lg:hidden dark:bg-ink-900/95"
       >
         {primary.map(({ to, key, icon: Icon, end }) => (
           <NavLink
@@ -180,20 +180,20 @@ export function Shell() {
             onClick={() => setMoreOpen(false)}
             className={({ isActive }) =>
               clsx(
-                "relative flex flex-col items-center gap-1 py-2 text-[10px] font-semibold",
-                isActive ? "text-brand-600 dark:text-brand-300" : "text-zinc-500",
+                "relative flex min-w-0 flex-col items-center gap-0.5 rounded-2xl border-2 py-1.5 text-[10px] font-bold transition",
+                isActive ? "border-ink-950 bg-sun text-ink-950" : "border-transparent text-zinc-500",
               )
             }
           >
             <span className="relative">
               <Icon className="size-5" />
               {badge(key) > 0 && (
-                <span className="tabular absolute -top-1.5 -right-2.5 min-w-4 rounded-full bg-brand-500 px-1 text-center text-[10px] leading-4 font-bold text-white">
+                <span className="tabular absolute -top-1.5 -right-3 min-w-4 rounded-full border-[1.5px] border-ink-950 bg-coral px-1 text-center text-[10px] leading-[14px] font-extrabold text-ink-950">
                   {badge(key)}
                 </span>
               )}
             </span>
-            <span className="max-w-full truncate px-0.5">{t(`nav.${key}`)}</span>
+            <span className="max-w-full truncate">{t(`nav.${key}`)}</span>
           </NavLink>
         ))}
         {overflow.length > 0 && (
@@ -201,8 +201,8 @@ export function Shell() {
             type="button"
             onClick={() => setMoreOpen(true)}
             className={clsx(
-              "flex flex-col items-center gap-1 py-2 text-[10px] font-semibold",
-              overflowActive ? "text-brand-600 dark:text-brand-300" : "text-zinc-500",
+              "flex min-w-0 flex-col items-center gap-0.5 rounded-2xl border-2 py-1.5 text-[10px] font-bold transition",
+              overflowActive ? "border-ink-950 bg-sun text-ink-950" : "border-transparent text-zinc-500",
             )}
           >
             <MoreHorizontal className="size-5" />
@@ -214,14 +214,14 @@ export function Shell() {
       {moreOpen && (
         <div className="fixed inset-0 z-30 lg:hidden" role="dialog" aria-modal="true">
           <button type="button" aria-label={t("common.cancel")} className="absolute inset-0 bg-black/40" onClick={() => setMoreOpen(false)} />
-          <div className="absolute inset-x-0 bottom-0 rounded-t-3xl bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl dark:bg-ink-900">
+          <div className="absolute inset-x-0 bottom-0 rounded-t-[32px] border-t-2 border-[var(--line)] bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] dark:bg-ink-900">
             <div className="mb-3 flex items-center justify-between">
-              <p className="font-bold">{t("nav.more")}</p>
-              <button type="button" onClick={() => setMoreOpen(false)} className="rounded-lg p-2 text-zinc-500" aria-label={t("common.cancel")}>
+              <p className="text-lg font-extrabold">{t("nav.more")}</p>
+              <button type="button" onClick={() => setMoreOpen(false)} className="rounded-full border-2 border-[var(--line)] p-1.5" aria-label={t("common.cancel")}>
                 <X className="size-5" />
               </button>
             </div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-3">
               {overflow.map(({ to, key, icon: Icon }) => (
                 <NavLink
                   key={to}
@@ -229,10 +229,8 @@ export function Shell() {
                   onClick={() => setMoreOpen(false)}
                   className={({ isActive }) =>
                     clsx(
-                      "flex flex-col items-center gap-2 rounded-2xl px-2 py-4 text-xs font-semibold",
-                      isActive
-                        ? "bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200"
-                        : "bg-mist text-zinc-700 dark:bg-ink-800 dark:text-zinc-300",
+                      "flex flex-col items-center gap-2 rounded-2xl border-2 border-[var(--line)] px-2 py-4 text-center text-xs font-bold shadow-[2px_3px_0_var(--shade)]",
+                      isActive ? "bg-sun text-ink-950" : "bg-mist dark:bg-ink-800",
                     )
                   }
                 >
@@ -252,15 +250,15 @@ function LocaleSwitch() {
   const { i18n } = useTranslation();
   const loc = currentLocale();
   return (
-    <div className="flex rounded-lg bg-zinc-100 p-0.5 text-xs font-bold dark:bg-ink-800" data-lang={i18n.language}>
+    <div className="flex rounded-full border-2 border-[var(--line)] p-0.5 text-xs font-extrabold" data-lang={i18n.language}>
       {(["uz", "ru"] as const).map((l) => (
         <button
           key={l}
           type="button"
           onClick={() => setLocale(l)}
           className={clsx(
-            "rounded-md px-2 py-1 uppercase transition",
-            loc === l ? "bg-white shadow-sm dark:bg-ink-700" : "text-zinc-500",
+            "rounded-full px-2 py-0.5 uppercase transition",
+            loc === l ? "bg-sun text-ink-950" : "text-zinc-500",
           )}
         >
           {l}

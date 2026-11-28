@@ -50,24 +50,24 @@ export const Button = forwardRef<
 });
 
 const fieldBase =
-  "w-full rounded-2xl border-0 bg-white px-3.5 text-sm text-ink-950 ring-2 ring-ink-950/15 transition placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand-500 dark:bg-ink-900 dark:text-zinc-100 dark:ring-ink-700";
+  "w-full rounded-2xl border-2 border-ink-950/20 bg-white px-3.5 text-sm font-medium text-ink-950 transition placeholder:text-zinc-400 hover:border-ink-950/50 focus:border-ink-950 focus:shadow-[3px_4px_0_var(--color-brand-500)] focus:outline-none disabled:cursor-not-allowed disabled:bg-mist disabled:text-zinc-400 dark:border-ink-700 dark:bg-ink-900 dark:text-zinc-100 dark:hover:border-brand-400/60 dark:focus:border-brand-300 dark:disabled:bg-ink-800";
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
   function Input({ className, ...rest }, ref) {
-    return <input ref={ref} className={clsx(fieldBase, "h-10", className)} {...rest} />;
+    return <input ref={ref} className={clsx(fieldBase, "h-11", className)} {...rest} />;
   },
 );
 
 export function Select({ className, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select className={clsx(fieldBase, "h-10 pr-8", className)} {...rest} />;
+  return <select className={clsx(fieldBase, "h-11 pr-8", className)} {...rest} />;
 }
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
-    <label className="block space-y-1.5">
-      <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">{label}</span>
+    <label className="flex flex-col gap-1.5">
+      <span className="text-sm font-bold text-ink-950 dark:text-zinc-200">{label}</span>
       {children}
-      {hint && <span className="block text-xs text-zinc-500">{hint}</span>}
+      {hint && <span className="text-xs text-zinc-500">{hint}</span>}
     </label>
   );
 }
@@ -100,7 +100,7 @@ export function Badge({ tone = "gray", children }: { tone?: Tone; children: Reac
   return (
     <span
       className={clsx(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap",
+        "tz-badge inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap",
         tones[tone],
       )}
     >
@@ -131,8 +131,12 @@ export function Spinner({ className }: { className?: string }) {
 export function Empty({ icon, title, children }: { icon?: ReactNode; title: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-2 px-6 py-16 text-center">
-      {icon && <div className="mb-1 text-zinc-300 dark:text-ink-700">{icon}</div>}
-      <p className="font-semibold text-zinc-700 dark:text-zinc-300">{title}</p>
+      {icon && (
+        <div className="mb-2 flex size-20 -rotate-6 items-center justify-center rounded-3xl border-2 border-ink-950 bg-sun text-ink-950 shadow-[4px_5px_0_var(--shade)]">
+          {icon}
+        </div>
+      )}
+      <p className="text-lg font-extrabold">{title}</p>
       {children && <div className="text-sm text-zinc-500">{children}</div>}
     </div>
   );

@@ -6,6 +6,7 @@ import type { Order, OrderStatus, Page } from "../../shared/types";
 import { Badge, Button, Card, Empty, Spinner, statusTone } from "../../shared/ui";
 import { useMe } from "../App";
 import { CheckInCard } from "../components/CheckInCard";
+import { PageHeader, StatTile } from "../components/kit";
 import { api } from "../session";
 
 /** Yandex Xaritalar havolasi: koordinata bo'lsa — nuqta, bo'lmasa — manzil bo'yicha qidiruv. */
@@ -51,22 +52,13 @@ export function Deliveries() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-bold tracking-tight">{t("deliveries.title")}</h1>
+      <PageHeader title={t("deliveries.title")} />
       <CheckInCard />
 
       <div className="grid grid-cols-3 gap-3">
-        <Card className="p-4">
-          <p className="text-xs font-semibold text-zinc-500">{t("deliveries.active")}</p>
-          <p className="tabular mt-1 text-2xl font-bold">{active.data?.total ?? "—"}</p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs font-semibold text-zinc-500">{t("deliveries.deliveredToday")}</p>
-          <p className="tabular mt-1 text-2xl font-bold">{deliveredToday.length}</p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs font-semibold text-zinc-500">{t("deliveries.cashToday")}</p>
-          <p className="tabular mt-1 text-lg font-bold sm:text-2xl">{money(cashToday)}</p>
-        </Card>
+        <StatTile accent="sun" label={t("deliveries.active")} value={active.data?.total ?? "—"} />
+        <StatTile accent="mint" label={t("deliveries.deliveredToday")} value={deliveredToday.length} />
+        <StatTile accent="aqua" label={t("deliveries.cashToday")} value={<span className="text-base sm:text-2xl">{money(cashToday)}</span>} />
       </div>
 
       {active.isLoading ? (
@@ -78,22 +70,22 @@ export function Deliveries() {
           </Empty>
         </Card>
       ) : (
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
           {active.data.items.map((o) => {
             const busy = (setStatus.isPending && setStatus.variables?.id === o.id) || (markPaid.isPending && markPaid.variables === o.id);
             const cashDue = o.payment_method === "cash" && o.payment_status !== "paid";
             return (
               <Card key={o.id} className="overflow-hidden">
-                <div className="flex items-center justify-between gap-2 border-b border-zinc-100 px-4 py-3 dark:border-ink-800">
+                <div className="flex items-center justify-between gap-2 rule-b px-4 py-3">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold">#{o.number}</span>
+                    <span className="text-lg font-extrabold">#{o.number}</span>
                     <Badge tone={statusTone[o.status]}>{t(`status.${o.status}`)}</Badge>
                   </div>
                   <span className="text-xs text-zinc-500">{dateTime(o.created_at)}</span>
                 </div>
 
                 <div className="space-y-2.5 px-4 py-3 text-sm">
-                  <p className="font-semibold">{o.contact_name}</p>
+                  <p className="text-base font-extrabold">{o.contact_name}</p>
                   <p className="flex gap-2">
                     <MapPin className="mt-0.5 size-4 shrink-0 text-zinc-400" /> {o.address}
                   </p>
@@ -105,15 +97,15 @@ export function Deliveries() {
                   <p className="line-clamp-3 text-zinc-600 dark:text-zinc-400">
                     {o.items.map((i) => `${i.name} × ${Number(i.qty)}`).join(", ")}
                   </p>
-                  <div className="flex items-center justify-between pt-1">
-                    <span className="tabular text-lg font-bold">{money(o.total)}</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <span className="tabular text-xl font-extrabold whitespace-nowrap">{money(o.total)}</span>
                     <Badge tone={cashDue ? "amber" : statusTone[o.payment_status]}>
                       {t(`payment.${o.payment_method}`)} · {t(`payment.${o.payment_status}`)}
                     </Badge>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 px-4 pb-3">
+                <div className="grid grid-cols-2 gap-3 px-4 pt-1 pb-4">
                   <a href={`tel:${o.contact_phone}`}>
                     <Button variant="secondary" className="w-full">
                       <Phone className="size-4" /> {t("deliveries.call")}

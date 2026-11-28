@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { Eye, EyeOff, ImagePlus, Loader2, Package, Plus, Search, X } from "lucide-react";
+import { Eye, EyeOff, ImagePlus, Loader2, Package, Plus, X } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
@@ -9,6 +9,7 @@ import { pick } from "../../shared/i18n";
 import type { Category, Page, Product } from "../../shared/types";
 import { Button, Card, Empty, Field, Input, Select, Spinner } from "../../shared/ui";
 import { AiTranslate } from "../components/AiTranslate";
+import { CheckPill, PageHeader, SearchInput } from "../components/kit";
 import { api } from "../session";
 
 export function Products() {
@@ -54,21 +55,14 @@ export function Products() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">{t("products.title")}</h1>
-          {products.data && <p className="text-sm text-zinc-500">{t("products.count", { n: products.data.total })}</p>}
-        </div>
+      <PageHeader title={t("products.title")} subtitle={products.data && t("products.count", { n: products.data.total })}>
         <Button onClick={() => setCreating(true)}>
           <Plus className="size-4" /> {t("products.new")}
         </Button>
-      </div>
+      </PageHeader>
 
-      <div className="flex flex-wrap gap-2">
-        <div className="relative min-w-0 flex-1 sm:max-w-xs">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400" />
-          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("common.search")} className="pl-9" />
-        </div>
+      <div className="flex flex-wrap gap-3">
+        <SearchInput value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("common.search")} className="min-w-0 flex-1 basis-56 sm:max-w-xs" />
         <div className="w-full sm:w-56">
           <Select value={categoryId} onChange={(e) => setParam("category", e.target.value || null)}>
             <option value="">{t("common.all")}</option>
@@ -79,15 +73,9 @@ export function Products() {
             ))}
           </Select>
         </div>
-        <label className="flex h-10 items-center gap-2 rounded-xl bg-white px-3 text-sm font-medium ring-1 ring-zinc-200 dark:bg-ink-900 dark:ring-ink-700">
-          <input
-            type="checkbox"
-            checked={noPrice}
-            onChange={(e) => setParam("no_price", e.target.checked ? "1" : null)}
-            className="accent-brand-500"
-          />
+        <CheckPill checked={noPrice} onChange={(v) => setParam("no_price", v ? "1" : null)}>
           {t("products.onlyNoPrice")}
-        </label>
+        </CheckPill>
       </div>
 
       <AiTranslate />
@@ -103,46 +91,53 @@ export function Products() {
           <Empty icon={<Package className="size-10" />} title={t("common.empty")} />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-zinc-50 text-left text-xs font-semibold text-zinc-500 dark:bg-ink-800/50">
+            <table className="w-full table-fixed text-sm md:table-auto">
+              <thead className="rule-b bg-mist text-left text-xs font-extrabold text-ink-950 dark:bg-ink-800 dark:text-zinc-300">
                 <tr>
-                  <th className="px-4 py-3">{t("products.name")}</th>
+                  <th className="px-3 py-3 sm:px-4">{t("products.name")}</th>
                   <th className="hidden px-4 py-3 md:table-cell">{t("products.category")}</th>
-                  <th className="px-4 py-3 text-right">{t("products.stock")}</th>
-                  <th className="w-40 px-4 py-3 text-right">{t("products.price")}</th>
-                  <th className="w-14 px-4 py-3 text-center">{t("products.inShop")}</th>
+                  <th className="hidden w-28 px-4 py-3 text-right sm:table-cell">{t("products.stock")}</th>
+                  <th className="w-24 px-2 py-3 text-right sm:w-40 sm:px-4">{t("products.price")}</th>
+                  <th className="w-12 px-2 py-3 text-center sm:w-14 sm:px-4">
+                    <span className="sr-only sm:not-sr-only">{t("products.inShop")}</span>
+                  </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100 dark:divide-ink-800">
+              <tbody className="rows">
                 {products.data.items.map((p) => (
-                  <tr key={p.id} className={clsx(!p.show_in_shop && "opacity-55")}>
-                    <td className="px-4 py-2.5">
-                      <div className="flex items-center gap-3">
+                  <tr key={p.id} className={clsx("transition hover:bg-mist/70 dark:hover:bg-ink-800/50", !p.show_in_shop && "opacity-55")}>
+                    <td className="px-3 py-2.5 sm:px-4">
+                      <div className="flex items-center gap-2 sm:gap-3">
                         <ProductImage product={p} />
                         <div className="min-w-0">
-                          <p className="font-medium">{pick(p)}</p>
+                          <p className="font-bold break-words">{pick(p)}</p>
                           {p.barcode && <p className="tabular text-xs text-zinc-400">{p.barcode}</p>}
+                          {p.stock !== null && (
+                            <p className={clsx("tabular text-xs sm:hidden", Number(p.stock) < 0 ? "font-bold text-red-600" : "text-zinc-500")}>
+                              {qty(p.stock, p.unit)}
+                            </p>
+                          )}
                         </div>
                       </div>
                     </td>
                     <td className="hidden px-4 py-2.5 text-zinc-500 md:table-cell">{catName(p.category_id)}</td>
                     <td
                       className={clsx(
-                        "tabular px-4 py-2.5 text-right whitespace-nowrap",
+                        "tabular hidden px-4 py-2.5 text-right whitespace-nowrap sm:table-cell",
                         p.stock !== null && Number(p.stock) < 0 && "font-semibold text-red-600",
                       )}
                     >
                       {p.stock === null ? "—" : qty(p.stock, p.unit)}
                     </td>
-                    <td className="px-4 py-1.5 text-right">
+                    <td className="px-1 py-1.5 text-right sm:px-4">
                       <PriceInput key={p.price} value={p.price} onSave={(price) => update.mutate({ id: p.id, price })} />
                     </td>
-                    <td className="px-4 py-2.5 text-center">
+                    <td className="px-1 py-2.5 text-center sm:px-4">
                       <button
                         type="button"
                         title={p.show_in_shop ? t("products.inShop") : t("products.hidden")}
                         onClick={() => update.mutate({ id: p.id, show_in_shop: !p.show_in_shop })}
-                        className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-ink-800"
+                        className="rounded-full border-2 border-transparent p-1.5 text-zinc-500 transition hover:border-[var(--line)] hover:bg-white dark:hover:bg-ink-800"
                       >
                         {p.show_in_shop ? <Eye className="size-4 text-brand-500" /> : <EyeOff className="size-4" />}
                       </button>
@@ -190,9 +185,9 @@ function ProductImage({ product }: { product: Product }) {
         title={t("products.uploadImage")}
         onClick={() => input.current?.click()}
         className={clsx(
-          "flex size-11 items-center justify-center overflow-hidden rounded-xl ring-1 transition",
-          error ? "ring-red-400" : "ring-zinc-200 hover:ring-brand-400 dark:ring-ink-700",
-          !product.image_url && "bg-zinc-50 text-zinc-400 dark:bg-ink-800",
+          "flex size-11 items-center justify-center overflow-hidden rounded-xl border-2 transition",
+          error ? "border-coral" : "border-ink-950/15 hover:border-[var(--line)] dark:border-ink-700",
+          !product.image_url && "bg-mist text-zinc-400 dark:bg-ink-800",
         )}
       >
         {upload.isPending ? (
@@ -245,8 +240,8 @@ function PriceInput({ value, onSave }: { value: number; onSave: (v: number) => v
       onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
       title={value ? money(value) : undefined}
       className={clsx(
-        "tabular h-9 w-full rounded-lg bg-transparent px-2 text-right font-semibold ring-1 ring-transparent transition hover:ring-zinc-200 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none dark:hover:ring-ink-700 dark:focus:bg-ink-900",
-        !value && "ring-amber-300 placeholder:text-amber-500 dark:ring-amber-800",
+        "tabular h-10 w-20 rounded-xl sm:w-full border-2 border-transparent bg-transparent px-2 text-right font-extrabold transition hover:border-ink-950/20 focus:border-ink-950 focus:bg-white focus:shadow-[2px_3px_0_var(--color-brand-500)] focus:outline-none dark:hover:border-ink-700 dark:focus:border-brand-300 dark:focus:bg-ink-900",
+        !value && "border-sun! bg-sun/15 placeholder:text-amber-600",
       )}
     />
   );
