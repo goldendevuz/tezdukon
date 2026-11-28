@@ -56,13 +56,14 @@ Raqobatchi tahlilidan olingan g'oyalar, tartib — ustuvorlik bo'yicha.
 6. [ ] Chegirma va promokod
 7. [ ] Botdan xabar tarqatish (roziligi bor mijozlarga, bekor qilish imkoniyati bilan) va tashlab ketilgan savat eslatmasi
 8. [ ] Egasiga kechki hisobot va sotilmayotgan tovarlar ro'yxati
+9. [ ] Analitika sahifasi: aylanma va buyurtmalar grafigi (7 / 30 / 90 kun, oldingi davr bilan solishtirish), o'rtacha chek, savdo voronkasi (ko'rish → savat → xarid), mahsulot bo'yicha ko'rsatkichlar, eksport
+10. [ ] Veb-vitrina: har do'konga brauzerda ochiladigan ochiq sayt (`<slug>.tezdukon.uz`, SEO, qidiruv, savat, buyurtma), wildcard DNS va TLS
 
 Chegaralar: marketpleys va ijtimoiy tarmoqlar hozircha ulanmaydi. CRM / hisob tizimlari (SalesDoc tayyor; 1C, Billz, MoySklad, amoCRM, Bitrix) faqat mijoz ehtiyojiga qarab qo'shiladi.
 
 ## v1.0 — SaaS (startup)
 - [ ] Tarif rejalar, bepul sinov, obuna to'lovi («Biznes» 199 000 so'm, 30 kun sinov, yillik 2 oy bepul; inPAY orqali to'lov panelda va botda tayyor; 2026-11-28 da yoqildi, haqiqiy to'lov hali sinalmagan; muddat tugasa hozircha faqat ogohlantiriladi)
 - [x] AI: mahsulot nomlari tarjimasi va tavsifi (panel → Mahsulotlar, tasdiqlash bilan)
-- [ ] Subdomenlar: `<slug>.tezdukon.uz` — ochiq veb-vitrina (SEO), wildcard DNS va TLS
 - [ ] Menyu (kafe/restoran) va bron rejimlari
 - [ ] Mobil ilovalar (Capacitor yoki Tauri mobile) — React kodi qayta ishlatiladi; Windows ilova alohida bo'limda
 - [ ] Soliq: fiskal chek / ESF integratsiyasi
