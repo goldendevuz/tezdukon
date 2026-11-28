@@ -45,12 +45,23 @@
 - [ ] Qaytarishni alohida manfiy chek sifatida yozish (asl chek o'zgarmaydi), kassa smenasi
 - [ ] 80 mm termal chek
 
+## Keyingi bosqich — sotuv va o'sish (2026-11-28 da tasdiqlangan)
+Raqobatchi tahlilidan olingan g'oyalar, tartib — ustuvorlik bo'yicha.
+
+1. [ ] O'zi ro'yxatdan o'tish: telefon raqam bilan do'kon yaratish, bot tokenini ulash (5 daqiqa)
+2. [ ] Xaridor uchun onlayn to'lov (Click, Payme): karta chekini qo'lda tekshirishni kamaytirish
+3. [ ] AI sotuvchi: buyurtma qoralamasi, to'lov havolasi, operatorga o'tkazish, panelda suhbatlar (1-bosqich — katalog bo'yicha javob — tayyor, standart o'chiq)
+4. [ ] Excel'dan oson import va «mahsulotlarni o'zimiz ko'chirib beramiz» xizmati
+5. [ ] Panelda «Mijozlar» bo'limi: xaridlar tarixi va segmentlar (yangi, doimiy, yo'qolayotgan)
+6. [ ] Chegirma va promokod
+7. [ ] Botdan xabar tarqatish (roziligi bor mijozlarga, bekor qilish imkoniyati bilan) va tashlab ketilgan savat eslatmasi
+8. [ ] Egasiga kechki hisobot va sotilmayotgan tovarlar ro'yxati
+
+Chegaralar: marketpleys va ijtimoiy tarmoqlar hozircha ulanmaydi. CRM / hisob tizimlari (SalesDoc tayyor; 1C, Billz, MoySklad, amoCRM, Bitrix) faqat mijoz ehtiyojiga qarab qo'shiladi.
+
 ## v1.0 — SaaS (startup)
-- [ ] O'z-o'zidan ro'yxatdan o'tish: @tezdukon_bot → tenant yaratish → bot tokenini ulash (5 daqiqa)
 - [ ] Tarif rejalar, bepul sinov, obuna to'lovi («Biznes» 199 000 so'm, 30 kun sinov, yillik 2 oy bepul; inPAY orqali to'lov panelda va botda tayyor; inPAY kassasi tasdig'i va kalit kutilmoqda; muddat tugasa hozircha faqat ogohlantiriladi)
-- [ ] Click / Payme / Uzum onlayn to'lov
 - [x] AI: mahsulot nomlari tarjimasi va tavsifi (panel → Mahsulotlar, tasdiqlash bilan)
-- [ ] AI sotuvchi: botda katalog bo'yicha javob (1-bosqich tayyor, standart o'chiq); buyurtma qoralamasi, operatorga o'tkazish va panelda boshqarish keyingi bosqichda
 - [ ] Subdomenlar: `<slug>.tezdukon.uz` — ochiq veb-vitrina (SEO), wildcard DNS va TLS
 - [ ] Menyu (kafe/restoran) va bron rejimlari
 - [ ] Mobil ilovalar (Capacitor yoki Tauri mobile) — React kodi qayta ishlatiladi; Windows ilova alohida bo'limda
