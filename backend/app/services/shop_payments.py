@@ -9,9 +9,10 @@ Buyurtma faqat inPAY'dan so'ralgan holat va summa mos kelganda «to'langan» bo'
 """
 
 import logging
+from datetime import UTC, datetime
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -83,6 +84,16 @@ def _apply(order: Order, data: dict) -> str | None:
     return PAID_CANCELLED if order.status == OrderStatus.CANCELLED else PAID
 
 
+async def _start_grace(session: AsyncSession, order: Order) -> None:
+    """Tezdukon kassasiga birinchi to'lov muddat hisobini boshlaydi."""
+    if order.payment_status == PaymentStatus.PAID and order.payment_account == PLATFORM:
+        await session.execute(
+            update(Tenant)
+            .where(Tenant.id == order.tenant_id, Tenant.platform_since.is_(None))
+            .values(platform_since=datetime.now(UTC))
+        )
+
+
 async def sync(session: AsyncSession, tenant: Tenant, order_id: UUID) -> str | None:
     order = await _locked(session, order_id)
     key = key_for(tenant, order.payment_account)
@@ -91,6 +102,8 @@ async def sync(session: AsyncSession, tenant: Tenant, order_id: UUID) -> str | N
         return None
     data = await inpay.request("GET", f"/payments/{order.payment_provider_id}", key=key)
     result = _apply(order, data)
+    if result:
+        await _start_grace(session, order)
     await session.commit()
     return result
 
@@ -113,6 +126,7 @@ async def checkout(session: AsyncSession, tenant: Tenant, order_id: UUID) -> tup
     if order.payment_provider_id and old_key:
         data = await inpay.request("GET", f"/payments/{order.payment_provider_id}", key=old_key)
         if result := _apply(order, data):
+            await _start_grace(session, order)
             await session.commit()
             return None, result
         if data.get("status") not in ("canceled", "failed"):

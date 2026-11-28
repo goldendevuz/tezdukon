@@ -63,6 +63,7 @@ class TenantOut(ORM):
     #: Tezdukon kassasi orqali qabul qilish mumkinmi va komissiya foizi
     platform_available: bool
     platform_fee_percent: float
+    platform_until: datetime | None
 
 
 class TenantUpdate(BaseModel):

@@ -384,9 +384,12 @@ const uz = {
     status: { pending: "To'lanmagan", paid: "To'langan", failed: "O'tmadi", canceled: "Bekor qilingan" },
   },
   settings: {
+    graceLeft: "Tezdukon kassasi orqali onlayn to'lov yana {{n}} kun ({{date}} gacha) ishlaydi.",
+    graceOver: "Tezdukon kassasi muddati {{date}} da tugadi, onlayn to'lov o'chiq.",
+    graceConnect: "O'z kassangizni ulang",
     onlinePlatformOn: "Tezdukon kassasi orqali ishlayapti",
     platformEnable: "Tezdukon kassasi orqali qabul qilish",
-    platformHint: "O'z kassangiz bo'lmasa darhol ishlaydi: pul Tezdukon kassasiga tushadi, {{fee}}% komissiya ushlanib, qolgani sizga o'tkazib beriladi.",
+    platformHint: "O'z kassangiz bo'lmasa darhol ishlaydi (birinchi to'lovdan boshlab 10 kun): pul Tezdukon kassasiga tushadi, {{fee}}% komissiya ushlanib, qolgani sizga o'tkazib beriladi.",
     payoutDue: "Sizga o'tkazilishi kerak: {{sum}} ({{n}} buyurtma)",
     web: "Veb-vitrina",
     webHint: "Do'koningiz brauzerda ham ochiladi, xaridor Telegramsiz buyurtma beradi.",

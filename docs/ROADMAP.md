@@ -53,7 +53,7 @@ Raqobatchi tahlilidan olingan g'oyalar, tartib — ustuvorlik bo'yicha.
 - [ ] SEO: qidiruv tizimlari uchun indekslanadigan mahsulot sahifalari va sitemap
 - [x] `<slug>.tezdukon.uz` subdomenlari (nginx tayyor; Cloudflare wildcard)
 - [x] O'z kassasi yo'q do'kon uchun Tezdukon kassasi (egasi yoqadi; `app.cli payouts` / `payout`)
-- [ ] Keyinchalik: Tezdukon kassasi faqat boshlang'ich qulaylik — muddat o'tgach o'z kassasini ulamagan do'konda onlayn to'lov nofaol bo'ladi (muddat va ogohlantirish kelishiladi; yig'ilgan pul o'tkazib berilishi shart)
+- [x] Tezdukon kassasi vaqtinchalik: birinchi to'lovdan 10 kun, 3 va 1 kun qolganda ogohlantirish, keyin o'z kassasi ulanmagan do'konda onlayn to'lov o'chadi (yig'ilgan pul o'tkazib berilishi shart)
 
 1. [x] O'zi ro'yxatdan o'tish (/panel/register) va moderatsiya: tasdiqlash / sabab bilan rad etish / bloklash (platforma botida yoki `app.cli moderate`). [ ] Telefonni bot orqali tasdiqlash
 2. [x] Xaridor uchun onlayn to'lov: har do'kon o'z inPAY kassasini ulaydi (Sozlamalar), to'lov avtomatik tasdiqlanadi; haqiqiy to'lov hali sinalmagan. To'g'ridan-to'g'ri Click/Payme — YaTT ochilgach

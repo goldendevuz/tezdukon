@@ -24,7 +24,7 @@ from app.models import (
     Tenant,
     User,
 )
-from app.services import inpay, shop_payments
+from app.services import inpay, platform_grace, shop_payments
 from app.services.hr import tz_of
 
 log = logging.getLogger(__name__)
@@ -117,6 +117,9 @@ async def online_payment(order_id: UUID, result: str) -> None:
             except TelegramAPIError:
                 log.exception("payment notify failed order=%s", order.id)
         customer = await session.get(Customer, order.customer_id) if order.customer_id else None
+        if order.payment_account == "platform":
+            # Birinchi to'lovdan keyin muddat haqida darhol ogohlantiriladi
+            await platform_grace.warn_due()
         if result == "paid" and customer and customer.telegram_id:
             try:
                 await bot.send_message(

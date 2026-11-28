@@ -44,6 +44,8 @@ class Settings(BaseSettings):
     # «Biznes» tarifi — saytdagi narx bilan bir xil (frontend/tools/landing.mjs)
     #: Tezdukon kassasi orqali qabul qilingan do'kon to'lovidan ushlanadigan foiz (inPAY komissiyasi)
     platform_fee_percent: float = 6.0
+    #: Tezdukon kassasidan birinchi to'lovdan keyin necha kun foydalanish mumkin
+    platform_grace_days: int = 10
     subscription_price: int = 199_000
     subscription_trial_days: int = 30
     # Loyihani qo'llab-quvvatlash havolasi (bo'sh bo'lsa tugma ko'rinmaydi)

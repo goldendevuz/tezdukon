@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -7,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from app.api import ai, auth, billing, catalog, hr, inventory, orders, shop, tasks, telegram, users
 from app.bot import runtime
 from app.core.config import get_settings
+from app.services import platform_grace
 from app.services.media import media_root
 
 
@@ -16,7 +18,10 @@ async def lifespan(_: FastAPI):
     if s.env != "dev" and (s.secret_key == "change-me" or len(s.secret_key) < 32):
         raise RuntimeError("SECRET_KEY production uchun kamida 32 belgili tasodifiy qator bo'lishi kerak")
     runtime.setup()
+    # Muddatli ogohlantirishlar (soatiga bir tekshiruv)
+    grace = asyncio.create_task(platform_grace.run())
     yield
+    grace.cancel()
     await runtime.close_all()
 
 

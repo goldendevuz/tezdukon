@@ -24,6 +24,7 @@ export interface Tenant {
   platform_payments: boolean;
   platform_available: boolean;
   platform_fee_percent: number;
+  platform_until: string | null;
   delivery_fee: number;
   free_delivery_km: number | null;
   delivery_note_uz: string | null;

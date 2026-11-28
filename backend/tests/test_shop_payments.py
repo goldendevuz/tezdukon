@@ -4,13 +4,14 @@ import hashlib
 import hmac
 import json
 import time
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
 from app.core.config import get_settings
 from app.core.db import SessionLocal
 from app.models import Product, Role, Tenant
-from app.services import inpay
+from app.services import inpay, platform_grace
 from tests.conftest import init_data, login, make_tenant, make_user
 
 KEY = "sk_live_" + "a" * 32
@@ -201,3 +202,48 @@ async def test_platform_kassa_needs_owner_consent_and_tracks_debt(client, owner,
     await make_user(other, "+998907776644", [Role.OWNER])
     theirs = await login(client, "90 777 66 44")
     assert (await client.get("/api/tenant/payouts", headers=theirs)).json()["orders"] == 0
+
+
+async def test_platform_kassa_expires_after_grace_with_warnings(client, owner, provider, monkeypatch):
+    payments, _ = provider
+    tenant, headers = owner
+    monkeypatch.setattr(get_settings(), "inpay_api_key", "sk_live_" + "p" * 32)
+    monkeypatch.setattr(get_settings(), "inpay_webhook_secret", None)
+    texts: list[str] = []
+
+    async def deliver(_session, _tenant, text):
+        texts.append(text)
+
+    monkeypatch.setattr(platform_grace, "_deliver", deliver)
+    await client.patch("/api/tenant", json={"platform_payments": True}, headers=headers)
+    customer, body = await shop(client, tenant)
+    base = f"/api/shop/{tenant.slug}"
+    order = (await client.post(f"{base}/orders", json=body, headers=customer)).json()
+    await client.post(f"{base}/orders/{order['id']}/pay", headers=customer)
+
+    async def state() -> dict:
+        return (await client.get("/api/auth/me", headers=headers)).json()["tenant"]
+
+    assert (await state())["platform_until"] is None
+    payments["pay1"]["status"] = "succeeded"
+    await client.post(f"{base}/payments/webhook", json={"data": {"object": {"id": "pay1"}}})
+    until = datetime.fromisoformat((await state())["platform_until"])
+    assert timedelta(days=9, hours=23) < until - datetime.now(UTC) <= timedelta(days=10)
+
+    assert await platform_grace.warn_due() == 1
+    assert await platform_grace.warn_due() == 0
+    for left, expected in [(timedelta(days=5), 0), (timedelta(days=3), 1), (timedelta(hours=20), 1)]:
+        assert await platform_grace.warn_due(until - left) == expected
+    assert await platform_grace.warn_due(until + timedelta(seconds=1)) == 1
+    assert await platform_grace.warn_due(until + timedelta(days=2)) == 0
+    assert len(texts) == 4 and "o'chdi" in texts[-1]
+
+    async with SessionLocal() as s:
+        row = await s.get(Tenant, tenant.id)
+        row.platform_since -= timedelta(days=11)
+        await s.commit()
+    assert (await state())["online_payment"] is False
+    r = await client.post(f"{base}/orders", json=body, headers=customer)
+    assert r.status_code == 422
+    # O'z kassasi ulansa onlayn to'lov qaytadi
+    assert (await connect(client, headers)).json()["online_payment"] is True

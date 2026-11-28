@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from enum import StrEnum
 
@@ -51,6 +51,10 @@ class Tenant(IdMixin, TimestampMixin, Base):
     #: O'z kaliti bo'lmasa, egasi roziligi bilan Tezdukon kassasi orqali qabul qilish
     platform_payments: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
+    #: Tezdukon kassasiga birinchi to'lov vaqti va oxirgi yuborilgan ogohlantirish (qolgan kun)
+    platform_since: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    platform_warned: Mapped[int | None] = mapped_column(Integer)
+
     delivery_fee: Mapped[int] = mapped_column(BigInteger, default=0)
     #: Shu masofagacha yetkazish bepul; uzoqroqqa narx kelishiladi. Bo'sh — masofa cheklovi yo'q
     free_delivery_km: Mapped[int | None] = mapped_column(Integer)
@@ -75,7 +79,16 @@ class Tenant(IdMixin, TimestampMixin, Base):
 
     @property
     def platform_available(self) -> bool:
+        if self.platform_until and self.platform_until <= datetime.now(UTC):
+            return False
         return bool(get_settings().inpay_api_key) and self.approved
+
+    @property
+    def platform_until(self) -> datetime | None:
+        """Tezdukon kassasi shu vaqtgacha; hali to'lov bo'lmagan bo'lsa — cheklanmagan."""
+        if self.platform_since is None:
+            return None
+        return self.platform_since + timedelta(days=get_settings().platform_grace_days)
 
     @property
     def platform_fee_percent(self) -> float:
