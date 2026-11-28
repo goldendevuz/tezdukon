@@ -1,6 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://tezdukon.uz/</loc></url>
+  <url><loc>https://tezdukon.uz/features/</loc></url>
+  <url><loc>https://tezdukon.uz/pricing/</loc></url>
+  <url><loc>https://tezdukon.uz/about/</loc></url>
+  <url><loc>https://tezdukon.uz/contact/</loc></url>
+  <url><loc>https://tezdukon.uz/privacy/</loc></url>
+  <url><loc>https://tezdukon.uz/terms/</loc></url>
   <url><loc>https://tezdukon.uz/ru/</loc></url>
+  <url><loc>https://tezdukon.uz/ru/features/</loc></url>
+  <url><loc>https://tezdukon.uz/ru/pricing/</loc></url>
+  <url><loc>https://tezdukon.uz/ru/about/</loc></url>
+  <url><loc>https://tezdukon.uz/ru/contact/</loc></url>
+  <url><loc>https://tezdukon.uz/ru/privacy/</loc></url>
+  <url><loc>https://tezdukon.uz/ru/terms/</loc></url>
   <url><loc>https://tezdukon.uz/en/</loc></url>
+  <url><loc>https://tezdukon.uz/en/features/</loc></url>
+  <url><loc>https://tezdukon.uz/en/pricing/</loc></url>
+  <url><loc>https://tezdukon.uz/en/about/</loc></url>
+  <url><loc>https://tezdukon.uz/en/contact/</loc></url>
+  <url><loc>https://tezdukon.uz/en/privacy/</loc></url>
+  <url><loc>https://tezdukon.uz/en/terms/</loc></url>
 </urlset>

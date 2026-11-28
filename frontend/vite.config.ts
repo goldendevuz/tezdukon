@@ -4,6 +4,8 @@ import { resolve } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
+// @ts-expect-error — generator oddiy JavaScript
+import { PAGES } from "./tools/pages.mjs";
 
 /** Dev server: /panel/... va /app/... chuqur havolalari tegishli SPA'ga tushsin (productionda buni nginx qiladi). */
 function spaFallback(): Plugin {
@@ -66,15 +68,23 @@ function panelServiceWorker(): Plugin {
   };
 }
 
+/** Sayt sahifalari (`tools/landing.mjs` yaratadi): bosh sahifa, ichki sahifalar va 404 — har tilda. */
+function sitePages(): Record<string, string> {
+  const files = ["", "ru/", "en/"].flatMap((lang) => [
+    `${lang}index.html`,
+    `${lang}404.html`,
+    ...Object.keys(PAGES).map((slug) => `${lang}${slug}/index.html`),
+  ]);
+  return Object.fromEntries(files.map((f) => [f.replace(/\W+/g, "_"), resolve(import.meta.dirname, f)]));
+}
+
 // Bitta loyiha — uch sahifa: landing (/), xodimlar paneli (/panel), Telegram Mini App (/app)
 export default defineConfig({
   plugins: [react(), tailwindcss(), spaFallback(), panelServiceWorker()],
   build: {
     rollupOptions: {
       input: {
-        landing: resolve(import.meta.dirname, "index.html"),
-        landingRu: resolve(import.meta.dirname, "ru/index.html"),
-        landingEn: resolve(import.meta.dirname, "en/index.html"),
+        ...sitePages(),
         panel: resolve(import.meta.dirname, "panel/index.html"),
         app: resolve(import.meta.dirname, "app/index.html"),
       },

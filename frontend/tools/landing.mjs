@@ -1,7 +1,8 @@
 // Landing sahifalarini (uz, ru, en) bitta shablondan yaratadi: `npm run landing`.
 // Natija (index.html, ru/index.html, en/index.html) repoga commit qilinadi.
 // Qoida: faqat hozir ishlaydigan imkoniyatlar va'da qilinadi.
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { NOT_FOUND, PAGES } from "./pages.mjs";
 
 const SITE = "https://tezdukon.uz";
 const SUPPORT = "https://t.me/TezdukonSupport";
@@ -130,25 +131,41 @@ const ICONS = ["🛒", "📦", "🛵", "👥", "🌍", "💳"];
 const GOODS = [["🧀", 32000, "sun"], ["🌭", 45000, "coral"], ["🥛", 14000, "ocean"], ["🥣", 18000, "mint"]];
 const money = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, " ");
 
-function page(lang) {
+const NAV = ["features", "pricing", "about", "contact"];
+const FOOT = [...NAV, "privacy", "terms"];
+const href = (lang, slug) => (slug ? `${PATHS[lang]}${slug}/` : PATHS[lang]);
+
+/** Hamma sahifaga umumiy qobiq. `slug` null bo'lsa — 404 (indekslanmaydi). */
+function shell(lang, { slug, title, desc, main, ld }) {
   const t = T[lang];
-  const url = SITE + PATHS[lang];
-  const alternates = Object.entries(PATHS).map(([l, p]) => `<link rel="alternate" hreflang="${l}" href="${SITE}${p}" />`).join("\n    ");
-  const ld = { "@context": "https://schema.org", "@graph": [
-    { "@type": "Organization", name: "Tezdukon", url: `${SITE}/`, logo: `${SITE}/icon-512.png`, sameAs: ["https://t.me/tezdukon"] },
-    { "@type": "SoftwareApplication", name: "Tezdukon", applicationCategory: "BusinessApplication", operatingSystem: "Telegram, Web", description: t.desc, offers: { "@type": "Offer", price: "0", priceCurrency: "UZS" } },
-  ] };
+  const url = slug === null ? null : SITE + href(lang, slug);
+  const seo = url
+    ? `<meta name="description" content="${desc}" />
+    <link rel="canonical" href="${url}" />
+    ${Object.keys(PATHS).map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${href(l, slug)}" />`).join("\n    ")}
+    <link rel="alternate" hreflang="x-default" href="${SITE}${href("en", slug)}" />`
+    : `<meta name="robots" content="noindex" />`;
+  const social = url
+    ? `<meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tezdukon" />
+    <meta property="og:locale" content="${OG[lang]}" />
+    <meta property="og:url" content="${url}" />
+    <meta property="og:title" content="${title}" />
+    <meta property="og:description" content="${desc}" />
+    <meta property="og:image" content="${SITE}/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />`
+    : "";
+  const link = (s, cls = "") => `<a${cls} href="${href(lang, s)}"${s === slug ? ' aria-current="page"' : ""}>${PAGES[s][lang].nav}</a>`;
   return `<!doctype html>
 <!-- Avtomatik yaratilgan: tools/landing.mjs. Bu faylni qo‘lda tahrirlamang. -->
 <html lang="${lang}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>${t.title}</title>
-    <meta name="description" content="${t.desc}" />
-    <link rel="canonical" href="${url}" />
-    ${alternates}
-    <link rel="alternate" hreflang="x-default" href="${SITE}/en/" />
+    <title>${title}</title>
+    ${seo}
     <meta name="theme-color" content="#f6f4ff" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" />
@@ -156,17 +173,8 @@ function page(lang) {
     <link rel="icon" href="/logo.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Tezdukon" />
-    <meta property="og:locale" content="${OG[lang]}" />
-    <meta property="og:url" content="${url}" />
-    <meta property="og:title" content="${t.title}" />
-    <meta property="og:description" content="${t.desc}" />
-    <meta property="og:image" content="${SITE}/og.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <script type="application/ld+json">${JSON.stringify(ld)}</script>
+    ${social}
+    ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ""}
     <link rel="stylesheet" href="/src/landing/landing.css" />
     <script type="module" src="/src/landing/landing.ts"></script>
   </head>
@@ -175,15 +183,58 @@ function page(lang) {
     <header class="wrap top">
       <nav>
         <a href="${PATHS[lang]}" class="logo"><img src="/logo.svg" alt="" width="32" height="32" /> Tezdukon</a>
-        <a class="link" href="#features">${t.nav[0]}</a>
-        <a class="link" href="#how">${t.nav[1]}</a>
-        <a class="link" href="#pricing">${t.nav[2]}</a>
-        <span class="langs">${Object.entries(PATHS).map(([l, p]) => `<a href="${p}" hreflang="${l}" data-lang="${l}"${l === lang ? ' aria-current="true"' : ""}>${l.toUpperCase()}</a>`).join("")}</span>
+        <span class="links">${NAV.map((s) => link(s, ' class="link"')).join("")}</span>
+        <span class="langs">${Object.keys(PATHS).map((l) => `<a href="${href(l, slug ?? "")}" hreflang="${l}" data-lang="${l}"${l === lang ? ' aria-current="true"' : ""}>${l.toUpperCase()}</a>`).join("")}</span>
         <a class="login" href="/panel/">${t.nav[3]}</a>
       </nav>
     </header>
     <main>
-      <section class="wrap hero">
+${main}    </main>
+    <footer>
+      <div class="wrap"><span>© 2026 Tezdukon · tezdukon.uz</span><span>${FOOT.map((s) => link(s)).join(" ")} <a href="https://t.me/tezdukon">${t.channel}</a> <a href="${SUPPORT}">${t.help}</a></span></div>
+    </footer>
+  </body>
+</html>
+`;
+}
+
+const plans = (t) => `<div class="grid">${t.plans.map(([name, price, list], i) => `<article class="card plan reveal${i === 1 ? " main" : ""}">${i === 1 ? `<span class="tag">${t.popular}</span>` : ""}<h3>${name}</h3><p class="price">${price} <small>${t.month}</small></p><ul>${list.map((x) => `<li>✓ ${x}</li>`).join("")}</ul></article>`).join("")}</div>`;
+
+function subpage(lang, slug) {
+  const t = T[lang];
+  const p = PAGES[slug][lang];
+  const legal = slug === "privacy" || slug === "terms";
+  const cards = p.sections.map(([h, text]) => `<article class="card${legal ? "" : " reveal"}"><h2>${h}</h2><p>${text}</p></article>`).join("");
+  const main = `      <section class="wrap page">
+        <h1>${p.h1}</h1>
+        <p class="lead">${p.lead}</p>
+        ${slug === "pricing" ? plans(t) : ""}
+        <div class="${legal ? "prose" : "grid"}">${cards}</div>
+        <div class="banner"><p>${t.cta}</p><a class="btn alt" href="${SUPPORT}">@TezdukonSupport</a></div>
+      </section>
+`;
+  return shell(lang, { slug, title: p.title, desc: p.desc, main });
+}
+
+function notFound(lang) {
+  const p = NOT_FOUND[lang];
+  const main = `      <section class="wrap page lost">
+        <p class="code" aria-hidden="true">404</p>
+        <h1>${p.h1}</h1>
+        <p class="lead">${p.lead}</p>
+        <div class="row"><a class="btn" href="${PATHS[lang]}">${p.home}</a><a class="btn alt" href="${href(lang, "contact")}">${PAGES.contact[lang].nav}</a></div>
+      </section>
+`;
+  return shell(lang, { slug: null, title: p.title, main });
+}
+
+function page(lang) {
+  const t = T[lang];
+  const ld = { "@context": "https://schema.org", "@graph": [
+    { "@type": "Organization", name: "Tezdukon", url: `${SITE}/`, logo: `${SITE}/icon-512.png`, sameAs: ["https://t.me/tezdukon"] },
+    { "@type": "SoftwareApplication", name: "Tezdukon", applicationCategory: "BusinessApplication", operatingSystem: "Telegram, Web", description: t.desc, offers: { "@type": "Offer", price: "0", priceCurrency: "UZS" } },
+  ] };
+  const main = `      <section class="wrap hero">
         <div>
           <p class="chip">● ${t.chip}</p>
           <h1>${t.h1[0]}<mark>${t.h1[1]}</mark>${t.h1[2]}</h1>
@@ -213,16 +264,31 @@ function page(lang) {
       <section id="pricing" class="wrap">
         <h2>${t.pricesTitle}</h2>
         <p class="lead">${t.pricesLead}</p>
-        <div class="grid">${t.plans.map(([name, price, list], i) => `<article class="card plan reveal${i === 1 ? " main" : ""}">${i === 1 ? `<span class="tag">${t.popular}</span>` : ""}<h3>${name}</h3><p class="price">${price} <small>${t.month}</small></p><ul>${list.map((x) => `<li>✓ ${x}</li>`).join("")}</ul></article>`).join("")}</div>
+        ${plans(t)}
         <p class="note">${t.note}</p>
       </section>
-    </main>
-    <footer>
-      <div class="wrap"><span>© 2026 Tezdukon · tezdukon.uz</span><span><a href="https://t.me/tezdukon">${t.channel}</a> <a href="${SUPPORT}">${t.help}</a></span></div>
-    </footer>
-  </body>
-</html>
 `;
+  return shell(lang, { slug: "", title: t.title, desc: t.desc, main, ld });
 }
 
-for (const [lang, path] of Object.entries(PATHS)) writeFileSync(new URL(`..${path}index.html`, import.meta.url), page(lang));
+const out = (path, html) => {
+  const file = new URL(`..${path}`, import.meta.url);
+  mkdirSync(new URL(".", file), { recursive: true });
+  writeFileSync(file, html);
+};
+const urls = [];
+for (const lang of Object.keys(PATHS)) {
+  for (const slug of ["", ...Object.keys(PAGES)]) {
+    out(`${href(lang, slug)}index.html`, slug ? subpage(lang, slug) : page(lang));
+    urls.push(SITE + href(lang, slug));
+  }
+  out(`${PATHS[lang]}404.html`, notFound(lang));
+}
+out(
+  "/public/sitemap.xml",
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((u) => `  <url><loc>${u}</loc></url>`).join("\n")}
+</urlset>
+`,
+);

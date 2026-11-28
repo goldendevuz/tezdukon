@@ -22,7 +22,8 @@ h2 + .lead { margin: -22px 0 34px; }
 .top nav { display: flex; align-items: center; gap: 6px; background: #ffffffe0; backdrop-filter: blur(12px); border: 2.5px solid var(--ink); border-radius: 99px; padding: 8px 10px 8px 18px; box-shadow: 4px 5px 0 var(--ink); }
 .logo { display: flex; align-items: center; gap: 10px; margin-right: auto; font-size: 1.2rem; font-weight: 800; }
 .link, .login { padding: 6px 12px; border-radius: 99px; font-size: .95rem; font-weight: 700; white-space: nowrap; }
-.link:hover { background: var(--paper); }
+.links { display: flex; gap: 2px; }
+.link:hover, .link[aria-current] { background: var(--paper); }
 .login { background: var(--ink); color: #fff; }
 .langs { display: flex; border: 2.5px solid var(--ink); border-radius: 99px; padding: 2px; font-size: .75rem; font-weight: 800; }
 .langs a { padding: 2px 8px; border-radius: 99px; }
@@ -69,13 +70,26 @@ h2 + .lead { margin: -22px 0 34px; }
 .plan ul { display: grid; gap: 8px; font-size: .98rem; }
 .note { margin-top: 28px; font-size: .92rem; color: #55526e; }
 .note a { text-decoration: underline; }
+.page h1 { font-size: clamp(2rem, 4.6vw, 3.2rem); }
+.page .lead { margin-bottom: 34px; }
+.page .grid + .grid { margin-top: 44px; }
+.page .card h2 { font-size: 1.25rem; margin: 0 0 8px; }
+.page .card a, .prose a { text-decoration: underline; font-weight: 700; }
+.prose { display: grid; gap: 22px; max-width: 760px; }
+.prose .card:hover { transform: none; }
+.lost { min-height: 62vh; text-align: center; }
+.lost .lead { margin-inline: auto; }
+.lost .row { justify-content: center; }
+.code { font-size: clamp(6rem, 22vw, 13rem); font-weight: 800; line-height: 1; color: var(--violet); text-shadow: 7px 8px 0 var(--ink); }
 footer { border-top: 2.5px solid var(--ink); background: #fff; font-size: .92rem; }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; padding-block: 28px; }
 footer a { margin-right: 14px; text-decoration: underline; }
 
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; }
-  .link { display: none; }
+  .top nav { flex-wrap: wrap; border-radius: 28px; }
+  .links { order: 1; width: 100%; overflow-x: auto; }
+  .link { font-size: .85rem; padding: 4px 9px; }
   .float { font-size: .72rem; }
   .f1, .f3 { left: 0; }
 }
