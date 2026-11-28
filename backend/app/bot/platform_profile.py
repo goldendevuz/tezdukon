@@ -17,6 +17,7 @@ PROFILE = {
             "✅ O‘zbek va rus tillarida\n"
             "✅ Do‘kon egasi va xodimlar uchun kabinet shu botda\n\n"
             "Boshlash uchun /start bosing."
+            "\n\nAsoschi: Abdulmajid Yunusov"
         ),
         "commands": [("start", "Boshlash"), ("help", "Yordam")],
     },
@@ -30,6 +31,7 @@ PROFILE = {
             "✅ На узбекском и русском\n"
             "✅ Кабинет владельца и сотрудников — в этом боте\n\n"
             "Нажмите /start, чтобы начать."
+            "\n\nОснователь: Abdulmajid Yunusov"
         ),
         "commands": [("start", "Начать"), ("help", "Помощь")],
     },
