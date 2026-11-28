@@ -27,6 +27,7 @@ export function Settings() {
     min_order_total: String(tenant.min_order_total),
     work_days_per_month: String(tenant.work_days_per_month),
     allow_negative_stock: tenant.allow_negative_stock,
+    web_store_enabled: tenant.web_store_enabled,
   });
 
   const save = useMutation({
@@ -133,6 +134,18 @@ export function Settings() {
               <Input value={form.payment_card_holder} onChange={set("payment_card_holder")} />
             </Field>
           </div>
+        </Card>
+        <Card className="space-y-3 p-5">
+          <h2 className="text-lg font-extrabold tracking-tight">{t("settings.web")}</h2>
+          <p className="text-sm font-medium text-zinc-500">{t("settings.webHint")}</p>
+          <CheckPill checked={form.web_store_enabled} onChange={(v) => setForm({ ...form, web_store_enabled: v })}>
+            {t("settings.webEnable")}
+          </CheckPill>
+          {tenant.web_store_enabled && (
+            <a className="block text-sm font-bold break-all underline" href={tenant.web_url} target="_blank" rel="noreferrer">
+              {tenant.web_url}
+            </a>
+          )}
         </Card>
       </fieldset>
 

@@ -8,22 +8,24 @@ Boshqaruv buyruqlari:
     uv run python -m app.cli setup-platform-bot                  # @tezdukon_bot profili (uz/ru)
     uv run python -m app.cli ai-seller <slug> on|off             # AI sotuvchi (standart: o'chiq)
     uv run python -m app.cli extend <slug> --days 30             # obunani qo'lda uzaytirish
+    uv run python -m app.cli payouts                             # do'konlarga qarz (Tezdukon kassasi)
+    uv run python -m app.cli payout <slug>                       # o'tkazib berilganini belgilash
 """
 
 import argparse
 import asyncio
 import secrets
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 
 from aiogram.types import MenuButtonWebApp, WebAppInfo
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from app.bot import platform, runtime
 from app.core.config import get_settings
 from app.core.db import SessionLocal
 from app.core.security import hash_password, normalize_phone
-from app.models import Role, Tenant, User
-from app.services import ai, billing
+from app.models import Order, Role, Tenant, User
+from app.services import ai, billing, shop_payments
 from app.services.catalog_import import import_csv
 
 
@@ -111,6 +113,32 @@ async def extend(a) -> None:
         print(f"{tenant.slug}: obuna {tenant.paid_until:%d.%m.%Y} gacha")
 
 
+async def payouts(_a) -> None:
+    async with SessionLocal() as session:
+        for tenant in await session.scalars(select(Tenant).order_by(Tenant.slug)):
+            count, total, fee = await shop_payments.owed(session, tenant.id)
+            if count:
+                due = total - fee
+                print(f"{tenant.slug}: {count} buyurtma, {total} - komissiya {fee} = {due} so'm")
+
+
+async def payout(a) -> None:
+    async with SessionLocal() as session:
+        tenant = await _tenant(session, a.slug)
+        rows = (
+            await session.execute(
+                select(Order.id, Order.total, Order.payment_commission)
+                .where(*shop_payments.owed_filter(tenant.id))
+                .with_for_update(of=Order)
+            )
+        ).all()
+        ids = [r.id for r in rows]
+        due = sum(r.total - r.payment_commission for r in rows)
+        await session.execute(update(Order).where(Order.id.in_(ids)).values(paid_out_at=datetime.now(UTC)))
+        await session.commit()
+        print(f"{tenant.slug}: {len(ids)} buyurtma, {due} so'm o'tkazilgan deb belgilandi")
+
+
 async def setup_platform_bot(_a) -> None:
     from app.bot.platform_profile import apply_profile
 
@@ -167,6 +195,13 @@ def main() -> None:
     c.add_argument("slug")
     c.add_argument("--days", type=int, required=True)
     c.set_defaults(fn=extend)
+
+    c = sub.add_parser("payouts", help="Tezdukon kassasidan do'konlarga qarz")
+    c.set_defaults(fn=payouts)
+
+    c = sub.add_parser("payout", help="do'konga pul o'tkazilganini belgilash")
+    c.add_argument("slug")
+    c.set_defaults(fn=payout)
 
     c = sub.add_parser("setup-platform-bot")
     c.set_defaults(fn=setup_platform_bot)

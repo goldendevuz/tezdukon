@@ -4,6 +4,7 @@ from uuid import UUID
 from aiogram.exceptions import TelegramAPIError
 from aiogram.types import MenuButtonWebApp, WebAppInfo
 from fastapi import APIRouter, HTTPException, status
+from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
@@ -96,6 +97,8 @@ async def get_tenant(ctx: Staff):
 
 @router.patch("/tenant", response_model=TenantOut)
 async def update_tenant(body: TenantUpdate, session: Session, ctx: StaffCtx = admin):
+    if body.platform_payments is not None and not ctx.user.is_owner:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "only_owner_can_change_payments")
     for k, v in body.model_dump(exclude_unset=True).items():
         setattr(ctx.tenant, k, v)
     await session.commit()
@@ -120,6 +123,20 @@ async def disconnect_inpay(session: Session, ctx: StaffCtx = owner_only):
     ctx.tenant.inpay_webhook_secret = None
     await session.commit()
     return ctx.tenant
+
+
+class PayoutOut(BaseModel):
+    orders: int
+    total: int
+    commission: int
+    due: int
+
+
+@router.get("/tenant/payouts", response_model=PayoutOut)
+async def payouts(session: Session, ctx: StaffCtx = admin):
+    """Tezdukon kassasiga tushgan va do'konga hali o'tkazilmagan pul."""
+    count, total, fee = await shop_payments.owed(session, ctx.tenant.id)
+    return PayoutOut(orders=count, total=total, commission=fee, due=total - fee)
 
 
 @router.post("/tenant/bot", response_model=TenantOut)

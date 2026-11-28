@@ -76,6 +76,12 @@ class Order(IdMixin, TenantMixin, TimestampMixin, Base):
     payment_url: Mapped[str | None] = mapped_column(String(500))
     payment_amount: Mapped[int | None] = mapped_column(BigInteger)
 
+    #: To'lov qaysi kassada ochilgan: shop | platform
+    payment_account: Mapped[str | None] = mapped_column(String(8))
+    #: Faqat Tezdukon kassasiga tushgan pul uchun: komissiya va do'konga o'tkazilgan vaqt
+    payment_commission: Mapped[int | None] = mapped_column(BigInteger)
+    paid_out_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
     contact_name: Mapped[str] = mapped_column(String(200), default="")
     contact_phone: Mapped[str] = mapped_column(String(20), default="")
     address: Mapped[str] = mapped_column(String(500), default="")

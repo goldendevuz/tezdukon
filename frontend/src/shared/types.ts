@@ -16,6 +16,12 @@ export interface Tenant {
   payment_card_number: string | null;
   payment_card_holder: string | null;
   online_payment: boolean;
+  web_store_enabled: boolean;
+  web_url: string;
+  own_inpay: boolean;
+  platform_payments: boolean;
+  platform_available: boolean;
+  platform_fee_percent: number;
   delivery_fee: number;
   free_delivery_km: number | null;
   delivery_note_uz: string | null;

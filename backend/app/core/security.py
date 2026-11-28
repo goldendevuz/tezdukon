@@ -45,9 +45,17 @@ def subject_id(data: dict[str, Any]) -> UUID:
         return UUID(int=0)
 
 
-def create_token(sub_id: UUID, kind: Subject, tenant_id: UUID | None, *, refresh: bool = False) -> str:
+def create_token(
+    sub_id: UUID,
+    kind: Subject,
+    tenant_id: UUID | None,
+    *,
+    refresh: bool = False,
+    ttl: timedelta | None = None,
+) -> str:
     s = get_settings()
-    ttl = timedelta(days=s.refresh_token_days) if refresh else timedelta(minutes=s.access_token_minutes)
+    default = timedelta(days=s.refresh_token_days) if refresh else timedelta(minutes=s.access_token_minutes)
+    ttl = ttl or default
     payload = {
         "sub": str(sub_id),
         "kind": kind,

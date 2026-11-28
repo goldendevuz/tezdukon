@@ -6,6 +6,7 @@ import { createClient } from "../shared/api";
 import type { Order } from "../shared/types";
 import { Spinner } from "../shared/ui";
 import { initCart } from "./cart";
+import { loadGuest, saveGuest } from "./guest";
 import { Catalog, type CatalogData } from "./pages/Catalog";
 import { Checkout } from "./pages/Checkout";
 import { MyOrders } from "./pages/MyOrders";
@@ -19,6 +20,7 @@ export interface ShopInfo {
   payment_card_number: string | null;
   payment_card_holder: string | null;
   online_payment: boolean;
+  web_store_enabled: boolean;
   delivery_fee: number;
   free_delivery_km: number | null;
   delivery_note_uz: string | null;
@@ -34,12 +36,29 @@ export interface CustomerInfo {
   locale: "uz" | "ru";
 }
 
-let token: string | null = null;
-export const shopApi = createClient({ getToken: () => token });
+const slugFromUrl = resolveSlug();
+let token: string | null = !tg && slugFromUrl ? loadGuest(slugFromUrl) : null;
+export const shopApi = createClient({
+  getToken: () => token,
+  // Mehmon tokeni eskirgan bo'lsa, keyingi buyurtmada yangisi olinadi
+  onUnauthorized: () => {
+    if (tg || !slugFromUrl) return;
+    token = null;
+    saveGuest(slugFromUrl, null);
+  },
+});
+
+/** Brauzerda buyurtma berishdan oldin mehmon sessiyasini ochadi. */
+export async function ensureSession(shopSlug: string): Promise<void> {
+  if (token || tg) return;
+  const res = await shopApi.post<{ access_token: string }>(`/api/shop/${shopSlug}/auth/guest`);
+  token = res.access_token;
+  saveGuest(shopSlug, token);
+}
 
 export type View = { name: "catalog" } | { name: "checkout" } | { name: "orders" } | { name: "success"; order: Order };
 
-const slug = resolveSlug();
+const slug = slugFromUrl;
 if (slug) initCart(slug);
 
 export function App() {
@@ -100,7 +119,8 @@ export function App() {
   }
   if (!shop.data || !catalog.data) return <Spinner className="min-h-dvh items-center" />;
 
-  const canOrder = !!auth.data;
+  const web = !tg && shop.data.web_store_enabled;
+  const canOrder = !!auth.data || web;
 
   switch (view.name) {
     case "checkout":
@@ -108,6 +128,7 @@ export function App() {
         <Checkout
           shop={shop.data}
           customer={auth.data ?? null}
+          canOrder={canOrder}
           products={products}
           onDone={(order) => setView({ name: "success", order })}
           onBack={() => setView({ name: "catalog" })}
@@ -122,7 +143,7 @@ export function App() {
         <Catalog
           shop={shop.data}
           data={catalog.data}
-          canOrder={canOrder}
+          canOrder={!!auth.data || (web && !!token)}
           onCheckout={() => setView({ name: "checkout" })}
           onOrders={() => setView({ name: "orders" })}
         />

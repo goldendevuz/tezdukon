@@ -15,6 +15,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.core.config import get_settings
 from app.models.base import Base, IdMixin, TenantMixin, TimestampMixin
 
 
@@ -41,6 +42,9 @@ class Tenant(IdMixin, TimestampMixin, Base):
     inpay_api_key: Mapped[str | None] = mapped_column(String(100))
     inpay_webhook_secret: Mapped[str | None] = mapped_column(String(100))
 
+    #: O'z kaliti bo'lmasa, egasi roziligi bilan Tezdukon kassasi orqali qabul qilish
+    platform_payments: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+
     delivery_fee: Mapped[int] = mapped_column(BigInteger, default=0)
     #: Shu masofagacha yetkazish bepul; uzoqroqqa narx kelishiladi. Bo'sh — masofa cheklovi yo'q
     free_delivery_km: Mapped[int | None] = mapped_column(Integer)
@@ -50,8 +54,26 @@ class Tenant(IdMixin, TimestampMixin, Base):
     delivery_note_ru: Mapped[str | None] = mapped_column(String(200))
 
     @property
+    def web_url(self) -> str:
+        """Do'konning brauzerdagi manzili: <slug>.<asosiy domen>."""
+        scheme, _, host = get_settings().public_url.rstrip("/").partition("://")
+        return f"{scheme}://{self.slug}.{host.removeprefix('www.')}"
+
+    @property
     def online_payment(self) -> bool:
+        return bool(self.inpay_api_key) or bool(self.platform_payments and get_settings().inpay_api_key)
+
+    @property
+    def own_inpay(self) -> bool:
         return bool(self.inpay_api_key)
+
+    @property
+    def platform_available(self) -> bool:
+        return bool(get_settings().inpay_api_key)
+
+    @property
+    def platform_fee_percent(self) -> float:
+        return get_settings().platform_fee_percent
 
     @property
     def order_delivery_fee(self) -> int:
@@ -60,6 +82,9 @@ class Tenant(IdMixin, TimestampMixin, Base):
 
     #: Tezdukon obunasi to'langan muddat; bo'sh bo'lsa — hali sinov davri
     paid_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    #: Brauzerdagi veb-vitrina (/s/<slug>): Telegramsiz xaridorlar ham buyurtma bera oladi
+    web_store_enabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
     #: AI sotuvchi mijozlarning matnli xabarlariga javob beradi (xabarlar AI provayderga yuboriladi)
     ai_seller_enabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())

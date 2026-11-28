@@ -1,13 +1,14 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Globe } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "../../shared/api";
+import { money } from "../../shared/format";
 import type { Tenant } from "../../shared/types";
 import { Button, Card, Field, Input } from "../../shared/ui";
 import { useMe } from "../App";
 import { api } from "../session";
-import { IconBadge, Notice } from "./kit";
+import { CheckPill, IconBadge, Notice } from "./kit";
 
 /** Do'konning o'z inPAY kassasini ulash. Faqat egasiga; kalit qaytarib ko'rsatilmaydi. */
 export function OnlinePaymentCard() {
@@ -24,7 +25,17 @@ export function OnlinePaymentCard() {
     onSuccess: done,
   });
   const disconnect = useMutation({ mutationFn: () => api.delete<Tenant>("/api/tenant/inpay"), onSuccess: done });
-  if (!user.roles.includes("owner")) return null;
+  const platform = useMutation({
+    mutationFn: (on: boolean) => api.patch<Tenant>("/api/tenant", { platform_payments: on }),
+    onSuccess: done,
+  });
+  const owner = user.roles.includes("owner");
+  const payouts = useQuery({
+    queryKey: ["payouts"],
+    queryFn: () => api.get<{ orders: number; due: number }>("/api/tenant/payouts"),
+    enabled: owner,
+  });
+  if (!owner) return null;
 
   const code = connect.error instanceof ApiError ? connect.error.code : null;
   return (
@@ -35,9 +46,24 @@ export function OnlinePaymentCard() {
         </IconBadge>
         <div>
           <h2 className="text-lg font-extrabold tracking-tight">{t("settings.online")}</h2>
-          <p className="text-sm text-zinc-500">{t(tenant.online_payment ? "settings.onlineOn" : "settings.onlineOff")}</p>
+          <p className="text-sm text-zinc-500">{t(tenant.own_inpay ? "settings.onlineOn" : tenant.online_payment ? "settings.onlinePlatformOn" : "settings.onlineOff")}</p>
         </div>
       </div>
+      {!tenant.own_inpay && tenant.platform_available && (
+        <div className="space-y-2">
+          <CheckPill checked={tenant.platform_payments} onChange={(v) => platform.mutate(v)}>
+            {t("settings.platformEnable")}
+          </CheckPill>
+          <p className="text-sm font-medium text-zinc-500">
+            {t("settings.platformHint", { fee: tenant.platform_fee_percent })}
+          </p>
+        </div>
+      )}
+      {!!payouts.data?.orders && (
+        <Notice tone="ok">
+          {t("settings.payoutDue", { sum: money(payouts.data.due), n: payouts.data.orders })}
+        </Notice>
+      )}
       <p className="text-sm font-medium text-zinc-500">{t("settings.onlineHint")}</p>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="flex-1">
@@ -60,7 +86,7 @@ export function OnlinePaymentCard() {
         <Button type="button" disabled={!key.trim() || connect.isPending} onClick={() => connect.mutate()}>
           {t("settings.botConnect")}
         </Button>
-        {tenant.online_payment && (
+        {tenant.own_inpay && (
           <Button
             type="button"
             variant="secondary"

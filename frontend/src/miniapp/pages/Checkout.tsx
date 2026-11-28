@@ -8,19 +8,21 @@ import { money } from "../../shared/format";
 import { pickNote } from "../delivery";
 import { pick } from "../../shared/i18n";
 import type { Order, PaymentMethod, ShopProduct } from "../../shared/types";
-import { shopApi, type CustomerInfo, type ShopInfo } from "../App";
+import { ensureSession, shopApi, type CustomerInfo, type ShopInfo } from "../App";
 import { clearCart, setQty, useCart } from "../cart";
 import { canShareContact, canShareLocation, haptic, requestContact, requestLocation } from "../telegram";
 
 export function Checkout({
   shop,
   customer,
+  canOrder,
   products,
   onDone,
   onBack,
 }: {
   shop: ShopInfo;
   customer: CustomerInfo | null;
+  canOrder: boolean;
   products: Map<string, ShopProduct>;
   onDone: (order: Order) => void;
   onBack: () => void;
@@ -60,8 +62,9 @@ export function Checkout({
   const belowMin = subtotal < shop.min_order_total;
 
   const place = useMutation({
-    mutationFn: () =>
-      shopApi.post<Order>(`/api/shop/${shop.slug}/orders`, {
+    mutationFn: async () => {
+      await ensureSession(shop.slug);
+      return shopApi.post<Order>(`/api/shop/${shop.slug}/orders`, {
         items: lines.map((l) => ({ product_id: l.product.id, qty: String(l.qty) })),
         contact_name: name.trim(),
         contact_phone: phone.trim(),
@@ -70,7 +73,8 @@ export function Checkout({
         payment_method: payment,
         latitude: location?.latitude ?? null,
         longitude: location?.longitude ?? null,
-      }),
+      });
+    },
     onSuccess: (order) => {
       haptic("success");
       clearCart();
@@ -78,7 +82,10 @@ export function Checkout({
     },
     onError: (e) => {
       haptic("error");
-      setError(e instanceof ApiError ? `${t("common.error")} (${e.code})` : t("common.error"));
+      const code = e instanceof ApiError ? e.code : null;
+      if (code === "phone_required") setError(t("shop.phoneRequired"));
+      else if (code === "too_many_orders" || code === "http_429") setError(t("shop.tooMany"));
+      else setError(code ? `${t("common.error")} (${code})` : t("common.error"));
     },
   });
 
@@ -128,7 +135,7 @@ export function Checkout({
           <div className="space-y-2.5">
             <TextInput placeholder={t("shop.name")} value={name} onChange={setName} required autoComplete="name" />
             <div className="flex gap-2">
-              <TextInput placeholder={t("shop.phone")} value={phone} onChange={setPhone} type="tel" autoComplete="tel" />
+              <TextInput placeholder={t("shop.phone")} value={phone} onChange={setPhone} type="tel" autoComplete="tel" required={!customer} />
               {canShareContact && <ShareButton onClick={sharePhone}>{t("shop.sharePhone")}</ShareButton>}
             </div>
             <div className="flex gap-2">
@@ -184,12 +191,12 @@ export function Checkout({
         </Section>
 
         {error && <p className="px-1 text-sm font-medium text-red-500">{error}</p>}
-        {!customer && <p className="px-1 text-sm text-[var(--mx-hint)]">{t("shop.openInTelegram")}</p>}
+        {!canOrder && <p className="px-1 text-sm text-[var(--mx-hint)]">{t("shop.openInTelegram")}</p>}
 
         <div className="fixed inset-x-0 bottom-0 z-20 bg-[var(--mx-bg2)] px-3 pt-2 pb-[max(12px,env(safe-area-inset-bottom))]">
           <button
             type="submit"
-            disabled={!customer || belowMin || place.isPending}
+            disabled={!canOrder || belowMin || place.isPending}
             className="mx-cta h-14 w-full rounded-full bg-[var(--mx-accent)] text-base font-bold text-[var(--mx-accent-text)] disabled:opacity-50"
           >
             {belowMin ? t("shop.minTotal", { total: money(shop.min_order_total) }) : t("shop.place", { total: money(total) })}
@@ -203,7 +210,7 @@ export function Checkout({
 export function Screen({ title, onBack, children }: { title: string; onBack: () => void; children: ReactNode }) {
   const { t } = useTranslation();
   return (
-    <div className="min-h-dvh">
+    <div className="mx-auto min-h-dvh max-w-2xl">
       <header className="sticky top-0 z-10 flex h-12 items-center gap-1 bg-[var(--mx-bg)] px-2 shadow-[0_1px_0_var(--mx-sep)]">
         <button type="button" onClick={onBack} className="flex items-center gap-0.5 rounded-full p-2 text-sm font-semibold text-[var(--mx-accent)]">
           <ChevronLeft className="size-5" /> {t("shop.back")}

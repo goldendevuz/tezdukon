@@ -80,6 +80,9 @@ const RESERVED = new Set(["www", "app", "panel", "api", "admin"]);
  * Subdomen ulanmaguncha ?t= bilan ishlaydi.
  */
 export function resolveSlug(): string | null {
+  // Brauzerdagi vitrina: /s/<slug>
+  const path = /^\/s\/([a-z0-9-]+)/i.exec(window.location.pathname);
+  if (path) return path[1].toLowerCase();
   const parts = window.location.hostname.split(".");
   if (parts.length >= 3 && !RESERVED.has(parts[0]) && !/^\d+$/.test(parts[0])) return parts[0];
   const fromQuery = new URLSearchParams(window.location.search).get("t");

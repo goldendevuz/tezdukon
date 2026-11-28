@@ -362,6 +362,13 @@ const uz = {
     status: { pending: "To'lanmagan", paid: "To'langan", failed: "O'tmadi", canceled: "Bekor qilingan" },
   },
   settings: {
+    onlinePlatformOn: "Tezdukon kassasi orqali ishlayapti",
+    platformEnable: "Tezdukon kassasi orqali qabul qilish",
+    platformHint: "O'z kassangiz bo'lmasa darhol ishlaydi: pul Tezdukon kassasiga tushadi, {{fee}}% komissiya ushlanib, qolgani sizga o'tkazib beriladi.",
+    payoutDue: "Sizga o'tkazilishi kerak: {{sum}} ({{n}} buyurtma)",
+    web: "Veb-vitrina",
+    webHint: "Do'koningiz brauzerda ham ochiladi, xaridor Telegramsiz buyurtma beradi.",
+    webEnable: "Brauzerdan buyurtma qabul qilish",
     online: "Onlayn to'lov (inPAY)",
     onlineOn: "Ulangan: pul to'g'ridan-to'g'ri kassangizga tushadi",
     onlineOff: "Ulanmagan",
@@ -397,6 +404,8 @@ const uz = {
     saved: "Saqlandi",
   },
   shop: {
+    phoneRequired: "Telefon raqamingizni to'liq yozing.",
+    tooMany: "Juda ko'p buyurtma yuborildi. Birozdan so'ng urinib ko'ring.",
     online: "Onlayn to'lov",
     onlineHint: "Karta, Click yoki Payme orqali",
     payNow: "To'lash · {{total}}",

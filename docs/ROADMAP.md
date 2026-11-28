@@ -48,6 +48,12 @@
 ## Keyingi bosqich — sotuv va o'sish (2026-11-28 da tasdiqlangan)
 Raqobatchi tahlilidan olingan g'oyalar, tartib — ustuvorlik bo'yicha.
 
+**Shoshilinch — veb-vitrina:**
+- [x] Brauzerdagi do'kon `tezdukon.uz/s/<slug>`: katalog, savat, Telegramsiz buyurtma (Sozlamalardan yoqiladi, soxta buyurtmalardan chegara bilan)
+- [ ] SEO: qidiruv tizimlari uchun indekslanadigan mahsulot sahifalari va sitemap
+- [x] `<slug>.tezdukon.uz` subdomenlari (nginx tayyor; Cloudflare wildcard)
+- [x] O'z kassasi yo'q do'kon uchun Tezdukon kassasi (egasi yoqadi; `app.cli payouts` / `payout`)
+
 1. [ ] O'zi ro'yxatdan o'tish: telefon raqam bilan do'kon yaratish, bot tokenini ulash (5 daqiqa)
 2. [x] Xaridor uchun onlayn to'lov: har do'kon o'z inPAY kassasini ulaydi (Sozlamalar), to'lov avtomatik tasdiqlanadi; haqiqiy to'lov hali sinalmagan. To'g'ridan-to'g'ri Click/Payme — YaTT ochilgach
 3. [ ] AI sotuvchi: buyurtma qoralamasi, to'lov havolasi, operatorga o'tkazish, panelda suhbatlar (1-bosqich — katalog bo'yicha javob — tayyor, standart o'chiq)
@@ -57,7 +63,6 @@ Raqobatchi tahlilidan olingan g'oyalar, tartib — ustuvorlik bo'yicha.
 7. [ ] Botdan xabar tarqatish (roziligi bor mijozlarga, bekor qilish imkoniyati bilan) va tashlab ketilgan savat eslatmasi
 8. [ ] Egasiga kechki hisobot va sotilmayotgan tovarlar ro'yxati
 9. [ ] Analitika sahifasi: aylanma va buyurtmalar grafigi (7 / 30 / 90 kun, oldingi davr bilan solishtirish), o'rtacha chek, savdo voronkasi (ko'rish → savat → xarid), mahsulot bo'yicha ko'rsatkichlar, eksport
-10. [ ] Veb-vitrina: har do'konga brauzerda ochiladigan ochiq sayt (`<slug>.tezdukon.uz`, SEO, qidiruv, savat, buyurtma), wildcard DNS va TLS
 
 Chegaralar: marketpleys va ijtimoiy tarmoqlar hozircha ulanmaydi. CRM / hisob tizimlari (SalesDoc tayyor; 1C, Billz, MoySklad, amoCRM, Bitrix) faqat mijoz ehtiyojiga qarab qo'shiladi.
 

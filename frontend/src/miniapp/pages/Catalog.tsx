@@ -80,7 +80,7 @@ export function Catalog({
   };
 
   return (
-    <div className={items.length ? "pb-44" : "pb-24"}>
+    <div className={clsx("mx-auto max-w-6xl", items.length ? "pb-44" : "pb-24")}>
       <header className="sticky top-0 z-20 rounded-b-[28px] bg-[linear-gradient(135deg,#7b3fe8,#4f5bdb_55%,#1593b8)] px-4 pt-3 pb-4 text-white shadow-lg">
         <div className="flex items-center justify-between gap-3">
           <h1 className="truncate text-xl font-extrabold tracking-tight">{shop.name}</h1>
@@ -118,7 +118,7 @@ export function Catalog({
             <Banner className="bg-[linear-gradient(120deg,#ff6b8b,#8b4dff)] text-white" emoji="🛍️" title={t("shop.bannerRange", { n: data.products.length })} text={t("shop.bannerRangeText")} />
           </div>
 
-          <div className="grid grid-cols-4 gap-2 px-3.5 pt-5">
+          <div className="grid grid-cols-4 gap-2 px-3.5 pt-5 md:grid-cols-8">
             {groups.map(({ category: c, products }, i) => (
               <button key={c.id} type="button" onClick={() => showCategory(c.id)} className="mx-press mx-rise flex flex-col items-center gap-1.5" style={{ animationDelay: `${i * 50}ms` }}>
                 <span className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-[24px] p-2" style={{ background: TILES[i % TILES.length] }}>
@@ -164,7 +164,7 @@ export function Catalog({
             </div>
           )}
           {visible.some((p) => p.image_url) ? (
-            <div className="grid grid-cols-2 gap-3 p-3.5 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 p-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
               {visible.map((p) => (
                 <ProductCard key={p.id} product={p} qty={cart[p.id] ?? 0} onOpen={open} />
               ))}
@@ -185,7 +185,7 @@ export function Catalog({
             </button>
           </div>
         )}
-        <nav className="grid grid-cols-4 rounded-t-3xl bg-[var(--mx-bg)] pt-1.5 pb-[max(6px,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgb(20_10_60/0.12)]">
+        <nav className="mx-auto grid max-w-6xl grid-cols-4 rounded-t-3xl bg-[var(--mx-bg)] pt-1.5 pb-[max(6px,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgb(20_10_60/0.12)]">
           <Tab active={tab === "home" && !needle} icon={<Home className="size-6" />} label={t("shop.home")} onClick={() => { setQ(""); setTab("home"); window.scrollTo({ top: 0 }); }} />
           <Tab active={grid} icon={<LayoutGrid className="size-6" />} label={t("shop.catalog")} onClick={() => showCategory(null)} />
           <Tab icon={<ShoppingBag className="size-6" />} label={t("shop.cart")} badge={items.length} onClick={checkout} />

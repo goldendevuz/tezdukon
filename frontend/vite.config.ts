@@ -15,6 +15,7 @@ function spaFallback(): Plugin {
       server.middlewares.use((req, _res, next) => {
         const url = req.url ?? "";
         const path = url.split("?")[0];
+        if (path.startsWith("/s/")) req.url = `/app/index.html${url.slice(path.length)}`;
         for (const base of ["/panel", "/app"]) {
           if (path.startsWith(`${base}/`) && !path.includes(".") && path !== `${base}/`) {
             req.url = `${base}/index.html${url.slice(path.length)}`;

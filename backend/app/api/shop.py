@@ -1,6 +1,7 @@
 """Mini App (B2C mijoz) API — /api/shop/{slug}/..."""
 
 import json
+from datetime import timedelta
 from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, status
@@ -20,7 +21,7 @@ from app.schemas import (
     ShopInfoOut,
     ShopProductOut,
 )
-from app.services import inpay, notify, salesdoc, shop_payments
+from app.services import inpay, notify, salesdoc, shop_payments, web_store
 from app.services.orders import LineIn, OrderError, create_order
 from app.services.shop_catalog import shop_products
 
@@ -68,6 +69,18 @@ async def auth(body: MiniAppAuthIn, tenant: ShopTenant, session: Session):
     }
 
 
+@router.post("/auth/guest")
+async def guest_auth(tenant: ShopTenant, session: Session):
+    """Brauzerdagi xaridor uchun yangi bo'sh mijoz va uzoq muddatli token."""
+    if not tenant.web_store_enabled:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "web_store_disabled")
+    customer = Customer(tenant_id=tenant.id, locale=tenant.default_locale)
+    session.add(customer)
+    await session.commit()
+    ttl = timedelta(days=get_settings().refresh_token_days)
+    return {"access_token": create_token(customer.id, "customer", tenant.id, ttl=ttl)}
+
+
 @router.get("/catalog", response_model=ShopCatalogOut)
 async def catalog(tenant: ShopTenant, session: Session):
     categories = await session.scalars(
@@ -88,6 +101,12 @@ async def catalog(tenant: ShopTenant, session: Session):
 
 @router.post("/orders", response_model=OrderOut, status_code=201)
 async def place_order(body: OrderCreateIn, ctx: ShopCustomer, session: Session, background: BackgroundTasks):
+    if ctx.customer.telegram_id is None:
+        try:
+            body.contact_phone = await web_store.check_order(session, ctx.tenant, body.contact_phone)
+        except web_store.GuestError as e:
+            code = 429 if e.code == "too_many_orders" else 422
+            raise HTTPException(code, e.code) from e
     try:
         order = await create_order(
             session,
@@ -151,20 +170,24 @@ async def pay_order(order_id: UUID, ctx: ShopCustomer, session: Session, backgro
 async def payment_webhook(
     request: Request, tenant: ShopTenant, session: Session, background: BackgroundTasks
 ):
-    if not tenant.inpay_api_key:
-        raise HTTPException(status.HTTP_404_NOT_FOUND)
     raw = await request.body()
-    secret = tenant.inpay_webhook_secret
-    if secret and not inpay.valid_signature(request.headers.get("X-Inpay-Signature", ""), raw, secret):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "bad_signature")
     try:
         provider_id = str(json.loads(raw)["data"]["object"]["id"])
     except (ValueError, KeyError, TypeError) as e:
         raise HTTPException(422, "bad_payload") from e
-    order_id = await session.scalar(
-        select(Order.id).where(Order.tenant_id == tenant.id, Order.payment_provider_id == provider_id)
-    )
-    if order_id:
+    found = (
+        await session.execute(
+            select(Order.id, Order.payment_account).where(
+                Order.tenant_id == tenant.id, Order.payment_provider_id == provider_id
+            )
+        )
+    ).first()
+    if found:
+        order_id, account = found
+        secret = shop_payments.secret_for(tenant, account)
+        signature = request.headers.get("X-Inpay-Signature", "")
+        if secret and not inpay.valid_signature(signature, raw, secret):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "bad_signature")
         try:
             result = await shop_payments.sync(session, tenant, order_id)
         except inpay.InpayError as e:

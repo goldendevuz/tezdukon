@@ -7,6 +7,7 @@ import time
 
 import pytest
 
+from app.core.config import get_settings
 from app.core.db import SessionLocal
 from app.models import Product, Role, Tenant
 from app.services import inpay
@@ -169,3 +170,34 @@ async def test_payment_is_isolated_between_shops_and_customers(client, owner, pr
     assert r.status_code == 200
     r = await client.get(f"/api/orders/{order['id']}", headers=headers)
     assert r.json()["payment_status"] == "unpaid"
+
+
+async def test_platform_kassa_needs_owner_consent_and_tracks_debt(client, owner, provider, monkeypatch):
+    payments, keys = provider
+    tenant, headers = owner
+    monkeypatch.setattr(get_settings(), "inpay_api_key", "sk_live_" + "p" * 32)
+    monkeypatch.setattr(get_settings(), "inpay_webhook_secret", None)
+    customer, body = await shop(client, tenant)
+    base = f"/api/shop/{tenant.slug}"
+    # Rozilik berilmaguncha Tezdukon kassasi ishlatilmaydi
+    assert (await client.post(f"{base}/orders", json=body, headers=customer)).status_code == 422
+    await make_user(tenant, "+998907776633", [Role.ADMIN])
+    admin = await login(client, "90 777 66 33")
+    r = await client.patch("/api/tenant", json={"platform_payments": True}, headers=admin)
+    assert r.status_code == 403
+    r = await client.patch("/api/tenant", json={"platform_payments": True}, headers=headers)
+    assert r.json()["online_payment"] is True and r.json()["own_inpay"] is False
+
+    order = (await client.post(f"{base}/orders", json=body, headers=customer)).json()
+    await client.post(f"{base}/orders/{order['id']}/pay", headers=customer)
+    assert keys[-1] == get_settings().inpay_api_key
+    payments["pay1"]["status"] = "succeeded"
+    r = await client.post(f"{base}/payments/webhook", json={"data": {"object": {"id": "pay1"}}})
+    assert r.status_code == 200
+    due = (await client.get("/api/tenant/payouts", headers=headers)).json()
+    assert due == {"orders": 1, "total": 28_000, "commission": 1_680, "due": 26_320}
+
+    other = await make_tenant("boshqa")
+    await make_user(other, "+998907776644", [Role.OWNER])
+    theirs = await login(client, "90 777 66 44")
+    assert (await client.get("/api/tenant/payouts", headers=theirs)).json()["orders"] == 0

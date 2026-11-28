@@ -53,6 +53,14 @@ class TenantOut(ORM):
     timezone: str
     #: Kalitning o'zi hech qachon qaytarilmaydi
     online_payment: bool
+    web_store_enabled: bool
+    web_url: str
+    #: Do'konning o'z kassasi ulangan
+    own_inpay: bool
+    platform_payments: bool
+    #: Tezdukon kassasi orqali qabul qilish mumkinmi va komissiya foizi
+    platform_available: bool
+    platform_fee_percent: float
 
 
 class TenantUpdate(BaseModel):
@@ -66,6 +74,8 @@ class TenantUpdate(BaseModel):
     delivery_note_ru: str | None = Field(None, max_length=200)
     min_order_total: int | None = Field(None, ge=0)
     allow_negative_stock: bool | None = None
+    web_store_enabled: bool | None = None
+    platform_payments: bool | None = None
     work_days_per_month: int | None = Field(None, ge=1, le=31)
 
 
@@ -78,6 +88,7 @@ class TenantInpayIn(BaseModel):
 
 
 class ShopInfoOut(ORM):
+    web_store_enabled: bool
     online_payment: bool
     slug: str
     name: str

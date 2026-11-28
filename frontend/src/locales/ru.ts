@@ -364,6 +364,13 @@ const ru: Messages = {
     status: { pending: "Не оплачен", paid: "Оплачен", failed: "Не прошёл", canceled: "Отменён" },
   },
   settings: {
+    onlinePlatformOn: "Работает через кассу Tezdukon",
+    platformEnable: "Принимать через кассу Tezdukon",
+    platformHint: "Работает сразу, без своей кассы: деньги поступают в кассу Tezdukon, удерживается комиссия {{fee}}%, остальное перечисляется вам.",
+    payoutDue: "К перечислению вам: {{sum}} (заказов: {{n}})",
+    web: "Веб-витрина",
+    webHint: "Магазин открывается и в браузере, покупатель заказывает без Telegram.",
+    webEnable: "Принимать заказы из браузера",
     online: "Онлайн-оплата (inPAY)",
     onlineOn: "Подключено: деньги поступают прямо в вашу кассу",
     onlineOff: "Не подключено",
@@ -399,6 +406,8 @@ const ru: Messages = {
     saved: "Сохранено",
   },
   shop: {
+    phoneRequired: "Укажите номер телефона полностью.",
+    tooMany: "Слишком много заказов. Попробуйте чуть позже.",
     online: "Онлайн-оплата",
     onlineHint: "Картой, через Click или Payme",
     payNow: "Оплатить · {{total}}",
