@@ -1,4 +1,31 @@
 const uz = {
+  offline: {
+    banner: "Internet yo'q. Buyurtma, yetkazish, ombor va davomat amallari saqlanadi va aloqa tiklanganda o'zi yuboriladi.",
+    needsInternet: "Bu amal uchun internet kerak. Aloqa tiklangach qayta urinib ko'ring.",
+    waiting: "Yuborilishini kutmoqda: {{n}}",
+    sendNow: "Yuborish",
+    queued: "Internet yo'q: {{n}} ta mahsulot saqlandi, keyin yuboriladi",
+    others: "Bu qurilmada boshqa hisobning yuborilmagan amallari bor: {{n}}. Ular o'sha hisob bilan kirilganda yuboriladi.",
+    logoutConfirm: "Yuborilmagan amallar: {{n}}. Chiqsangiz ular saqlanadi va qayta kirganingizda yuboriladi. Chiqasizmi?",
+    discardConfirm: "Bu amal serverga yuborilmaydi va o'chiriladi. Davom etasizmi?",
+    acceptPrice: "Yangi narxda yuborish",
+    op: {
+      orderCreate: "Yangi buyurtma: {{name}}, {{total}}",
+      orderStatus: "Buyurtma #{{n}}: {{status}}",
+      orderPaid: "Buyurtma #{{n}}: to'lov olindi",
+      stockBulk: "Ombor: {{n}} ta mahsulot",
+      stockMovement: "Ombor: {{kind}}, {{qty}}",
+    },
+    error: {
+      price_changed: "Narx o'zgargan, yangi jami: {{detail}}",
+      operation_too_old: "Amal 14 kundan eski. Qayta yuborilsa, hozirgi vaqt bilan yoziladi.",
+      insufficient_stock: "Omborda yetarli emas",
+      bad_transition: "Buyurtma holati serverda allaqachon o'zgargan",
+      product_unavailable: "Mahsulot sotuvda yo'q",
+      below_min_total: "Summa minimal buyurtmadan kam",
+      other: "Server qabul qilmadi ({{code}})",
+    },
+  },
   common: {
     hours: "soat",
     edit: "Tahrirlash",

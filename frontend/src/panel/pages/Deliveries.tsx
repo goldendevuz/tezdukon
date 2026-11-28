@@ -6,6 +6,7 @@ import type { Order, OrderStatus, Page } from "../../shared/types";
 import { Badge, Button, Card, Empty, Spinner, statusTone } from "../../shared/ui";
 import { useMe } from "../App";
 import { CheckInCard } from "../components/CheckInCard";
+import { submit } from "../offline/outbox";
 import { api } from "../session";
 
 /** Yandex Xaritalar havolasi: koordinata bo'lsa — nuqta, bo'lmasa — manzil bo'yicha qidiruv. */
@@ -35,11 +36,11 @@ export function Deliveries() {
     qc.invalidateQueries({ queryKey: ["dashboard"] });
   };
   const setStatus = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: OrderStatus }) => api.post<Order>(`/api/orders/${id}/status`, { status }),
+    mutationFn: ({ id, status }: { id: string; status: OrderStatus }) => submit<Order>({ kind: "order.status", orderId: id, status }),
     onSuccess: refresh,
   });
   const markPaid = useMutation({
-    mutationFn: (id: string) => api.patch<Order>(`/api/orders/${id}`, { payment_status: "paid" }),
+    mutationFn: (id: string) => submit<Order>({ kind: "order.paid", orderId: id }),
     onSuccess: refresh,
   });
 

@@ -5,7 +5,8 @@ import { ApiError } from "../../shared/api";
 import type { AttendanceToday } from "../../shared/types";
 import { Button, Card } from "../../shared/ui";
 import { useMe } from "../App";
-import { timeIn } from "../hr";
+import { timeIn, todayIn } from "../hr";
+import { submit } from "../offline/outbox";
 import { api } from "../session";
 
 /** Xodimning o'zi «Keldim / Ketdim» bosadigan kartasi. Bosh sahifada va Davomat sahifasida ishlatiladi. */
@@ -16,8 +17,9 @@ export function CheckInCard() {
   const today = useQuery({ queryKey: ["attendance", "today"], queryFn: () => api.get<AttendanceToday>("/api/attendance/today") });
 
   const act = useMutation({
-    mutationFn: (kind: "check-in" | "check-out") => api.post<AttendanceToday>(`/api/attendance/${kind}`),
+    mutationFn: (action: "check-in" | "check-out") => submit<AttendanceToday>({ kind: "attendance", action }),
     onSuccess: (data) => {
+      if (!data) return; // navbatda — ekran allaqachon yangilangan
       qc.setQueryData(["attendance", "today"], data);
       qc.invalidateQueries({ queryKey: ["attendance"] });
       qc.invalidateQueries({ queryKey: ["payroll"] });
@@ -28,7 +30,9 @@ export function CheckInCard() {
     },
   });
 
-  const d = today.data;
+  // Oflaynda saqlangan kun eskirgan bo'lsa, bugun hali belgilanmagan hisoblanadi
+  const date = todayIn(tenant.timezone);
+  const d = today.data && today.data.work_date < date ? { work_date: date, check_in: null, check_out: null } : today.data;
   const state = !d?.check_in ? "idle" : d.check_out ? "done" : "working";
 
   return (

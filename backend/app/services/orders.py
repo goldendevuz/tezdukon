@@ -131,6 +131,7 @@ async def change_status(
     new_status: OrderStatus,
     *,
     user_id: UUID | None,
+    occurred_at: datetime | None = None,
 ) -> Order:
     """
     Holatni o'zgartiradi. Tasdiqlashda mahsulot ombordan chiqariladi; tasdiqlangan
@@ -140,7 +141,7 @@ async def change_status(
         raise OrderError("bad_transition", f"{order.status} -> {new_status}")
 
     was_deducted = order.status in (OrderStatus.CONFIRMED, OrderStatus.DELIVERING)
-    now = datetime.now(UTC)
+    now = occurred_at or datetime.now(UTC)
 
     if new_status == OrderStatus.CONFIRMED:
         wh = await inventory.default_warehouse(session, tenant.id)
@@ -158,6 +159,7 @@ async def change_status(
                     qty=-item.qty,
                     order_id=order.id,
                     user_id=user_id,
+                    occurred_at=occurred_at,
                 )
             except inventory.InsufficientStock as e:
                 raise OrderError("insufficient_stock", item.name) from e
@@ -177,6 +179,7 @@ async def change_status(
                 order_id=order.id,
                 note="Buyurtma bekor qilindi",
                 user_id=user_id,
+                occurred_at=occurred_at,
             )
 
     elif new_status == OrderStatus.DELIVERED:

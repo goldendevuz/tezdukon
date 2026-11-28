@@ -10,6 +10,11 @@ export class ApiError extends Error {
   }
 }
 
+interface RequestExtra {
+  headers?: Record<string, string>;
+  signal?: AbortSignal;
+}
+
 interface ClientOptions {
   getToken: () => string | null;
   /** 401 bo'lganda tokenni yangilashga urinadi; muvaffaqiyatli bo'lsa so'rov qaytariladi. */
@@ -18,8 +23,8 @@ interface ClientOptions {
 }
 
 export function createClient({ getToken, refresh, onUnauthorized }: ClientOptions) {
-  async function send(method: string, path: string, body?: unknown): Promise<Response> {
-    const headers: Record<string, string> = {};
+  async function send(method: string, path: string, body?: unknown, init?: RequestExtra): Promise<Response> {
+    const headers: Record<string, string> = { ...init?.headers };
     const token = getToken();
     if (token) headers.Authorization = `Bearer ${token}`;
     const isForm = body instanceof FormData;
@@ -28,13 +33,14 @@ export function createClient({ getToken, refresh, onUnauthorized }: ClientOption
       method,
       headers,
       body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
+      signal: init?.signal,
     });
   }
 
-  async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-    let res = await send(method, path, body);
+  async function request<T>(method: string, path: string, body?: unknown, init?: RequestExtra): Promise<T> {
+    let res = await send(method, path, body, init);
     if (res.status === 401 && refresh && (await refresh())) {
-      res = await send(method, path, body);
+      res = await send(method, path, body, init);
     }
     if (res.status === 204) return undefined as T;
     const data = await res.json().catch(() => null);
@@ -44,6 +50,8 @@ export function createClient({ getToken, refresh, onUnauthorized }: ClientOption
       const code = typeof detail === "string" ? detail : (detail?.code ?? `http_${res.status}`);
       throw new ApiError(res.status, code, typeof detail === "object" ? detail?.detail : undefined);
     }
+    // 200 bilan JSON bo'lmagan javob (masalan, Wi-Fi kirish sahifasi) — muvaffaqiyat emas
+    if (data === null) throw new ApiError(502, "bad_response");
     return data as T;
   }
 
@@ -56,6 +64,9 @@ export function createClient({ getToken, refresh, onUnauthorized }: ClientOption
     /** multipart/form-data — fayl yuklash */
     upload: <T>(path: string, form: FormData) => request<T>("POST", path, form),
     raw: (path: string) => send("GET", path),
+    /** Qo'shimcha sarlavha va bekor qilish signali bilan (offline navbat) */
+    send: <T>(method: "POST" | "PATCH", path: string, body: unknown, init: RequestExtra) =>
+      request<T>(method, path, body, init),
   };
 }
 

@@ -8,6 +8,7 @@ import { money, qty } from "../../shared/format";
 import { pick } from "../../shared/i18n";
 import type { StockRow } from "../../shared/types";
 import { Button, Card, Empty, Field, Input, Spinner } from "../../shared/ui";
+import { submit } from "../offline/outbox";
 import { api } from "../session";
 
 type Kind = "receipt" | "writeoff" | "adjustment";
@@ -100,15 +101,19 @@ function MovementForm({ row, onClose }: { row: StockRow; onClose: () => void }) 
 
   const save = useMutation({
     mutationFn: () =>
-      api.post("/api/stock/movements", {
-        product_id: row.product_id,
-        kind,
-        qty: amount.replace(",", "."),
-        unit_cost: kind === "receipt" && unitCost ? Number(unitCost) : null,
-        expires_on: kind === "receipt" && expires ? expires : null,
-        note: note || null,
+      submit({
+        kind: "stock.movement",
+        body: {
+          product_id: row.product_id,
+          kind,
+          qty: amount.replace(",", "."),
+          unit_cost: kind === "receipt" && unitCost ? Number(unitCost) : null,
+          expires_on: kind === "receipt" && expires ? expires : null,
+          note: note || null,
+        },
       }),
-    onSuccess: () => {
+    onSuccess: (sent) => {
+      if (!sent) return onClose();
       qc.invalidateQueries({ queryKey: ["stock"] });
       qc.invalidateQueries({ queryKey: ["products"] });
       onClose();

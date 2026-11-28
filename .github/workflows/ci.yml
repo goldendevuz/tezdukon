@@ -65,6 +65,7 @@ jobs:
           docker run --rm tezdukon-web sh -c '
             grep -q "Tezdukon — Telegramda" /usr/share/nginx/html/index.html &&
             test -f /usr/share/nginx/html/panel/index.html &&
+            test -f /usr/share/nginx/html/panel/sw.js &&
             test -f /usr/share/nginx/html/app/index.html'
 
   # CD: main'ga push bo'lganda, barcha tekshiruvlar o'tsa — serverga deploy.

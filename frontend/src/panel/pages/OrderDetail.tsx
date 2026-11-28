@@ -8,6 +8,7 @@ import { dateTime, money } from "../../shared/format";
 import type { Order, OrderStatus, PaymentStatus, User } from "../../shared/types";
 import { Badge, Button, Card, Input, Select, Spinner, statusTone } from "../../shared/ui";
 import { isCourierOnly, useMe } from "../App";
+import { submit } from "../offline/outbox";
 import { api } from "../session";
 
 const NEXT: Partial<Record<OrderStatus, { status: OrderStatus; key: string; icon: typeof Check }[]>> = {
@@ -42,14 +43,19 @@ export function OrderDetail() {
         : t("common.error"),
     );
 
+  /** Navbatga qo'yilgan amalda javob o'rniga qurilmadagi (yangilangan) buyurtma. */
+  const orCached = async (sent: Promise<Order | null>) => (await sent) ?? qc.getQueryData<Order>(["order", id])!;
   const setStatus = useMutation({
-    mutationFn: (status: OrderStatus) => api.post<Order>(`/api/orders/${id}/status`, { status }),
+    mutationFn: (status: OrderStatus) => orCached(submit<Order>({ kind: "order.status", orderId: id!, status })),
     onSuccess: onDone,
     onError,
   });
   const patch = useMutation({
     mutationFn: (body: { courier_id?: string | null; payment_status?: PaymentStatus; delivery_fee?: number }) =>
-      api.patch<Order>(`/api/orders/${id}`, body),
+      // To'lov belgisi oflaynda ham ishlaydi; kuryer biriktirish va narx internet talab qiladi
+      body.payment_status === "paid"
+        ? orCached(submit<Order>({ kind: "order.paid", orderId: id! }))
+        : api.patch<Order>(`/api/orders/${id}`, body),
     onSuccess: onDone,
     onError,
   });

@@ -1,10 +1,10 @@
 """Ombor qoldig'ini o'zgartiradigan yagona joy — boshqa kod StockLevel'ni to'g'ridan-to'g'ri yozmaydi."""
 
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -57,6 +57,7 @@ async def apply_movement(
     expires_on: date | None = None,
     note: str | None = None,
     user_id: UUID | None = None,
+    occurred_at: datetime | None = None,
 ) -> StockMovement:
     """
     Harakat yozadi va qoldiqni qatorni qulflab yangilaydi (parallel buyurtmalarda
@@ -90,6 +91,36 @@ async def apply_movement(
         expires_on=expires_on,
         note=note,
         created_by_id=user_id,
+        **({"created_at": occurred_at} if occurred_at else {}),
     )
     session.add(movement)
     return movement
+
+
+async def counted_delta(
+    session: AsyncSession,
+    *,
+    warehouse_id: UUID,
+    product_id: UUID,
+    counted: Decimal,
+    at: datetime | None = None,
+) -> Decimal:
+    """
+    Inventarizatsiya farqi: sanalgan miqdor minus o'sha paytdagi qoldiq. `at` berilsa
+    (offline sanalgan), undan keyingi harakatlar hisobdan chiqarib qaraladi — oradagi
+    sotuv yo'qolmaydi.
+    """
+    current = await session.scalar(
+        select(StockLevel.qty).where(
+            StockLevel.warehouse_id == warehouse_id, StockLevel.product_id == product_id
+        )
+    ) or Decimal(0)
+    if at is not None:
+        current -= await session.scalar(
+            select(func.coalesce(func.sum(StockMovement.qty), 0)).where(
+                StockMovement.warehouse_id == warehouse_id,
+                StockMovement.product_id == product_id,
+                StockMovement.created_at > at,
+            )
+        )
+    return counted - current

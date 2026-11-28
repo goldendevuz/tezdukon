@@ -38,6 +38,10 @@ def today_of(tenant: Tenant) -> date:
     return datetime.now(tz_of(tenant)).date()
 
 
+def local_date(tenant: Tenant, moment: datetime) -> date:
+    return moment.astimezone(tz_of(tenant)).date()
+
+
 def parse_month(value: str | None, tenant: Tenant) -> date:
     """'2026-10' → 2026-10-01; bo'sh bo'lsa — joriy oy."""
     if value is None:
