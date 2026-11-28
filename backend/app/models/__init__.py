@@ -1,3 +1,4 @@
+from app.models.ai import AIConversation, AIUsage
 from app.models.base import Base
 from app.models.catalog import Brand, Category, Product, Unit
 from app.models.hr import Attendance, Expense, ExpenseCategory, PayrollEntry, PayrollKind
@@ -18,6 +19,8 @@ from app.models.tenant import Customer, Role, Tenant, User
 
 __all__ = [
     "AppliedOperation",
+    "AIConversation",
+    "AIUsage",
     "Attendance",
     "Expense",
     "ExpenseCategory",

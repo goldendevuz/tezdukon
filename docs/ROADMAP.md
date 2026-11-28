@@ -50,6 +50,7 @@
 - [ ] Tarif rejalar, bepul sinov, obuna to'lovi
 - [ ] Click / Payme / Uzum onlayn to'lov
 - [x] AI: mahsulot nomlari tarjimasi va tavsifi (panel → Mahsulotlar, tasdiqlash bilan)
+- [ ] AI sotuvchi: botda katalog bo'yicha javob (1-bosqich tayyor, standart o'chiq); buyurtma qoralamasi, operatorga o'tkazish va panelda boshqarish keyingi bosqichda
 - [ ] Subdomenlar: `<slug>.tezdukon.uz` — ochiq veb-vitrina (SEO), wildcard DNS va TLS
 - [ ] Menyu (kafe/restoran) va bron rejimlari
 - [ ] Mobil ilovalar (Capacitor yoki Tauri mobile) — React kodi qayta ishlatiladi; Windows ilova alohida bo'limda

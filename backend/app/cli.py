@@ -6,6 +6,7 @@ Boshqaruv buyruqlari:
     uv run python -m app.cli import-catalog <slug> data/catalog_azizon_quqon.csv
     uv run python -m app.cli polling <slug>                      # lokal test uchun (webhooksiz)
     uv run python -m app.cli setup-platform-bot                  # @tezdukon_bot profili (uz/ru)
+    uv run python -m app.cli ai-seller <slug> on|off             # AI sotuvchi (standart: o'chiq)
 """
 
 import argparse
@@ -20,6 +21,7 @@ from app.core.config import get_settings
 from app.core.db import SessionLocal
 from app.core.security import hash_password, normalize_phone
 from app.models import Role, Tenant, User
+from app.services import ai
 from app.services.catalog_import import import_csv
 
 
@@ -89,6 +91,16 @@ async def polling(a) -> None:
     await runtime.dp.start_polling(bot, tenant_id=tenant.id)
 
 
+async def ai_seller(a) -> None:
+    async with SessionLocal() as session:
+        tenant = await _tenant(session, a.slug)
+        tenant.ai_seller_enabled = a.state == "on"
+        await session.commit()
+    print(f"{tenant.slug}: AI sotuvchi {a.state}")
+    if a.state == "on" and not ai.enabled():
+        print("Diqqat: AI_BASE_URL yoki AI_API_KEY bo'sh — AI javob bermaydi")
+
+
 async def setup_platform_bot(_a) -> None:
     from app.bot.platform_profile import apply_profile
 
@@ -135,6 +147,11 @@ def main() -> None:
     c = sub.add_parser("polling")
     c.add_argument("slug")
     c.set_defaults(fn=polling)
+
+    c = sub.add_parser("ai-seller", help="do'konda AI sotuvchini yoqish yoki o'chirish")
+    c.add_argument("slug")
+    c.add_argument("state", choices=["on", "off"])
+    c.set_defaults(fn=ai_seller)
 
     c = sub.add_parser("setup-platform-bot")
     c.set_defaults(fn=setup_platform_bot)

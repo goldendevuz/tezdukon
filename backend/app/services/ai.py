@@ -1,9 +1,10 @@
 """
 AI yordamchi: mahsulot nomini o'zbekchaga o'giradi va qisqa tavsif taklif qiladi.
 
-OpenAI bilan mos istalgan API ishlaydi (AI_BASE_URL, AI_API_KEY, AI_MODEL). Modelga faqat
-mahsulot nomi va toifasi yuboriladi — mijoz yoki buyurtma ma'lumoti yuborilmaydi.
-Natija bazaga yozilmaydi: xodim ko'rib chiqib tasdiqlaydi.
+OpenAI bilan mos istalgan API ishlaydi (AI_BASE_URL, AI_API_KEY, AI_MODEL). Tarjimada modelga
+faqat mahsulot nomi va toifasi yuboriladi, natija bazaga yozilmaydi: xodim ko'rib chiqib
+tasdiqlaydi. `chat` — AI sotuvchi uchun (`services/ai_seller.py`): u yoqilgan do'konlarda mijoz
+xabarini yuboradi (telefon va karta raqamlari niqoblanadi).
 """
 
 import json
@@ -99,6 +100,33 @@ async def complete(user_message: str, model: str) -> str:
             r.raise_for_status()
             return r.json()["choices"][0]["message"]["content"]
     except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError) as e:
+        log.warning("AI so'rovi bajarilmadi: %s", type(e).__name__)
+        raise AIError("unavailable") from e
+
+
+async def chat(messages: list[dict], tools: list[dict], model: str) -> tuple[dict, int]:
+    """Tool chaqiruvlari bilan suhbat. Natija: (model xabari, sarflangan tokenlar)."""
+    s = get_settings()
+    try:
+        async with httpx.AsyncClient(timeout=ATTEMPT_TIMEOUT) as client:
+            r = await client.post(
+                f"{s.ai_base_url.rstrip('/')}/chat/completions",
+                headers={"Authorization": f"Bearer {s.ai_api_key}"},
+                json={
+                    "model": model,
+                    "temperature": 0.2,
+                    "stream": False,
+                    "messages": messages,
+                    "tools": tools,
+                },
+            )
+            r.raise_for_status()
+            data = r.json()
+            message = data["choices"][0]["message"]
+            if not isinstance(message, dict):
+                raise TypeError("message")
+            return message, int((data.get("usage") or {}).get("total_tokens") or 0)
+    except (httpx.HTTPError, AttributeError, KeyError, IndexError, TypeError, ValueError) as e:
         log.warning("AI so'rovi bajarilmadi: %s", type(e).__name__)
         raise AIError("unavailable") from e
 

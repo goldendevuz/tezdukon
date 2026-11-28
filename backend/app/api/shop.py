@@ -1,13 +1,13 @@
 """Mini App (B2C mijoz) API — /api/shop/{slug}/..."""
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, status
-from sqlalchemy import func, select
+from sqlalchemy import select
 
 from app.api.deps import Session, ShopCustomer, ShopTenant
 from app.api.orders import order_error, order_out
 from app.core.config import get_settings
 from app.core.security import InitDataError, create_token, validate_init_data
-from app.models import Category, Customer, Order, OrderChannel, Product, StockLevel
+from app.models import Category, Customer, Order, OrderChannel
 from app.schemas import (
     MiniAppAuthIn,
     OrderCreateIn,
@@ -18,6 +18,7 @@ from app.schemas import (
 )
 from app.services import notify, salesdoc
 from app.services.orders import LineIn, OrderError, create_order
+from app.services.shop_catalog import shop_products
 
 router = APIRouter(prefix="/api/shop/{slug}", tags=["shop"])
 
@@ -70,29 +71,8 @@ async def catalog(tenant: ShopTenant, session: Session):
         .where(Category.tenant_id == tenant.id, Category.is_active.is_(True))
         .order_by(Category.sort, Category.id)
     )
-    stock = (
-        select(StockLevel.product_id, func.sum(StockLevel.qty).label("qty"))
-        .where(StockLevel.tenant_id == tenant.id)
-        .group_by(StockLevel.product_id)
-        .subquery()
-    )
-    rows = await session.execute(
-        select(Product, stock.c.qty)
-        .outerjoin(stock, stock.c.product_id == Product.id)
-        .where(
-            Product.tenant_id == tenant.id,
-            Product.is_active.is_(True),
-            Product.show_in_shop.is_(True),
-            Product.price > 0,
-            Product.image_url.is_not(None),
-        )
-        .order_by(Product.sort, Product.name_ru)
-    )
     products = []
-    for p, qty in rows:
-        # Qoldiq yozuvi bor-u, lekin 0/manfiy — tugagan, mijozga ko'rsatilmaydi
-        if qty is not None and qty <= 0:
-            continue
+    for p, qty in await shop_products(session, tenant.id):
         out = ShopProductOut.model_validate(p)
         # Inventarizatsiya qilinmagan (qoldiq yozuvi yo'q) mahsulot mavjud deb hisoblanadi
         out.stock_status = "unknown" if qty is None else "in"

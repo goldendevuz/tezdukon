@@ -49,6 +49,23 @@ TEXTS: dict[str, dict[str, str]] = {
         "uz": "🛵 Buyurtma #{number}: yetkazib berish {fee} so'm. Yangi jami: {total} so'm.",
         "ru": "🛵 Заказ #{number}: доставка {fee} сум. Новый итог: {total} сум.",
     },
+    "ai_intro": {
+        "uz": "🤖 Men «{shop}» do'konining AI yordamchisiman va xato qilishim mumkin. "
+        "Javob tayyorlash uchun yozganlaringiz AI xizmatiga yuboriladi.",
+        "ru": "🤖 Я ИИ-помощник магазина «{shop}» и могу ошибаться. "
+        "Чтобы подготовить ответ, ваши сообщения передаются ИИ-сервису.",
+    },
+    "ai_limit": {
+        "uz": "Bugungi AI javoblari chegarasiga yetdik. Mahsulot va narxlarni do'kon tugmasi orqali ko'ring.",
+        "ru": "Лимит ответов ИИ на сегодня исчерпан. Товары и цены смотрите по кнопке магазина.",
+    },
+    "ai_unavailable": {
+        "uz": "Hozir javob bera olmayapman. Mahsulot va narxlarni do'kon tugmasi orqali ko'ring.",
+        "ru": "Сейчас не могу ответить. Товары и цены смотрите по кнопке магазина.",
+    },
+    "ai_found": {"uz": "Katalogdan topilganlar:", "ru": "Нашлось в каталоге:"},
+    "ai_price": {"uz": "• {name} — {price} so'm", "ru": "• {name} — {price} сум"},
+    "ai_price_kg": {"uz": "• {name} — {price} so'm / kg", "ru": "• {name} — {price} сум / кг"},
     "pay_by_card": {
         "uz": "\n\n💳 To'lov: <code>{card}</code> ({holder}) kartasiga {total} so'm o'tkazing "
         "va chek suratini shu yerga yuboring.",
