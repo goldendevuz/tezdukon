@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { ArrowRight, Check, ChevronDown, CircleCheck, EyeOff, Lightbulb, RotateCcw, UserPlus } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, CircleCheck, EyeOff, Lightbulb, ListChecks, RotateCcw, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -10,11 +10,12 @@ import type { Task, User } from "../../shared/types";
 import { Badge, Button, Card, Empty, Spinner } from "../../shared/ui";
 import { useMe } from "../App";
 import { api } from "../session";
+import { Chip, ChipRow, IconBadge, PageHeader } from "../components/kit";
 
 export function ProgressBar({ done, total, className }: { done: number; total: number; className?: string }) {
   const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
   return (
-    <div className={clsx("h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-ink-800", className)} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+    <div className={clsx("h-3 overflow-hidden rounded-full border-2 border-[var(--line)] bg-white dark:bg-ink-800", className)} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
       <div className="h-full rounded-full bg-brand-gradient transition-all duration-500" style={{ width: `${pct}%` }} />
     </div>
   );
@@ -34,32 +35,16 @@ export function Tasks() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">{t("tasks.title")}</h1>
-        <p className="mt-1 text-sm text-zinc-500">{t("tasks.subtitle")}</p>
-      </div>
+      <PageHeader title={t("tasks.title")} subtitle={t("tasks.subtitle")} />
 
-      <div className="flex gap-2">
-        {(["open", "archive"] as const).map((k) => {
-          const n = k === "open" ? open.length : archive.length;
-          return (
-            <button
-              key={k}
-              type="button"
-              onClick={() => setTab(k)}
-              className={clsx(
-                "inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold transition",
-                tab === k
-                  ? "bg-ink-950 text-white dark:bg-white dark:text-ink-950"
-                  : "bg-white text-zinc-600 ring-1 ring-zinc-200 hover:bg-zinc-50 dark:bg-ink-900 dark:text-zinc-400 dark:ring-ink-800",
-              )}
-            >
-              {t(`tasks.${k}`)}
-              <span className="tabular text-xs opacity-70">{n}</span>
-            </button>
-          );
-        })}
-      </div>
+      <ChipRow>
+        {(["open", "archive"] as const).map((k) => (
+          <Chip key={k} active={tab === k} onClick={() => setTab(k)}>
+            {t(`tasks.${k}`)}
+            <span className="tabular text-xs opacity-70">{k === "open" ? open.length : archive.length}</span>
+          </Chip>
+        ))}
+      </ChipRow>
 
       {tasks.isLoading ? (
         <Spinner />
@@ -70,7 +55,7 @@ export function Tasks() {
           </Empty>
         </Card>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-4">
           {list.map((task) => (
             <TaskCard key={task.key} task={task} defaultOpen={tab === "open" && list.length === 1} />
           ))}
@@ -103,17 +88,12 @@ function TaskCard({ task, defaultOpen }: { task: Task; defaultOpen: boolean }) {
   return (
     <Card className={clsx("overflow-hidden", archived && "opacity-80")}>
       <div className="flex items-start gap-3 p-4 sm:p-5">
-        <div
-          className={clsx(
-            "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full",
-            task.status === "done" ? "bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30" : "bg-brand-50 text-brand-600 dark:bg-brand-900/30",
-          )}
-        >
-          {task.status === "done" ? <Check className="size-4" /> : task.status === "dismissed" ? <EyeOff className="size-4" /> : <span className="size-2 rounded-full bg-brand-500" />}
-        </div>
+        <IconBadge accent={task.status === "done" ? "mint" : task.status === "dismissed" ? "aqua" : "sun"}>
+          {task.status === "done" ? <Check /> : task.status === "dismissed" ? <EyeOff /> : <ListChecks />}
+        </IconBadge>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="font-bold">{tr(task.title)}</h2>
+            <h2 className="text-lg leading-snug font-extrabold tracking-tight">{tr(task.title)}</h2>
             {task.assigned_to_me && <Badge tone="brand">{t("tasks.assignedToMe")}</Badge>}
           </div>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{tr(task.summary)}</p>
@@ -153,18 +133,18 @@ function TaskCard({ task, defaultOpen }: { task: Task; defaultOpen: boolean }) {
         type="button"
         onClick={() => setExpanded(!expanded)}
         aria-expanded={expanded}
-        className="flex w-full items-center justify-between border-t border-zinc-100 px-4 py-2.5 text-sm font-semibold text-brand-700 hover:bg-zinc-50 sm:px-5 dark:border-ink-800 dark:text-brand-300 dark:hover:bg-ink-800/50"
+        className="flex w-full items-center justify-between rule-t px-4 py-2.5 text-sm font-extrabold text-brand-700 hover:bg-mist sm:px-5 dark:text-brand-300 dark:hover:bg-ink-800/50"
       >
         {t("tasks.howTo")}
         <ChevronDown className={clsx("size-4 transition", expanded && "rotate-180")} />
       </button>
 
       {expanded && (
-        <div className="space-y-4 border-t border-zinc-100 bg-mist/60 px-4 py-4 sm:px-5 dark:border-ink-800 dark:bg-ink-950/40">
+        <div className="space-y-4 rule-t bg-mist/60 px-4 py-4 sm:px-5 dark:bg-ink-950/40">
           <ol className="space-y-3">
             {steps.map((step, i) => (
               <li key={i} className="flex gap-3 text-sm leading-relaxed">
-                <span className="tabular flex size-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-brand-600 ring-1 ring-zinc-200 dark:bg-ink-800 dark:ring-ink-700">
+                <span className="tabular flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-ink-950 bg-sun text-xs font-extrabold text-ink-950">
                   {i + 1}
                 </span>
                 <span>{step}</span>
@@ -172,7 +152,7 @@ function TaskCard({ task, defaultOpen }: { task: Task; defaultOpen: boolean }) {
             ))}
           </ol>
           {tips.length > 0 && (
-            <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-900/20 dark:text-amber-200">
+            <div className="rounded-2xl border-2 border-ink-950 bg-sun/35 p-3 text-sm font-medium dark:border-sun/60 dark:bg-sun/10">
               <p className="mb-1 flex items-center gap-1.5 font-semibold">
                 <Lightbulb className="size-4" /> {t("tasks.tips")}
               </p>
@@ -188,7 +168,7 @@ function TaskCard({ task, defaultOpen }: { task: Task; defaultOpen: boolean }) {
 
       {assigning && <Assign task={task} onDone={(u) => { refresh(u); setAssigning(false); }} onCancel={() => setAssigning(false)} />}
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-zinc-100 px-4 py-3 sm:px-5 dark:border-ink-800">
+      <div className="flex flex-wrap items-center gap-3 rule-t px-4 py-3 sm:px-5">
         {!archived && (
           <Link to={task.link}>
             <Button size="sm">
@@ -237,25 +217,15 @@ function Assign({ task, onDone, onCancel }: { task: Task; onDone: (t: Task) => v
   const toggle = (id: string) => setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
 
   return (
-    <div className="space-y-3 border-t border-zinc-100 px-4 py-4 sm:px-5 dark:border-ink-800">
+    <div className="space-y-3 rule-t px-4 py-4 sm:px-5">
       <p className="text-sm text-zinc-500">{t("tasks.assignHint")}</p>
       <div className="flex flex-wrap gap-2">
         {(users.data ?? [])
           .filter((u) => u.is_active)
           .map((u) => (
-            <button
-              key={u.id}
-              type="button"
-              onClick={() => toggle(u.id)}
-              className={clsx(
-                "rounded-full px-3 py-1.5 text-sm font-semibold transition",
-                selected.includes(u.id)
-                  ? "bg-brand-500 text-white"
-                  : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-ink-800 dark:text-zinc-300",
-              )}
-            >
+            <Chip key={u.id} active={selected.includes(u.id)} onClick={() => toggle(u.id)}>
               {u.full_name}
-            </button>
+            </Chip>
           ))}
       </div>
       <div className="flex gap-2">

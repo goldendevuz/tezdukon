@@ -1,0 +1,7 @@
+@import "../index.css";
+
+/* Holat nishonlari panelda konturli "stiker" ko'rinishida */
+.tz-badge {
+  border: 1.5px solid color-mix(in srgb, currentColor 45%, transparent);
+  font-weight: 700;
+}

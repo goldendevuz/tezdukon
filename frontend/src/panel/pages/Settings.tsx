@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Check, Send } from "lucide-react";
+import { Check, CreditCard, Send, Store } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "../../shared/api";
@@ -7,6 +7,7 @@ import type { Tenant } from "../../shared/types";
 import { Button, Card, Field, Input, Select } from "../../shared/ui";
 import { useMe } from "../App";
 import { api } from "../session";
+import { CheckPill, IconBadge, Notice, PageHeader } from "../components/kit";
 
 export function Settings() {
   const { t } = useTranslation();
@@ -66,17 +67,22 @@ export function Settings() {
 
   return (
     <form
-      className="max-w-2xl space-y-5"
+      className="max-w-3xl space-y-5"
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         save.mutate();
       }}
     >
-      <h1 className="text-2xl font-bold tracking-tight">{t("settings.title")}</h1>
+      <PageHeader title={t("settings.title")} />
 
       <fieldset disabled={!canEdit} className="space-y-5">
         <Card className="space-y-4 p-5">
-          <h2 className="font-bold">{t("settings.shop")}</h2>
+          <div className="flex items-center gap-3">
+            <IconBadge accent="sun">
+              <Store />
+            </IconBadge>
+            <h2 className="text-lg font-extrabold tracking-tight">{t("settings.shop")}</h2>
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t("settings.name")}>
               <Input value={form.name} onChange={set("name")} required />
@@ -106,19 +112,18 @@ export function Settings() {
               <Input inputMode="numeric" value={form.work_days_per_month} onChange={set("work_days_per_month")} />
             </Field>
           </div>
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="accent-brand-500"
-              checked={form.allow_negative_stock}
-              onChange={(e) => setForm({ ...form, allow_negative_stock: e.target.checked })}
-            />
+          <CheckPill checked={form.allow_negative_stock} onChange={(allow_negative_stock) => setForm({ ...form, allow_negative_stock })}>
             {t("settings.negative")}
-          </label>
+          </CheckPill>
         </Card>
 
         <Card className="space-y-4 p-5">
-          <h2 className="font-bold">{t("settings.payments")}</h2>
+          <div className="flex items-center gap-3">
+            <IconBadge accent="mint">
+              <CreditCard />
+            </IconBadge>
+            <h2 className="text-lg font-extrabold tracking-tight">{t("settings.payments")}</h2>
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t("settings.card")}>
               <Input inputMode="numeric" value={form.payment_card_number} onChange={set("payment_card_number")} placeholder="8600 •••• •••• ••••" />
@@ -132,9 +137,14 @@ export function Settings() {
 
       <Card className="space-y-4 p-5">
         <div className="flex items-center justify-between gap-3">
-          <div>
-            <h2 className="font-bold">{t("settings.bot")}</h2>
-            <p className="text-sm text-zinc-500">{tenant.bot_username ? `@${tenant.bot_username}` : t("settings.botNotSet")}</p>
+          <div className="flex min-w-0 items-center gap-3">
+            <IconBadge accent="aqua">
+              <Send />
+            </IconBadge>
+            <div className="min-w-0">
+              <h2 className="text-lg font-extrabold tracking-tight">{t("settings.bot")}</h2>
+              <p className="truncate text-sm text-zinc-500">{tenant.bot_username ? `@${tenant.bot_username}` : t("settings.botNotSet")}</p>
+            </div>
           </div>
           {tenant.bot_username && (
             <a href={`https://t.me/${tenant.bot_username}`} target="_blank" rel="noreferrer">
@@ -146,7 +156,7 @@ export function Settings() {
         </div>
 
         {canEdit && (
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
             <div className="flex-1">
               <Field label={tenant.bot_username ? t("settings.botChange") : t("settings.botConnect")} hint={t("settings.botTokenHint")}>
                 <Input
@@ -165,7 +175,7 @@ export function Settings() {
                 />
               </Field>
             </div>
-            <Button type="button" variant="secondary" loading={setBot.isPending} disabled={!botToken.trim()} onClick={submitBot}>
+            <Button type="button" variant="secondary" className="sm:mt-[1.625rem] sm:h-11" loading={setBot.isPending} disabled={!botToken.trim()} onClick={submitBot}>
               {t("settings.botConnect")}
             </Button>
           </div>
@@ -175,7 +185,7 @@ export function Settings() {
             <Check className="size-4" /> {t("settings.botConnected")}
           </span>
         )}
-        {botError && <span className="block text-sm font-medium text-red-600">{botError}</span>}
+        {botError && <Notice tone="error">{botError}</Notice>}
       </Card>
 
       {canEdit && (

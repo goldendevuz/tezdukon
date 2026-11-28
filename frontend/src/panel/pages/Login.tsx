@@ -45,7 +45,9 @@ export function Login() {
         <form onSubmit={submit} className="w-full max-w-sm space-y-6">
           <Logo className="lg:hidden" />
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">{t("login.title")}</h1>
+            <h1 className="text-3xl font-extrabold tracking-tight">
+              <span className="marker">{t("login.title")}</span>
+            </h1>
             <p className="mt-1 text-sm text-zinc-500">{t("login.subtitle")}</p>
           </div>
           <div className="space-y-4">
@@ -70,7 +72,7 @@ export function Login() {
             </Field>
           </div>
           {error && (
-            <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-300">
+            <p role="alert" className="rounded-2xl border-2 border-ink-950 bg-coral px-3 py-2 text-sm font-bold text-ink-950">
               {error}
             </p>
           )}

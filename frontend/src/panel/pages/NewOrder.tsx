@@ -1,15 +1,16 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { ArrowLeft, Minus, Plus, Search, Trash2 } from "lucide-react";
+import { Minus, Plus, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { ApiError } from "../../shared/api";
 import { money, qty as fmtQty } from "../../shared/format";
 import { pick } from "../../shared/i18n";
 import type { Order, Page, PaymentMethod, Product } from "../../shared/types";
 import { Button, Card, Field, Input } from "../../shared/ui";
 import { useMe } from "../App";
+import { BackLink, Notice, PageHeader, SearchInput, Segmented } from "../components/kit";
 import { api } from "../session";
 
 interface Line {
@@ -73,26 +74,21 @@ export function NewOrder() {
 
   return (
     <div className="space-y-5">
-      <Link to="/orders" className="inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200">
-        <ArrowLeft className="size-4" /> {t("orders.title")}
-      </Link>
-      <h1 className="text-2xl font-bold tracking-tight">{t("newOrder.title")}</h1>
+      <BackLink to="/orders">{t("orders.title")}</BackLink>
+      <PageHeader title={t("newOrder.title")} />
 
-      <div className="grid gap-4 lg:grid-cols-5">
-        <Card className="overflow-hidden lg:col-span-3">
-          <div className="border-b border-zinc-100 p-4 dark:border-ink-800">
-            <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400" />
-              <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("newOrder.search")} className="pl-9" autoFocus />
-            </div>
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-5">
+        <Card className="min-w-0 overflow-hidden lg:col-span-3">
+          <div className="rule-b p-4">
+            <SearchInput value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("newOrder.search")} autoFocus />
           </div>
-          <ul className="max-h-[60vh] divide-y divide-zinc-100 overflow-y-auto dark:divide-ink-800">
+          <ul className="rows max-h-[60vh] overflow-y-auto">
             {available.map((p) => {
               const n = qtyOf(p);
               return (
-                <li key={p.id} className={clsx("flex items-center gap-3 px-4 py-2.5", n > 0 && "bg-brand-50/50 dark:bg-brand-900/10")}>
+                <li key={p.id} className={clsx("flex items-center gap-3 px-4 py-2.5", n > 0 && "bg-sun/20")}>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{pick(p)}</p>
+                    <p className="truncate text-sm font-bold">{pick(p)}</p>
                     <p className="tabular text-xs text-zinc-500">
                       {money(p.price)}
                       {p.unit === "kg" && ` / ${t("common.kg")}`}
@@ -114,7 +110,7 @@ export function NewOrder() {
         </Card>
 
         <form
-          className="space-y-4 lg:col-span-2"
+          className="min-w-0 space-y-5 lg:col-span-2"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             setError(null);
@@ -122,7 +118,7 @@ export function NewOrder() {
           }}
         >
           <Card className="p-4">
-            <h2 className="mb-2 font-bold">{t("orders.items")}</h2>
+            <h2 className="mb-2 text-lg font-extrabold tracking-tight">{t("orders.items")}</h2>
             {lines.length ? (
               <ul className="space-y-2">
                 {lines.map((l) => (
@@ -139,12 +135,12 @@ export function NewOrder() {
             ) : (
               <p className="text-sm text-zinc-500">{t("newOrder.pickProducts")}</p>
             )}
-            <dl className="mt-3 space-y-1 border-t border-zinc-100 pt-3 text-sm dark:border-ink-800">
+            <dl className="mt-3 space-y-1 rule-t pt-3 text-sm">
               <div className="flex justify-between text-zinc-500">
                 <dt>{t("orders.delivery")}</dt>
                 <dd className="tabular">{money(deliveryFee)}</dd>
               </div>
-              <div className="flex justify-between text-base font-bold">
+              <div className="flex justify-between text-xl font-extrabold">
                 <dt>{t("orders.total")}</dt>
                 <dd className="tabular">{money(total)}</dd>
               </div>
@@ -164,23 +160,12 @@ export function NewOrder() {
             <Field label={t("orders.comment")}>
               <Input value={form.comment} onChange={set("comment")} />
             </Field>
-            <div className="flex rounded-xl bg-zinc-100 p-1 text-sm font-semibold dark:bg-ink-800">
-              {(["cash", "card_transfer"] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => setPayment(m)}
-                  className={clsx("flex-1 rounded-lg px-3 py-1.5 transition", payment === m ? "bg-white shadow-sm dark:bg-ink-700" : "text-zinc-500")}
-                >
-                  {t(`payment.${m}`)}
-                </button>
-              ))}
-            </div>
+            <Segmented value={payment} onChange={setPayment} options={(["cash", "card_transfer"] as const).map((m) => ({ value: m, label: t(`payment.${m}`) }))} />
           </Card>
 
-          {error && <p className="text-sm font-medium text-red-600">{error}</p>}
+          {error && <Notice tone="error">{error}</Notice>}
           {subtotal > 0 && subtotal < tenant.min_order_total && (
-            <p className="text-sm text-amber-700">{t("shop.minTotal", { total: money(tenant.min_order_total) })}</p>
+            <Notice tone="warn">{t("shop.minTotal", { total: money(tenant.min_order_total) })}</Notice>
           )}
           <Button type="submit" size="lg" className="w-full" loading={create.isPending} disabled={!lines.length || subtotal < tenant.min_order_total}>
             {t("newOrder.submit", { total: money(total) })}
@@ -193,7 +178,7 @@ export function NewOrder() {
 
 function Stepper({ value, unit, onMinus, onPlus }: { value: number; unit: "pcs" | "kg"; onMinus: () => void; onPlus: () => void }) {
   return (
-    <div className="flex items-center rounded-xl bg-brand-500 text-white">
+    <div className="flex items-center rounded-full border-2 border-ink-950 bg-sun text-ink-950">
       <button type="button" onClick={onMinus} className="p-2" aria-label="-">
         <Minus className="size-4" />
       </button>

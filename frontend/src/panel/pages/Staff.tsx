@@ -9,6 +9,7 @@ import { Badge, Button, Card, Empty, Field, Input, Spinner } from "../../shared/
 import { useMe } from "../App";
 import { monthOf, todayIn } from "../hr";
 import { api } from "../session";
+import { Avatar, CheckPill, Chip, Notice, PageHeader } from "../components/kit";
 
 const ROLES: Role[] = ["admin", "operator", "warehouse", "cashier", "courier", "owner"];
 
@@ -34,14 +35,13 @@ export function Staff() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight">{t("staff.title")}</h1>
+      <PageHeader title={t("staff.title")}>
         {canManage && (
           <Button onClick={() => setCreating(true)}>
             <Plus className="size-4" /> {t("staff.new")}
           </Button>
         )}
-      </div>
+      </PageHeader>
 
       {creating && <NewUser onClose={() => setCreating(false)} />}
 
@@ -50,67 +50,57 @@ export function Staff() {
       ) : !users.data?.length ? (
         <Empty icon={<UserRound className="size-10" />} title={t("common.empty")} />
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-2">
           {users.data.map((u) => (
             <Card key={u.id} className={clsx("p-5", !u.is_active && "opacity-60")}>
               <div className="flex items-start gap-3">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-gradient text-sm font-bold text-white">
-                  {u.full_name.slice(0, 1).toUpperCase()}
-                </div>
+                <Avatar name={u.full_name} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold">{u.full_name}</p>
-                  <a href={`tel:${u.phone}`} className="tabular text-sm text-zinc-500">
+                  <p className="truncate text-lg leading-snug font-extrabold">{u.full_name}</p>
+                  <a href={`tel:${u.phone}`} className="tabular block text-sm text-zinc-500">
                     {u.phone}
                   </a>
+                  <div className="mt-1.5">
+                    <Badge tone={u.telegram_id ? "green" : "gray"}>
+                      <Send className="size-3" /> {u.telegram_id ? t("staff.linked") : t("staff.notLinked")}
+                    </Badge>
+                  </div>
                 </div>
-                <Badge tone={u.telegram_id ? "green" : "gray"}>
-                  <Send className="size-3" /> {u.telegram_id ? t("staff.linked") : t("staff.notLinked")}
-                </Badge>
                 {canManage && (!u.roles.includes("owner") || me.roles.includes("owner")) && (
                   <button
                     type="button"
                     title={t("staff.edit")}
                     onClick={() => setEditingId(editingId === u.id ? null : u.id)}
-                    className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-ink-800"
+                    className="rounded-full border-2 border-transparent p-1.5 text-zinc-500 transition hover:border-[var(--line)] hover:bg-sun hover:text-ink-950"
                   >
                     <Pencil className="size-4" />
                   </button>
                 )}
               </div>
               {editingId === u.id && <EditUserLoader user={u} onClose={() => setEditingId(null)} />}
-              <div className="mt-4 flex flex-wrap gap-1.5">
+              <div className="mt-4 flex flex-wrap gap-2">
                 {ROLES.map((r) => {
                   const on = u.roles.includes(r);
                   const locked = !canManage || (r === "owner" && !me.roles.includes("owner"));
                   return (
-                    <button
+                    <Chip
                       key={r}
-                      type="button"
+                      active={on}
                       disabled={locked || update.isPending}
                       onClick={() => toggleRole(u, r)}
-                      className={clsx(
-                        "rounded-full px-2.5 py-1 text-xs font-semibold transition disabled:cursor-default",
-                        on
-                          ? "bg-brand-500 text-white"
-                          : "bg-zinc-100 text-zinc-500 hover:bg-zinc-200 dark:bg-ink-800 dark:hover:bg-ink-700",
-                        locked && !on && "hidden",
-                      )}
+                      className={clsx("py-1! text-xs!", locked && !on && "hidden")}
                     >
                       {t(`staff.role.${r}`)}
-                    </button>
+                    </Chip>
                   );
                 })}
               </div>
               {canManage && u.id !== me.id && (
-                <label className="mt-4 flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
-                  <input
-                    type="checkbox"
-                    className="accent-brand-500"
-                    checked={u.is_active}
-                    onChange={(e) => update.mutate({ id: u.id, is_active: e.target.checked })}
-                  />
-                  {t("staff.active")}
-                </label>
+                <div className="mt-4">
+                  <CheckPill checked={u.is_active} onChange={(is_active) => update.mutate({ id: u.id, is_active })}>
+                    {t("staff.active")}
+                  </CheckPill>
+                </div>
               )}
             </Card>
           ))}
@@ -157,22 +147,14 @@ function NewUser({ onClose }: { onClose: () => void }) {
             <Input type="text" value={form.password} onChange={set("password")} minLength={6} required autoComplete="new-password" />
           </Field>
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2 pb-0.5">
           {ROLES.filter((r) => r !== "owner").map((r) => (
-            <button
-              key={r}
-              type="button"
-              onClick={() => setRoles(roles.includes(r) ? roles.filter((x) => x !== r) : [...roles, r])}
-              className={clsx(
-                "rounded-full px-3 py-1.5 text-xs font-semibold transition",
-                roles.includes(r) ? "bg-brand-500 text-white" : "bg-zinc-100 text-zinc-600 dark:bg-ink-800 dark:text-zinc-400",
-              )}
-            >
+            <Chip key={r} active={roles.includes(r)} onClick={() => setRoles(roles.includes(r) ? roles.filter((x) => x !== r) : [...roles, r])}>
               {t(`staff.role.${r}`)}
-            </button>
+            </Chip>
           ))}
         </div>
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <Notice tone="error">{error}</Notice>}
         <div className="flex gap-2">
           <Button type="submit" loading={create.isPending}>
             {t("common.save")}
@@ -240,7 +222,7 @@ function EditUser({ user, terms, onClose }: { user: User; terms: Payroll["rows"]
         setError(null);
         save.mutate();
       }}
-      className="mt-4 space-y-3 rounded-xl bg-mist p-4 dark:bg-ink-800"
+      className="mt-4 space-y-3 rounded-2xl border-2 border-[var(--line)] bg-mist p-4 dark:bg-ink-950/60"
     >
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("staff.fullName")}>
@@ -254,8 +236,8 @@ function EditUser({ user, terms, onClose }: { user: User; terms: Payroll["rows"]
         <Input type="text" value={form.password} onChange={set("password")} minLength={6} autoComplete="new-password" />
       </Field>
 
-      <div className="space-y-3 border-t border-zinc-200 pt-3 dark:border-ink-700">
-        <p className="text-sm font-bold">{t("staff.salary")}</p>
+      <div className="rule-t space-y-3 pt-3">
+        <p className="text-sm font-extrabold">{t("staff.salary")}</p>
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label={t("staff.baseSalary")}>
             <Input inputMode="numeric" value={form.base_salary} onChange={digits("base_salary")} placeholder="0" />
@@ -270,7 +252,7 @@ function EditUser({ user, terms, onClose }: { user: User; terms: Payroll["rows"]
         <p className="text-xs text-zinc-500">{t("staff.salaryHint")}</p>
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <Notice tone="error">{error}</Notice>}
       <div className="flex gap-2">
         <Button type="submit" size="sm" loading={save.isPending}>
           {t("common.save")}

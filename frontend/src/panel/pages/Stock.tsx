@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { Boxes, ListPlus, Search } from "lucide-react";
+import { Boxes, ListPlus } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -9,6 +9,7 @@ import { pick } from "../../shared/i18n";
 import type { StockRow } from "../../shared/types";
 import { Button, Card, Empty, Field, Input, Spinner } from "../../shared/ui";
 import { api } from "../session";
+import { PageHeader, SearchInput, Segmented } from "../components/kit";
 
 type Kind = "receipt" | "writeoff" | "adjustment";
 
@@ -29,23 +30,21 @@ export function Stock() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">{t("stock.title")}</h1>
-          <p className="text-sm text-zinc-500">
-            {t("stock.value")}: <span className="tabular font-semibold text-zinc-700 dark:text-zinc-300">{money(value)}</span>
-          </p>
-        </div>
-        <Link to="/stock/entry" className="sm:ml-auto">
+      <PageHeader
+        title={t("stock.title")}
+        subtitle={
+          <>
+            {t("stock.value")}: <span className="tabular font-extrabold text-ink-950 dark:text-zinc-200">{money(value)}</span>
+          </>
+        }
+      >
+        <SearchInput value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("common.search")} className="w-full sm:w-72" />
+        <Link to="/stock/entry">
           <Button variant="secondary">
             <ListPlus className="size-4" /> {t("stockEntry.title")}
           </Button>
         </Link>
-        <div className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400" />
-          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("common.search")} className="pl-9" />
-        </div>
-      </div>
+      </PageHeader>
 
       {selected && <MovementForm row={selected} onClose={() => setSelected(null)} />}
 
@@ -55,7 +54,7 @@ export function Stock() {
         ) : !filtered.length ? (
           <Empty icon={<Boxes className="size-10" />} title={t("common.empty")} />
         ) : (
-          <ul className="divide-y divide-zinc-100 dark:divide-ink-800">
+          <ul className="rows">
             {filtered.map((r) => {
               const n = Number(r.qty);
               return (
@@ -64,14 +63,14 @@ export function Stock() {
                     type="button"
                     onClick={() => setSelected(r)}
                     className={clsx(
-                      "flex w-full items-center gap-4 px-5 py-3 text-left transition hover:bg-zinc-50 dark:hover:bg-ink-800/60",
-                      selected?.product_id === r.product_id && "bg-brand-50/60 dark:bg-brand-900/20",
+                      "flex w-full items-center gap-4 px-5 py-3 text-left transition hover:bg-mist dark:hover:bg-ink-800/60",
+                      selected?.product_id === r.product_id && "bg-sun/25!",
                     )}
                   >
-                    <span className="min-w-0 flex-1 truncate font-medium">{pick(r)}</span>
+                    <span className="min-w-0 flex-1 truncate font-bold">{pick(r)}</span>
                     <span
                       className={clsx(
-                        "tabular font-semibold",
+                        "tabular font-extrabold whitespace-nowrap",
                         n < 0 && "text-red-600",
                         n === 0 && "text-zinc-400",
                       )}
@@ -119,24 +118,10 @@ function MovementForm({ row, onClose }: { row: StockRow; onClose: () => void }) 
     <Card className="p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="font-bold">{pick(row)}</p>
+          <p className="text-lg font-extrabold">{pick(row)}</p>
           <p className="tabular text-sm text-zinc-500">{qty(row.qty, row.unit)}</p>
         </div>
-        <div className="flex rounded-xl bg-zinc-100 p-1 text-sm font-semibold dark:bg-ink-800">
-          {(["receipt", "writeoff", "adjustment"] as const).map((k) => (
-            <button
-              key={k}
-              type="button"
-              onClick={() => setKind(k)}
-              className={clsx(
-                "rounded-lg px-3 py-1.5 transition",
-                kind === k ? "bg-white shadow-sm dark:bg-ink-700" : "text-zinc-500",
-              )}
-            >
-              {t(`stock.${k}`)}
-            </button>
-          ))}
-        </div>
+        <Segmented value={kind} onChange={setKind} options={(["receipt", "writeoff", "adjustment"] as const).map((k) => ({ value: k, label: t(`stock.${k}`) }))} />
       </div>
       <form
         onSubmit={(e: FormEvent) => {

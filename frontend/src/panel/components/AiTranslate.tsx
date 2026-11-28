@@ -46,7 +46,7 @@ export function AiTranslate() {
     <Card className="space-y-4 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-bold">{t("ai.title")}</h2>
+          <h2 className="text-lg font-extrabold tracking-tight">{t("ai.title")}</h2>
           <p className="text-sm text-zinc-500">{t("ai.pending", { n: status.data.pending })}</p>
         </div>
         <Button variant="secondary" loading={suggest.isPending} disabled={save.isPending} onClick={() => suggest.mutate()}>
@@ -56,7 +56,7 @@ export function AiTranslate() {
       {(suggest.isError || save.isError) && <p role="alert" className="text-sm text-red-600">{t("ai.failed")}</p>}
       {rows.length > 0 && (
         <>
-          <p className="text-sm text-amber-600 dark:text-amber-300">{t("ai.check")}</p>
+          <p className="rounded-2xl border-2 border-ink-950 bg-sun px-4 py-2 text-sm font-bold text-ink-950">{t("ai.check")}</p>
           <ul className="space-y-3">
             {rows.map((r) => (
               <li key={r.product_id} className="space-y-2">

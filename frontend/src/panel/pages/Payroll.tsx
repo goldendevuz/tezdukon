@@ -8,6 +8,7 @@ import type { Payroll as PayrollData, PayrollEntry, PayrollKind, PayrollRow } fr
 import { Badge, Button, Card, Empty, Field, Input, Spinner } from "../../shared/ui";
 import { useMe } from "../App";
 import { MonthNav } from "../components/MonthNav";
+import { Avatar, Chip, PageHeader, StatTile } from "../components/kit";
 import { monthOf, todayIn } from "../hr";
 import { api } from "../session";
 
@@ -33,29 +34,22 @@ export function Payroll() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight">{isAdmin ? t("payroll.title") : t("payroll.myTitle")}</h1>
+      <PageHeader title={isAdmin ? t("payroll.title") : t("payroll.myTitle")}>
         <MonthNav value={month} onChange={setMonth} max={nowMonth} />
-      </div>
+      </PageHeader>
 
       {isAdmin ? (
         all.isLoading || !all.data ? (
           <Spinner />
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3">
-              <Card className="p-4">
-                <p className="text-xs font-semibold text-zinc-500">{t("payroll.totalEarned")}</p>
-                <p className="tabular mt-1 text-lg font-bold sm:text-2xl">{money(all.data.total_earned)}</p>
-              </Card>
-              <Card className="bg-brand-gradient p-4 text-white ring-0">
-                <p className="text-xs font-semibold text-white/80">{t("payroll.totalDue")}</p>
-                <p className="tabular mt-1 text-lg font-bold sm:text-2xl">{money(all.data.total_due)}</p>
-              </Card>
+            <div className="grid grid-cols-2 gap-4">
+              <StatTile accent="sun" label={t("payroll.totalEarned")} value={money(all.data.total_earned)} />
+              <StatTile hero label={t("payroll.totalDue")} value={money(all.data.total_due)} />
             </div>
             <p className="text-xs text-zinc-500">{t("payroll.normHint")}</p>
             {all.data.rows.length ? (
-              <div className="grid gap-3 lg:grid-cols-2">
+              <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
                 {all.data.rows.map((row) => (
                   <PayrollCard key={row.user_id} row={row} month={month} norm={all.data.work_days_per_month} manage />
                 ))}
@@ -91,9 +85,10 @@ function PayrollCard({ row, month, norm, manage = false }: { row: PayrollRow; mo
   return (
     <Card className="overflow-hidden">
       <div className="flex items-start gap-3 p-4 sm:p-5">
+        <Avatar name={row.full_name} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="font-bold">{row.full_name}</h2>
+            <h2 className="text-lg font-extrabold tracking-tight">{row.full_name}</h2>
             {!row.is_active && <Badge>—</Badge>}
           </div>
           <div className="mt-1 flex flex-wrap gap-1">
@@ -106,18 +101,18 @@ function PayrollCard({ row, month, norm, manage = false }: { row: PayrollRow; mo
         </div>
         <div className="text-right">
           <p className="text-xs font-semibold text-zinc-500">{t("payroll.due")}</p>
-          <p className={clsx("tabular text-xl font-bold", row.due > 0 ? "text-brand-600 dark:text-brand-300" : row.due < 0 ? "text-red-600" : "text-emerald-600")}>{money(row.due)}</p>
+          <p className={clsx("tabular text-xl font-extrabold", row.due > 0 ? "text-brand-600 dark:text-brand-300" : row.due < 0 ? "text-red-600" : "text-emerald-600")}>{money(row.due)}</p>
         </div>
       </div>
 
-      <dl className="space-y-1.5 border-t border-zinc-100 px-4 py-3 text-sm sm:px-5 dark:border-ink-800">
+      <dl className="space-y-1.5 rule-t px-4 py-3 text-sm sm:px-5">
         {lines.map((l) => (
           <div key={l.label} className="flex justify-between gap-3">
             <dt className="text-zinc-600 dark:text-zinc-400">{l.label}</dt>
             <dd className={clsx("tabular font-semibold", l.tone === "plus" && "text-emerald-600", l.tone === "minus" && "text-red-600")}>{l.value}</dd>
           </div>
         ))}
-        <div className="flex justify-between gap-3 border-t border-dashed border-zinc-200 pt-1.5 dark:border-ink-700">
+        <div className="flex justify-between gap-3 rule-t pt-1.5">
           <dt className="font-semibold">{t("payroll.total")}</dt>
           <dd className="tabular font-bold">{money(row.total_earned)}</dd>
         </div>
@@ -139,7 +134,7 @@ function PayrollCard({ row, month, norm, manage = false }: { row: PayrollRow; mo
         )}
       </dl>
 
-      <div className="space-y-0.5 border-t border-zinc-100 px-4 py-2.5 text-xs text-zinc-500 sm:px-5 dark:border-ink-800">
+      <div className="space-y-0.5 rule-t px-4 py-2.5 text-xs text-zinc-500 sm:px-5">
         <p>
           {t("payroll.termsLine", { base: money(t0.base_salary), bonus: money(t0.per_delivery_bonus), percent: Number(t0.revenue_percent) })}
         </p>
@@ -154,7 +149,7 @@ function PayrollCard({ row, month, norm, manage = false }: { row: PayrollRow; mo
             type="button"
             onClick={() => setOpen(!open)}
             aria-expanded={open}
-            className="flex w-full items-center justify-between border-t border-zinc-100 px-4 py-2.5 text-sm font-semibold text-brand-700 hover:bg-zinc-50 sm:px-5 dark:border-ink-800 dark:text-brand-300 dark:hover:bg-ink-800/50"
+            className="flex w-full items-center justify-between rule-t px-4 py-2.5 text-sm font-extrabold text-brand-700 hover:bg-mist sm:px-5 dark:text-brand-300 dark:hover:bg-ink-800/50"
           >
             {t("payroll.details")}
             <ChevronDown className={clsx("size-4 transition", open && "rotate-180")} />
@@ -199,7 +194,7 @@ function Entries({ row, month }: { row: PayrollRow; month: string }) {
   };
 
   return (
-    <div className="space-y-4 border-t border-zinc-100 bg-mist/60 px-4 py-4 sm:px-5 dark:border-ink-800 dark:bg-ink-950/40">
+    <div className="space-y-4 rule-t bg-mist/60 px-4 py-4 sm:px-5 dark:bg-ink-950/40">
       {entries.data?.length ? (
         <ul className="space-y-2">
           {entries.data.map((e) => (
@@ -225,16 +220,11 @@ function Entries({ row, month }: { row: PayrollRow; month: string }) {
       )}
 
       <form onSubmit={submit} className="space-y-3">
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2 pb-0.5">
           {KINDS.map((k) => (
-            <button
-              key={k}
-              type="button"
-              onClick={() => setKind(k)}
-              className={clsx("rounded-full px-3 py-1.5 text-xs font-semibold transition", kind === k ? "bg-brand-500 text-white" : "bg-white text-zinc-600 ring-1 ring-zinc-200 dark:bg-ink-800 dark:text-zinc-300 dark:ring-ink-700")}
-            >
+            <Chip key={k} active={kind === k} onClick={() => setKind(k)}>
               {t(`payroll.kind.${k}`)}
-            </button>
+            </Chip>
           ))}
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
