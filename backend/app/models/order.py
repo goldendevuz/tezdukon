@@ -40,6 +40,7 @@ TRANSITIONS: dict[str, set[str]] = {
 class PaymentMethod(StrEnum):
     CASH = "cash"
     CARD_TRANSFER = "card_transfer"  # kartaga o'tkazma, chek botga yuboriladi
+    ONLINE = "online"  # do'konning inPAY kassasi orqali, avtomatik tasdiqlanadi
 
 
 class PaymentStatus(StrEnum):
@@ -69,6 +70,11 @@ class Order(IdMixin, TenantMixin, TimestampMixin, Base):
     payment_status: Mapped[str] = mapped_column(String(16), default=PaymentStatus.UNPAID)
     #: Telegram file_id — mijoz yuborgan to'lov cheki surati
     payment_receipt_file_id: Mapped[str | None] = mapped_column(String(255))
+
+    #: Onlayn to'lov: inPAY identifikatori, to'lov sahifasi va u ochilgan summa
+    payment_provider_id: Mapped[str | None] = mapped_column(String(64), unique=True)
+    payment_url: Mapped[str | None] = mapped_column(String(500))
+    payment_amount: Mapped[int | None] = mapped_column(BigInteger)
 
     contact_name: Mapped[str] = mapped_column(String(200), default="")
     contact_phone: Mapped[str] = mapped_column(String(20), default="")

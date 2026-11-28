@@ -4,6 +4,7 @@ import { dateTime, money } from "../../shared/format";
 import type { Order } from "../../shared/types";
 import { Badge, Spinner, statusTone } from "../../shared/ui";
 import { shopApi } from "../App";
+import { PayButton } from "../components/PayButton";
 import { Screen } from "./Checkout";
 
 export function MyOrders({ base, onBack }: { base: string; onBack: () => void }) {
@@ -27,6 +28,12 @@ export function MyOrders({ base, onBack }: { base: string; onBack: () => void })
               <p className="mt-1 text-xs text-[var(--mx-hint)]">{dateTime(o.created_at)}</p>
               <p className="mt-2 line-clamp-2 text-sm">{o.items.map((i) => `${i.name} × ${Number(i.qty)}`).join(", ")}</p>
               <p className="tabular mt-2 font-extrabold">{money(o.total)}</p>
+              {o.payment_method === "online" && o.payment_status === "paid" && (
+                <p className="mt-1 text-sm font-bold text-emerald-600">{t("payment.paid")}</p>
+              )}
+              {o.payment_method === "online" && o.payment_status !== "paid" && o.status !== "cancelled" && (
+                <PayButton base={base} order={o} />
+              )}
             </li>
           ))}
         </ul>

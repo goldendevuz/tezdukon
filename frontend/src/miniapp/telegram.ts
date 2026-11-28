@@ -22,6 +22,7 @@ interface TgWebApp {
   expand(): void;
   close(): void;
   BackButton: TgButton;
+  openLink?(url: string): void;
   HapticFeedback?: {
     impactOccurred(style: "light" | "medium" | "heavy"): void;
     notificationOccurred(type: "success" | "error" | "warning"): void;
@@ -83,4 +84,10 @@ export function resolveSlug(): string | null {
   if (parts.length >= 3 && !RESERVED.has(parts[0]) && !/^\d+$/.test(parts[0])) return parts[0];
   const fromQuery = new URLSearchParams(window.location.search).get("t");
   return fromQuery || tg?.initDataUnsafe.start_param || null;
+}
+
+/** To'lov sahifasi: Telegram ichida tashqi brauzerda, oddiy brauzerda shu oynada ochiladi. */
+export function openPayment(url: string) {
+  if (tg?.openLink) tg.openLink(url);
+  else window.location.assign(url);
 }

@@ -11,6 +11,7 @@ from app.models import (
     Order,
     OrderChannel,
     OrderStatus,
+    PaymentMethod,
     PaymentStatus,
     Product,
     Role,
@@ -163,6 +164,8 @@ async def set_status(
     await session.refresh(order)
     if changed and not (op.stale and body.status == OrderStatus.DELIVERING):
         background.add_task(notify.order_status_to_customer, order.id)
+    if changed and body.status == OrderStatus.CANCELLED and order.payment_provider_id:
+        background.add_task(notify.close_payment_link, order.id)
     return order_out(order)
 
 
@@ -187,6 +190,13 @@ async def patch_order(
         courier = await session.get(User, data["courier_id"])
         if courier is None or courier.tenant_id != ctx.tenant.id:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "bad_courier")
+    # Onlayn to'lovni inPAY tasdiqlaydi; qo'lda faqat ega/administrator (masalan, naqd to'lansa)
+    if (
+        "payment_status" in data
+        and order.payment_method == PaymentMethod.ONLINE
+        and not ctx.user.has_any(Role.ADMIN)
+    ):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "online_payment_automatic")
     fee = data.pop("delivery_fee", None)
     fee_changed = fee is not None and fee != order.delivery_fee
     if fee_changed:
@@ -204,6 +214,8 @@ async def patch_order(
         background.add_task(notify.order_to_courier, order.id)
     if fee_changed:
         background.add_task(notify.delivery_fee_to_customer, order.id)
+        if order.payment_provider_id:
+            background.add_task(notify.close_payment_link, order.id)
     return order_out(order)
 
 

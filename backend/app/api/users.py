@@ -12,10 +12,21 @@ from app.bot import runtime
 from app.core.config import get_settings
 from app.core.security import hash_password, make_link_code, normalize_phone
 from app.models import Role, Tenant, User
-from app.schemas import TenantBotIn, TenantOut, TenantUpdate, UserCreate, UserOut, UserUpdate
+from app.schemas import (
+    TenantBotIn,
+    TenantInpayIn,
+    TenantOut,
+    TenantUpdate,
+    UserCreate,
+    UserOut,
+    UserUpdate,
+)
+from app.services import shop_payments
 
 router = APIRouter(prefix="/api", tags=["users"])
 admin = require_roles(Role.ADMIN)
+#: Rolsiz ro'yxat — faqat egasi o'tadi
+owner_only = require_roles()
 
 
 @router.get("/users", response_model=list[UserOut])
@@ -87,6 +98,26 @@ async def get_tenant(ctx: Staff):
 async def update_tenant(body: TenantUpdate, session: Session, ctx: StaffCtx = admin):
     for k, v in body.model_dump(exclude_unset=True).items():
         setattr(ctx.tenant, k, v)
+    await session.commit()
+    return ctx.tenant
+
+
+@router.post("/tenant/inpay", response_model=TenantOut)
+async def connect_inpay(body: TenantInpayIn, session: Session, ctx: StaffCtx = owner_only):
+    """Pul qaysi kassaga tushishini faqat do'kon egasi o'zgartiradi."""
+    try:
+        await shop_payments.connect(ctx.tenant, body.api_key.strip())
+    except shop_payments.PaymentError as e:
+        code = 422 if e.code in ("invalid_key", "live_key_required") else 502
+        raise HTTPException(code, e.code) from e
+    await session.commit()
+    return ctx.tenant
+
+
+@router.delete("/tenant/inpay", response_model=TenantOut)
+async def disconnect_inpay(session: Session, ctx: StaffCtx = owner_only):
+    ctx.tenant.inpay_api_key = None
+    ctx.tenant.inpay_webhook_secret = None
     await session.commit()
     return ctx.tenant
 

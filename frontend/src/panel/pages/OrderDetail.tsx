@@ -7,7 +7,7 @@ import { ApiError } from "../../shared/api";
 import { dateTime, money } from "../../shared/format";
 import type { Order, OrderStatus, PaymentStatus, User } from "../../shared/types";
 import { Badge, Button, Card, Input, Select, Spinner, statusTone } from "../../shared/ui";
-import { isCourierOnly, useMe } from "../App";
+import { isAdmin, isCourierOnly, useMe } from "../App";
 import { BackLink, Notice, PageHeader } from "../components/kit";
 import { submit } from "../offline/outbox";
 import { api } from "../session";
@@ -26,7 +26,8 @@ export function OrderDetail() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [error, setError] = useState<string | null>(null);
-  const courierOnly = isCourierOnly(useMe().user);
+  const { user } = useMe();
+  const courierOnly = isCourierOnly(user);
 
   const order = useQuery({ queryKey: ["order", id], queryFn: () => api.get<Order>(`/api/orders/${id}`) });
   const users = useQuery({ queryKey: ["users"], queryFn: () => api.get<User[]>("/api/users") });
@@ -137,7 +138,7 @@ export function OrderDetail() {
               <Badge tone={statusTone[o.payment_status]}>{t(`payment.${o.payment_status}`)}</Badge>
             </div>
             {o.has_receipt && <Receipt orderId={o.id} />}
-            {o.payment_status !== "paid" && o.status !== "cancelled" && (
+            {o.payment_status !== "paid" && o.status !== "cancelled" && (o.payment_method !== "online" || isAdmin(user)) && (
               <Button
                 variant="secondary"
                 className="w-full"

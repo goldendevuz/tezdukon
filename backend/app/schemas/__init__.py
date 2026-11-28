@@ -51,6 +51,8 @@ class TenantOut(ORM):
     allow_negative_stock: bool
     work_days_per_month: int
     timezone: str
+    #: Kalitning o'zi hech qachon qaytarilmaydi
+    online_payment: bool
 
 
 class TenantUpdate(BaseModel):
@@ -71,7 +73,12 @@ class TenantBotIn(BaseModel):
     token: str = Field(..., min_length=20)
 
 
+class TenantInpayIn(BaseModel):
+    api_key: str = Field(..., min_length=20, max_length=100)
+
+
 class ShopInfoOut(ORM):
+    online_payment: bool
     slug: str
     name: str
     default_locale: str

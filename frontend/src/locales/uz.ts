@@ -239,6 +239,7 @@ const uz = {
     cancelled: "Bekor qilingan",
   },
   payment: {
+    online: "Onlayn",
     cash: "Naqd",
     card_transfer: "Kartaga o'tkazma",
     unpaid: "To'lanmagan",
@@ -361,6 +362,14 @@ const uz = {
     status: { pending: "To'lanmagan", paid: "To'langan", failed: "O'tmadi", canceled: "Bekor qilingan" },
   },
   settings: {
+    online: "Onlayn to'lov (inPAY)",
+    onlineOn: "Ulangan: pul to'g'ridan-to'g'ri kassangizga tushadi",
+    onlineOff: "Ulanmagan",
+    onlineHint: "inPAY.uz'da o'z kassangizni oching, tezdukon.uz domenini oq ro'yxatga qo'shing va API v2 jonli kalitini kiriting. Komissiyani inPAY ushlaydi.",
+    onlineKey: "inPAY jonli kaliti",
+    onlineDisconnect: "Uzish",
+    onlineConfirm: "Onlayn to'lov o'chiriladi. To'lanmagan havolalar endi tekshirilmaydi. Davom etasizmi?",
+    onlineBadKey: "Kalit qabul qilinmadi. sk_live_ bilan boshlanadigan kalitni kiriting.",
     workDays: "Oyiga ish kunlari (norma)",
     workDaysHint: "Oklad ishlangan kunlarning shu normaga nisbati bo'yicha hisoblanadi",
     title: "Sozlamalar",
@@ -388,6 +397,10 @@ const uz = {
     saved: "Saqlandi",
   },
   shop: {
+    online: "Onlayn to'lov",
+    onlineHint: "Karta, Click yoki Payme orqali",
+    payNow: "To'lash · {{total}}",
+    payError: "To'lov sahifasini ochib bo'lmadi. Qayta urinib ko'ring.",
     freeWithin: "{{km}} km gacha bepul",
     farDelivery: "{{km}} km dan uzoqqa yetkazish narxini operator aytadi.",
     bannerFreeWithin: "{{km}} km gacha bepul yetkazamiz",

@@ -1,6 +1,10 @@
 """Mini App (B2C mijoz) API — /api/shop/{slug}/..."""
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, status
+import json
+from uuid import UUID
+
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, status
+from pydantic import BaseModel
 from sqlalchemy import select
 
 from app.api.deps import Session, ShopCustomer, ShopTenant
@@ -16,7 +20,7 @@ from app.schemas import (
     ShopInfoOut,
     ShopProductOut,
 )
-from app.services import notify, salesdoc
+from app.services import inpay, notify, salesdoc, shop_payments
 from app.services.orders import LineIn, OrderError, create_order
 from app.services.shop_catalog import shop_products
 
@@ -116,3 +120,56 @@ async def my_orders(ctx: ShopCustomer, session: Session):
         .limit(30)
     )
     return [order_out(o) for o in orders.unique()]
+
+
+class CheckoutOut(BaseModel):
+    paid: bool
+    url: str | None
+
+
+@router.post("/orders/{order_id}/pay", response_model=CheckoutOut)
+async def pay_order(order_id: UUID, ctx: ShopCustomer, session: Session, background: BackgroundTasks):
+    found = await session.scalar(
+        select(Order.id).where(
+            Order.id == order_id, Order.tenant_id == ctx.tenant.id, Order.customer_id == ctx.customer.id
+        )
+    )
+    if found is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+    try:
+        url, result = await shop_payments.checkout(session, ctx.tenant, found)
+    except shop_payments.PaymentError as e:
+        raise HTTPException(status.HTTP_409_CONFLICT, e.code) from e
+    except inpay.InpayError as e:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, e.code) from e
+    if result:
+        background.add_task(notify.online_payment, found, result)
+    return CheckoutOut(paid=url is None and result != shop_payments.MISMATCH, url=url)
+
+
+@router.post("/payments/webhook", include_in_schema=False)
+async def payment_webhook(
+    request: Request, tenant: ShopTenant, session: Session, background: BackgroundTasks
+):
+    if not tenant.inpay_api_key:
+        raise HTTPException(status.HTTP_404_NOT_FOUND)
+    raw = await request.body()
+    secret = tenant.inpay_webhook_secret
+    if secret and not inpay.valid_signature(request.headers.get("X-Inpay-Signature", ""), raw, secret):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "bad_signature")
+    try:
+        provider_id = str(json.loads(raw)["data"]["object"]["id"])
+    except (ValueError, KeyError, TypeError) as e:
+        raise HTTPException(422, "bad_payload") from e
+    order_id = await session.scalar(
+        select(Order.id).where(Order.tenant_id == tenant.id, Order.payment_provider_id == provider_id)
+    )
+    if order_id:
+        try:
+            result = await shop_payments.sync(session, tenant, order_id)
+        except inpay.InpayError as e:
+            # 5xx — inPAY keyinroq qayta yuboradi
+            raise HTTPException(status.HTTP_502_BAD_GATEWAY, e.code) from e
+        if result:
+            background.add_task(notify.online_payment, order_id, result)
+    return {"ok": True}

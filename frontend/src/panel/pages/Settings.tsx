@@ -8,6 +8,7 @@ import { Button, Card, Field, Input, Select } from "../../shared/ui";
 import { useMe } from "../App";
 import { api } from "../session";
 import { CheckPill, IconBadge, Notice, PageHeader } from "../components/kit";
+import { OnlinePaymentCard } from "../components/OnlinePaymentCard";
 
 export function Settings() {
   const { t } = useTranslation();
@@ -134,6 +135,8 @@ export function Settings() {
           </div>
         </Card>
       </fieldset>
+
+      <OnlinePaymentCard />
 
       <Card className="space-y-4 p-5">
         <div className="flex items-center justify-between gap-3">

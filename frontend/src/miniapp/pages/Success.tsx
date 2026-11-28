@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { money } from "../../shared/format";
 import type { Order } from "../../shared/types";
 import type { ShopInfo } from "../App";
+import { PayButton } from "../components/PayButton";
 
 export function Success({ shop, order, onContinue }: { shop: ShopInfo; order: Order; onContinue: () => void }) {
   const { t } = useTranslation();
@@ -17,6 +18,11 @@ export function Success({ shop, order, onContinue }: { shop: ShopInfo; order: Or
         <div className="w-full max-w-sm rounded-2xl bg-[var(--mx-bg)] p-4 text-sm">
           {t("shop.payCard", { total: money(order.total), card: shop.payment_card_number })}
           {shop.payment_card_holder && <p className="mt-1 text-[var(--mx-hint)]">{shop.payment_card_holder}</p>}
+        </div>
+      )}
+      {order.payment_method === "online" && (
+        <div className="w-full max-w-sm">
+          <PayButton base={`/api/shop/${shop.slug}`} order={order} />
         </div>
       )}
       <button

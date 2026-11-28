@@ -15,6 +15,7 @@ from app.core.config import get_settings
 from app.core.db import SessionLocal
 from app.models import Role, User
 from app.services import billing
+from app.services import inpay as inpay_client
 from tests.conftest import login, make_tenant, make_user
 
 SECRET = "whsec_test"
@@ -129,8 +130,8 @@ def test_old_signature_rejected():
     stamp = 1_000_000
     sign = hmac.new(SECRET.encode(), f"{stamp}.".encode() + body, hashlib.sha256).hexdigest()
     header = f"t={stamp},v1={sign}"
-    assert billing.valid_signature(header, body, SECRET, now=stamp + 10)
-    assert not billing.valid_signature(header, body, SECRET, now=datetime.now(UTC).timestamp())
+    assert inpay_client.valid_signature(header, body, SECRET, now=stamp + 10)
+    assert not inpay_client.valid_signature(header, body, SECRET, now=datetime.now(UTC).timestamp())
 
 
 async def test_bot_pay_button_only_for_own_shop(client, owner, inpay, monkeypatch):

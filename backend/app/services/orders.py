@@ -50,6 +50,10 @@ async def create_order(
 ) -> Order:
     if not lines:
         raise OrderError("empty_cart")
+    if payment_method == PaymentMethod.ONLINE and (
+        channel != OrderChannel.MINIAPP or not tenant.online_payment
+    ):
+        raise OrderError("online_unavailable")
 
     ids = {line.product_id for line in lines}
     products = {

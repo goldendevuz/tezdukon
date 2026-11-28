@@ -241,6 +241,7 @@ const ru: Messages = {
     cancelled: "Отменён",
   },
   payment: {
+    online: "Онлайн",
     cash: "Наличные",
     card_transfer: "Перевод на карту",
     unpaid: "Не оплачен",
@@ -363,6 +364,14 @@ const ru: Messages = {
     status: { pending: "Не оплачен", paid: "Оплачен", failed: "Не прошёл", canceled: "Отменён" },
   },
   settings: {
+    online: "Онлайн-оплата (inPAY)",
+    onlineOn: "Подключено: деньги поступают прямо в вашу кассу",
+    onlineOff: "Не подключено",
+    onlineHint: "Откройте свою кассу на inPAY.uz, добавьте домен tezdukon.uz в белый список и введите боевой ключ API v2. Комиссию удерживает inPAY.",
+    onlineKey: "Боевой ключ inPAY",
+    onlineDisconnect: "Отключить",
+    onlineConfirm: "Онлайн-оплата будет отключена. Неоплаченные ссылки перестанут проверяться. Продолжить?",
+    onlineBadKey: "Ключ не принят. Введите ключ, начинающийся с sk_live_.",
     workDays: "Рабочих дней в месяце (норма)",
     workDaysHint: "Оклад считается пропорционально отработанным дням к этой норме",
     title: "Настройки",
@@ -390,6 +399,10 @@ const ru: Messages = {
     saved: "Сохранено",
   },
   shop: {
+    online: "Онлайн-оплата",
+    onlineHint: "Картой, через Click или Payme",
+    payNow: "Оплатить · {{total}}",
+    payError: "Не удалось открыть страницу оплаты. Попробуйте ещё раз.",
     freeWithin: "бесплатно до {{km}} км",
     farDelivery: "Стоимость доставки дальше {{km}} км сообщит оператор.",
     bannerFreeWithin: "Бесплатная доставка до {{km}} км",

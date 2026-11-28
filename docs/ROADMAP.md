@@ -49,7 +49,7 @@
 Raqobatchi tahlilidan olingan g'oyalar, tartib — ustuvorlik bo'yicha.
 
 1. [ ] O'zi ro'yxatdan o'tish: telefon raqam bilan do'kon yaratish, bot tokenini ulash (5 daqiqa)
-2. [ ] Xaridor uchun onlayn to'lov (Click, Payme): karta chekini qo'lda tekshirishni kamaytirish
+2. [x] Xaridor uchun onlayn to'lov: har do'kon o'z inPAY kassasini ulaydi (Sozlamalar), to'lov avtomatik tasdiqlanadi; haqiqiy to'lov hali sinalmagan. To'g'ridan-to'g'ri Click/Payme — YaTT ochilgach
 3. [ ] AI sotuvchi: buyurtma qoralamasi, to'lov havolasi, operatorga o'tkazish, panelda suhbatlar (1-bosqich — katalog bo'yicha javob — tayyor, standart o'chiq)
 4. [ ] Excel'dan oson import va «mahsulotlarni o'zimiz ko'chirib beramiz» xizmati
 5. [ ] Panelda «Mijozlar» bo'limi: xaridlar tarixi va segmentlar (yangi, doimiy, yo'qolayotgan)

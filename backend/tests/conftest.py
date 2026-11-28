@@ -63,6 +63,7 @@ def _no_telegram(monkeypatch):
         "delivery_fee_to_customer",
         "order_to_courier",
         "receipt_to_staff",
+        "online_payment",
     ):
         monkeypatch.setattr(notify, name, noop)
 

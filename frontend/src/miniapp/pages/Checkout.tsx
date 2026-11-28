@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import clsx from "clsx";
-import { Banknote, ChevronLeft, CreditCard, Minus, Plus, Trash2 } from "lucide-react";
+import { Banknote, ChevronLeft, CreditCard, Globe, Minus, Plus, Trash2 } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "../../shared/api";
@@ -143,6 +143,15 @@ export function Checkout({
 
         <Section title={t("shop.payment")}>
           <div className="grid gap-2">
+            {shop.online_payment && (
+              <PayOption
+                active={payment === "online"}
+                onClick={() => setPayment("online")}
+                icon={<Globe className="size-5" />}
+                title={t("shop.online")}
+                hint={t("shop.onlineHint")}
+              />
+            )}
             <PayOption active={payment === "cash"} onClick={() => setPayment("cash")} icon={<Banknote className="size-5" />} title={t("shop.cash")} hint={t("shop.cashHint")} />
             {shop.payment_card_number && (
               <PayOption

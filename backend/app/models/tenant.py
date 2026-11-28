@@ -37,6 +37,10 @@ class Tenant(IdMixin, TimestampMixin, Base):
     payment_card_number: Mapped[str | None] = mapped_column(String(32))
     payment_card_holder: Mapped[str | None] = mapped_column(String(100))
 
+    # Xaridorlar onlayn to'lashi uchun do'konning o'z inPAY kassasi (API v2)
+    inpay_api_key: Mapped[str | None] = mapped_column(String(100))
+    inpay_webhook_secret: Mapped[str | None] = mapped_column(String(100))
+
     delivery_fee: Mapped[int] = mapped_column(BigInteger, default=0)
     #: Shu masofagacha yetkazish bepul; uzoqroqqa narx kelishiladi. Bo'sh — masofa cheklovi yo'q
     free_delivery_km: Mapped[int | None] = mapped_column(Integer)
@@ -44,6 +48,10 @@ class Tenant(IdMixin, TimestampMixin, Base):
     #: Yetkazish shartlari mijoz tilida (masalan, "Qo'qon shahri ichida bepul")
     delivery_note_uz: Mapped[str | None] = mapped_column(String(200))
     delivery_note_ru: Mapped[str | None] = mapped_column(String(200))
+
+    @property
+    def online_payment(self) -> bool:
+        return bool(self.inpay_api_key)
 
     @property
     def order_delivery_fee(self) -> int:

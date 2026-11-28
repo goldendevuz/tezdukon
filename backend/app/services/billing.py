@@ -5,20 +5,17 @@ Obuna muddati faqat inPAY'ning o'zidan so'ralgan holat bo'yicha uzayadi: webhook
 kelgan ma'lumotga ishonilmaydi. Muddat tugashi hozircha do'konni o'chirmaydi — faqat ogohlantiradi.
 """
 
-import hashlib
-import hmac
 import logging
-import time
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
-import httpx
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.models import SubscriptionPayment, Tenant, User
+from app.services import inpay
 
 log = logging.getLogger(__name__)
 
@@ -28,7 +25,6 @@ MONTH_OPTIONS = (1, 3, 12)
 FREE_MONTHS = {12: 2}
 #: Shu vaqt ichida qayta bosilsa, yangi to'lov ochilmaydi
 REUSE_FOR = timedelta(minutes=30)
-SIGNATURE_TTL = 300
 
 
 class BillingError(Exception):
@@ -60,18 +56,10 @@ def access(tenant: Tenant, now: datetime | None = None) -> Access:
 
 
 async def _request(method: str, path: str, **kw) -> dict:
-    s = get_settings()
-    headers = {"Authorization": f"Bearer {s.inpay_api_key}", **kw.pop("headers", {})}
     try:
-        async with httpx.AsyncClient(base_url=s.inpay_base_url, timeout=15) as client:
-            response = await client.request(method, path, headers=headers, **kw)
-        body = response.json()
-    except (httpx.HTTPError, ValueError) as e:
-        raise BillingError("provider_unavailable") from e
-    if response.is_error or not body.get("success"):
-        log.warning("inPAY %s %s: %s %s", method, path, response.status_code, body.get("error"))
-        raise BillingError("provider_error")
-    return body["data"]
+        return await inpay.request(method, path, key=get_settings().inpay_api_key, **kw)
+    except inpay.InpayError as e:
+        raise BillingError(e.code) from e
 
 
 async def create_payment(
@@ -146,7 +134,7 @@ async def sync_payment(session: AsyncSession, payment_id: UUID) -> bool:
         return False
     livemode = bool(data.get("livemode"))
     # Sinov to'lovi production'da obuna bermaydi
-    if data.get("amount") != payment.amount or (not livemode and get_settings().env != "dev"):
+    if data.get("amount") != payment.amount or not inpay.accepted_mode(data):
         log.error("inPAY to'lovi qabul qilinmadi: %s (summa yoki rejim mos emas)", payment.id)
         await session.rollback()
         return False
@@ -161,13 +149,3 @@ async def sync_payment(session: AsyncSession, payment_id: UUID) -> bool:
     payment.period_end = tenant.paid_until
     await session.commit()
     return True
-
-
-def valid_signature(header: str, body: bytes, secret: str, now: float | None = None) -> bool:
-    """`X-Inpay-Signature: t=<unix>,v1=<HMAC-SHA256("t.tana")>`."""
-    parts = dict(p.split("=", 1) for p in header.split(",") if "=" in p)
-    stamp, sign = parts.get("t", ""), parts.get("v1", "")
-    if not stamp.isdigit() or abs((now or time.time()) - int(stamp)) > SIGNATURE_TTL:
-        return False
-    expected = hmac.new(secret.encode(), f"{stamp}.".encode() + body, hashlib.sha256).hexdigest()
-    return hmac.compare_digest(expected.encode(), sign.encode())

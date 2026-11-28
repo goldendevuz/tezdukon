@@ -294,6 +294,7 @@ def system_prompt(tenant: Tenant, locale: str) -> str:
         delivery = "bepul"
     minimum = f"{money(tenant.min_order_total)} so'm" if tenant.min_order_total else "yo'q"
     payment = "naqd (kuryerga)" + (" yoki kartaga o'tkazma" if tenant.payment_card_number else "")
+    payment += " yoki do'kon ilovasida onlayn" if tenant.online_payment else ""
     language = "rus" if locale == "ru" else "o'zbek (lotin)"
     return f"""Sen «{tenant.name}» do'konining Telegram'dagi AI yordamchisisan.
 Qoidalar:

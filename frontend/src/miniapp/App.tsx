@@ -18,6 +18,7 @@ export interface ShopInfo {
   default_locale: "uz" | "ru";
   payment_card_number: string | null;
   payment_card_holder: string | null;
+  online_payment: boolean;
   delivery_fee: number;
   free_delivery_km: number | null;
   delivery_note_uz: string | null;

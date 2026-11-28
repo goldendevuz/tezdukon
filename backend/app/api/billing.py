@@ -11,7 +11,7 @@ from sqlalchemy import select
 from app.api.deps import Session, StaffCtx, require_roles
 from app.core.config import get_settings
 from app.models import Role, SubscriptionPayment
-from app.services import billing, notify
+from app.services import billing, inpay, notify
 
 router = APIRouter(prefix="/api/billing", tags=["billing"])
 admin = require_roles(Role.ADMIN)
@@ -124,7 +124,7 @@ async def webhook(request: Request, session: Session, background: BackgroundTask
         raise HTTPException(status.HTTP_404_NOT_FOUND)
     raw = await request.body()
     secret = get_settings().inpay_webhook_secret
-    if secret and not billing.valid_signature(request.headers.get("X-Inpay-Signature", ""), raw, secret):
+    if secret and not inpay.valid_signature(request.headers.get("X-Inpay-Signature", ""), raw, secret):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "bad_signature")
     try:
         provider_id = str(json.loads(raw)["data"]["object"]["id"])

@@ -3,7 +3,7 @@
 export type Locale = "uz" | "ru";
 
 export type OrderStatus = "new" | "confirmed" | "delivering" | "delivered" | "cancelled";
-export type PaymentMethod = "cash" | "card_transfer";
+export type PaymentMethod = "cash" | "card_transfer" | "online";
 export type PaymentStatus = "unpaid" | "pending_check" | "paid";
 export type Role = "owner" | "admin" | "operator" | "warehouse" | "cashier" | "courier";
 
@@ -15,6 +15,7 @@ export interface Tenant {
   bot_username: string | null;
   payment_card_number: string | null;
   payment_card_holder: string | null;
+  online_payment: boolean;
   delivery_fee: number;
   free_delivery_km: number | null;
   delivery_note_uz: string | null;

@@ -66,6 +66,14 @@ TEXTS: dict[str, dict[str, str]] = {
     "ai_found": {"uz": "Katalogdan topilganlar:", "ru": "Нашлось в каталоге:"},
     "ai_price": {"uz": "• {name} — {price} so'm", "ru": "• {name} — {price} сум"},
     "ai_price_kg": {"uz": "• {name} — {price} so'm / kg", "ru": "• {name} — {price} сум / кг"},
+    "pay_online": {
+        "uz": "\n\n🌐 To'lov uchun do'konni ochib, «Buyurtmalarim» bo'limida «To'lash» tugmasini bosing.",
+        "ru": "\n\n🌐 Чтобы оплатить, откройте магазин и нажмите «Оплатить» в разделе «Мои заказы».",
+    },
+    "paid_online": {
+        "uz": "✅ Buyurtma #{number}: {total} so'm to'lovingiz qabul qilindi.",
+        "ru": "✅ Заказ #{number}: оплата {total} сум получена.",
+    },
     "pay_by_card": {
         "uz": "\n\n💳 To'lov: <code>{card}</code> ({holder}) kartasiga {total} so'm o'tkazing "
         "va chek suratini shu yerga yuboring.",

@@ -24,6 +24,7 @@ from app.models import (
     Tenant,
     User,
 )
+from app.services import inpay, shop_payments
 from app.services.hr import tz_of
 
 log = logging.getLogger(__name__)
@@ -49,7 +50,9 @@ async def _staff(session, tenant: Tenant) -> list[User]:
 
 def _order_summary(order: Order) -> str:
     lines = [f"• {i.name} × {i.qty.normalize():f} = {money(i.line_total)}" for i in order.items]
-    pay = "💳 karta" if order.payment_method == PaymentMethod.CARD_TRANSFER else "💵 naqd"
+    pay = {PaymentMethod.CARD_TRANSFER: "💳 karta", PaymentMethod.ONLINE: "🌐 onlayn"}.get(
+        order.payment_method, "💵 naqd"
+    )
     location = (
         f"🧭 https://maps.google.com/?q={order.latitude},{order.longitude}\n"
         if order.latitude is not None and order.longitude is not None
@@ -91,6 +94,51 @@ async def subscription_paid(payment_id: UUID) -> None:
             await bot.send_message(chat_id, text)
         except TelegramAPIError:
             log.exception("subscription notify failed chat=%s", chat_id)
+
+
+async def online_payment(order_id: UUID, result: str) -> None:
+    """Onlayn to'lov natijasi: xodimlarga (muammo bo'lsa ogohlantirish) va mijozga."""
+    session, order, tenant = await _load(order_id)
+    async with session:
+        if not order or not (bot := tenant_bot(tenant)):
+            return
+        total = money(order.total)
+        staff_text = {
+            "paid": f"✅ Buyurtma #{order.number}: {total} so'm onlayn to'landi",
+            "paid_cancelled": f"⚠️ Bekor qilingan buyurtma #{order.number} uchun {total} so'm "
+            "to'landi — pulni qaytaring",
+            "mismatch": f"⚠️ Buyurtma #{order.number}: to'langan summa buyurtmaga mos emas — "
+            "inPAY kabinetini tekshiring",
+        }[result]
+        chats = [u.telegram_id for u in await _staff(session, tenant)]
+        for chat_id in chats:
+            try:
+                await bot.send_message(chat_id, staff_text)
+            except TelegramAPIError:
+                log.exception("payment notify failed order=%s", order.id)
+        customer = await session.get(Customer, order.customer_id) if order.customer_id else None
+        if result == "paid" and customer and customer.telegram_id:
+            try:
+                await bot.send_message(
+                    customer.telegram_id,
+                    t("paid_online", customer.locale, number=order.number, total=total),
+                )
+            except TelegramAPIError:
+                log.exception("customer notify failed order=%s", order.id)
+
+
+async def close_payment_link(order_id: UUID) -> None:
+    session, order, tenant = await _load(order_id)
+    async with session:
+        if not order:
+            return
+        try:
+            result = await shop_payments.close_link(session, tenant, order_id)
+        except inpay.InpayError:
+            log.exception("payment link close failed order=%s", order_id)
+            return
+    if result:
+        await online_payment(order_id, result)
 
 
 async def new_order_to_staff(order_id: UUID) -> None:
@@ -149,6 +197,8 @@ async def order_status_to_customer(order_id: UUID) -> None:
                 holder=tenant.payment_card_holder or "",
                 total=money(order.total),
             )
+        if order.status == "new" and order.payment_method == PaymentMethod.ONLINE:
+            text += t("pay_online", loc)
         try:
             await bot.send_message(customer.telegram_id, text)
         except TelegramAPIError:
