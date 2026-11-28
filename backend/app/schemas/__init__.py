@@ -282,6 +282,11 @@ class OrderCreateIn(BaseModel):
     longitude: Decimal | None = None
 
 
+class PanelOrderIn(OrderCreateIn):
+    #: Offline kiritilganda xodim ko'rgan jami; server narxi farq qilsa buyurtma yozilmaydi
+    expected_total: int | None = Field(None, ge=0)
+
+
 class OrderItemOut(ORM):
     id: UUID
     product_id: UUID | None

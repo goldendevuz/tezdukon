@@ -10,7 +10,7 @@ Multi-tenant SaaS: har bir biznes o'z Telegram boti va Mini App do'koniga ega; o
 | Qism | Manzil | Kim uchun |
 |---|---|---|
 | Landing (SEO) | `tezdukon.uz/` | Potensial mijozlar (bizneslar) |
-| Web panel | `tezdukon.uz/panel/` | Tenant xodimlari: egasi, operator, omborchi, kassir, kuryer |
+| Web panel (offline ham ishlaydi) | `tezdukon.uz/panel/` | Tenant xodimlari: egasi, operator, omborchi, kassir, kuryer |
 | Mini App | `tezdukon.uz/app/?t=<slug>` | B2C xaridorlar — tenant boti ichida ochiladi |
 | API | `tezdukon.uz/api/` | Panel va Mini App |
 | Telegram webhook | `tezdukon.uz/tg/<slug>` | Har tenant boti |
@@ -20,7 +20,8 @@ Multi-tenant SaaS: har bir biznes o'z Telegram boti va Mini App do'koniga ega; o
 ```
 backend/    FastAPI ilova, Telegram bot, migratsiyalar, testlar
 frontend/   landing + panel + Mini App (bitta Vite loyiha, uch kirish nuqtasi)
-docs/       brend, roadmap
+desktop/    Windows ilova (Tauri 2)
+docs/       brend, roadmap, offline rejim
 ```
 
 ## Lokal ishga tushirish
@@ -85,5 +86,7 @@ docker compose --profile full up -d --build
 - **Buyurtma:** tasdiqlanganda ombordan chiqariladi, tasdiqlangan buyurtma bekor qilinsa qaytariladi. Narx va nom buyurtma satrida saqlanadi.
 - **Pul:** butun so'mda (`BigInteger`). Miqdor — `Numeric(12,3)` (kg uchun).
 - **Mini App auth:** Telegram `initData` HMAC bilan tenant boti tokeni orqali tekshiriladi.
+
+- **Offline:** panel amallari qurilmada navbatga tushadi va takrorsiz yuboriladi — [docs/OFFLINE.md](docs/OFFLINE.md).
 
 Batafsil: [docs/ROADMAP.md](docs/ROADMAP.md), [docs/BRAND.md](docs/BRAND.md).

@@ -3,7 +3,7 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import func, select
 
-from app.api.deps import Session, Staff, StaffCtx, require_roles
+from app.api.deps import Offline, Session, Staff, StaffCtx, begin_operation, require_roles
 from app.models import Category, MovementKind, Product, Role, StockLevel, StockMovement
 from app.schemas import MovementIn, MovementOut, StockRow
 from app.schemas.tasks import BulkIn, BulkOut, CategoryProgress, StockProgressOut
@@ -52,7 +52,13 @@ async def movements(
 
 
 @router.post("/movements", response_model=MovementOut, status_code=201)
-async def create_movement(body: MovementIn, session: Session, ctx: StaffCtx = keeper):
+async def create_movement(body: MovementIn, session: Session, meta: Offline, ctx: StaffCtx = keeper):
+    op = await begin_operation(session, ctx, meta, "stock.movement")
+    if op.replay is not None:
+        done = await session.get(StockMovement, UUID(op.replay["movement_id"]))
+        if done is None or done.tenant_id != ctx.tenant.id:
+            raise HTTPException(status.HTTP_404_NOT_FOUND)
+        return done
     product = await session.get(Product, body.product_id)
     if product is None or product.tenant_id != ctx.tenant.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
@@ -60,15 +66,9 @@ async def create_movement(body: MovementIn, session: Session, ctx: StaffCtx = ke
 
     if body.kind == MovementKind.ADJUSTMENT:
         # Inventarizatsiya: sanalgan qoldiq bilan hozirgi qoldiq farqini yozamiz
-        current = (
-            await session.scalar(
-                select(StockLevel.qty).where(
-                    StockLevel.warehouse_id == wh.id, StockLevel.product_id == product.id
-                )
-            )
-            or 0
+        delta = await inventory.counted_delta(
+            session, warehouse_id=wh.id, product_id=product.id, counted=body.qty, at=op.occurred_at
         )
-        delta = body.qty - current
     else:
         if body.qty <= 0:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "qty_must_be_positive")
@@ -86,12 +86,15 @@ async def create_movement(body: MovementIn, session: Session, ctx: StaffCtx = ke
             expires_on=body.expires_on,
             note=body.note,
             user_id=ctx.user.id,
+            occurred_at=op.occurred_at,
         )
     except inventory.InsufficientStock as e:
         raise HTTPException(status.HTTP_409_CONFLICT, "insufficient_stock") from e
 
     if body.kind == MovementKind.RECEIPT and body.unit_cost:
         product.cost_price = body.unit_cost
+    await session.flush()
+    op.finish(movement_id=str(movement.id))
     await session.commit()
     return movement
 
@@ -142,11 +145,14 @@ async def stock_progress(ctx: Staff, session: Session):
 
 
 @router.post("/bulk", response_model=BulkOut)
-async def bulk_movements(body: BulkIn, session: Session, ctx: StaffCtx = keeper):
+async def bulk_movements(body: BulkIn, session: Session, meta: Offline, ctx: StaffCtx = keeper):
     """
     Ko'p mahsulotni bir tranzaksiyada kiritadi: yo'q mahsulot bo'lsa hech narsa saqlanmaydi.
     `count` — sanalgan qoldiq (farq jurnalga yoziladi); `receipt` — kirim.
     """
+    op = await begin_operation(session, ctx, meta, "stock.bulk")
+    if op.replay is not None:
+        return BulkOut(**op.replay)
     ids = [i.product_id for i in body.items]
     if len(set(ids)) != len(ids):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "duplicate_product")
@@ -164,21 +170,20 @@ async def bulk_movements(body: BulkIn, session: Session, ctx: StaffCtx = keeper)
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "qty_must_be_positive")
 
     wh = await inventory.default_warehouse(session, ctx.tenant.id)
-    current = {
-        pid: qty
-        for pid, qty in await session.execute(
-            select(StockLevel.product_id, StockLevel.qty).where(
-                StockLevel.warehouse_id == wh.id, StockLevel.product_id.in_(ids)
-            )
-        )
-    }
     saved = unchanged = 0
     # Id tartibida — bir vaqtda ishlayotgan yordamchilar bir-birini qulflab qo'ymasligi uchun
     for item in sorted(body.items, key=lambda i: i.product_id):
         if body.mode == "receipt":
             delta, kind = item.qty, MovementKind.RECEIPT
         else:
-            delta, kind = item.qty - current.get(item.product_id, 0), MovementKind.ADJUSTMENT
+            delta = await inventory.counted_delta(
+                session,
+                warehouse_id=wh.id,
+                product_id=item.product_id,
+                counted=item.qty,
+                at=op.occurred_at,
+            )
+            kind = MovementKind.ADJUSTMENT
         if delta == 0:
             await inventory.ensure_level(session, ctx.tenant, warehouse_id=wh.id, product_id=item.product_id)
             unchanged += 1
@@ -194,9 +199,11 @@ async def bulk_movements(body: BulkIn, session: Session, ctx: StaffCtx = keeper)
             expires_on=item.expires_on if body.mode == "receipt" else None,
             note=body.note or ("Boshlang'ich qoldiq" if body.mode == "count" else None),
             user_id=ctx.user.id,
+            occurred_at=op.occurred_at,
         )
         if body.mode == "receipt" and item.unit_cost:
             products[item.product_id].cost_price = item.unit_cost  # yagona kirim endpointi bilan bir xil
         saved += 1
+    op.finish(saved=saved, unchanged=unchanged)
     await session.commit()
     return BulkOut(saved=saved, unchanged=unchanged)

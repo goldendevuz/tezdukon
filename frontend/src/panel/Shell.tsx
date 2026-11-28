@@ -28,7 +28,9 @@ import { getTheme, setTheme, type ThemeMode } from "../shared/theme";
 import { Logo } from "../shared/ui";
 import type { Task, User } from "../shared/types";
 import { canSeeReports, isCourierOnly, useMe } from "./App";
-import { setTokens } from "./session";
+import { SyncStatus } from "./components/SyncStatus";
+import { useSync } from "./offline/outbox";
+import { logout as signOut } from "./offline/start";
 
 type NavItem = { to: string; key: string; icon: typeof Truck; end?: boolean; primary?: boolean };
 
@@ -87,9 +89,10 @@ export function Shell() {
   const overflow = nav.filter((n) => !primary.includes(n));
   const overflowActive = overflow.some((n) => location.pathname.startsWith(n.to) && n.to !== "/");
 
+  const unsent = useSync().entries.length;
   const logout = () => {
-    setTokens(null);
-    qc.clear();
+    if (unsent && !window.confirm(t("offline.logoutConfirm", { n: unsent }))) return;
+    void signOut(qc);
   };
 
   return (
@@ -164,6 +167,7 @@ export function Shell() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 pt-6 pb-32 sm:px-6 lg:px-6 lg:pt-6 lg:pb-12 xl:px-8">
+        <SyncStatus />
         <Outlet />
       </main>
 

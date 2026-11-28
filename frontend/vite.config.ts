@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
@@ -22,9 +24,51 @@ function spaFallback(): Plugin {
   };
 }
 
+/**
+ * Panel service worker'i: `sw/panel-sw.js` ga shu build'ning fayllar ro'yxati yoziladi,
+ * shuning uchun panel birinchi ochilishdan keyin internetsiz ham ishga tushadi.
+ */
+function panelServiceWorker(): Plugin {
+  const template = resolve(import.meta.dirname, "sw/panel-sw.js");
+  const publicFiles = ["logo.svg", "favicon.ico", "favicon-48.png", "icon-192.png", "apple-touch-icon.png", "site.webmanifest"];
+  return {
+    name: "tezdukon-panel-sw",
+    apply: "build",
+    generateBundle: {
+      order: "post",
+      handler(_, bundle) {
+        const files = new Set<string>();
+        const visit = (name: string) => {
+          const chunk = bundle[name];
+          if (chunk?.type !== "chunk" || files.has(name)) return;
+          files.add(name);
+          chunk.imports.forEach(visit);
+          chunk.viteMetadata?.importedCss.forEach((f) => files.add(f));
+        };
+        const panel = resolve(import.meta.dirname, "panel/index.html");
+        Object.values(bundle).forEach((c) => c.type === "chunk" && c.facadeModuleId === panel && visit(c.fileName));
+        if (!files.size) this.error("panel kirish fayli topilmadi");
+        Object.keys(bundle).filter((f) => f.endsWith(".woff2")).forEach((f) => files.add(f));
+        const list = ["panel/index.html", ...[...files].sort(), ...publicFiles].map((f) => `/${f}`);
+        const source = readFileSync(template, "utf8");
+        const html = bundle["panel/index.html"];
+        const version = createHash("sha256")
+          .update(source + list.join() + (html?.type === "asset" ? String(html.source) : ""))
+          .digest("hex")
+          .slice(0, 12);
+        this.emitFile({
+          type: "asset",
+          fileName: "panel/sw.js",
+          source: source.replace("__VERSION__", version).replace("__FILES__", JSON.stringify(list)),
+        });
+      },
+    },
+  };
+}
+
 // Bitta loyiha — uch sahifa: landing (/), xodimlar paneli (/panel), Telegram Mini App (/app)
 export default defineConfig({
-  plugins: [react(), tailwindcss(), spaFallback()],
+  plugins: [react(), tailwindcss(), spaFallback(), panelServiceWorker()],
   build: {
     rollupOptions: {
       input: {

@@ -27,6 +27,11 @@
 - [x] Interfeys: «Keldim/Ketdim» kartasi, davomat jadvali (administrator katakni bosib tuzatadi), ish haqi (oklad + KPI + mukofot/jarima/avans/to'lov, xodim faqat o'zini ko'radi), xarajat kiritish va kunlik hisobot, xodim shaklida ish haqi shartlari, Sozlamalarda ish kunlari normasi
 - [ ] Bot orqali kelish/ketish (Telegram)
 
+## Offline va Windows ilova
+- [x] Panel PWA: internetsiz ochiladi, ma'lumot qurilmada
+- [x] Offline navbat (buyurtma, holat, to'lov, ombor, davomat) — takrorsiz yuboriladi
+- [ ] Windows ilova: beta (pre-release); stable — haqiqiy mijoz to'lovi va to'liq sinovdan keyin
+
 ## v0.4 — ombor chuqurlashadi
 - [ ] Lotlar va FEFO (avval muddati yaqinlashgan chiqadi), muddat ogohlantirishi
 - [ ] Kam qoldiq chegarasi, "necha kunga yetadi" (sotuv tezligidan), qayta buyurtma ro'yxati
@@ -36,7 +41,7 @@
 
 ## v0.5 — POS
 - [ ] Kassa ekrani: tez qidiruv, shtrix-kod, aralash to'lov, qaytim
-- [ ] Offline navbat (sotuv yo'qolmaydi, aloqa tiklanganda bir marta yuboriladi)
+- [ ] Kassa sotuvi offline navbatda (panel navbati tayyor — «Offline va Windows ilova»)
 - [ ] Qaytarishni alohida manfiy chek sifatida yozish (asl chek o'zgarmaydi), kassa smenasi
 - [ ] 80 mm termal chek
 
@@ -47,7 +52,7 @@
 - [x] AI: mahsulot nomlari tarjimasi va tavsifi (panel → Mahsulotlar, tasdiqlash bilan)
 - [ ] Subdomenlar: `<slug>.tezdukon.uz` — ochiq veb-vitrina (SEO), wildcard DNS va TLS
 - [ ] Menyu (kafe/restoran) va bron rejimlari
-- [ ] Desktop (Tauri) va mobil ilovalar (Capacitor yoki Tauri mobile) — React kodi qayta ishlatiladi
+- [ ] Mobil ilovalar (Capacitor yoki Tauri mobile) — React kodi qayta ishlatiladi; Windows ilova alohida bo'limda
 - [ ] Soliq: fiskal chek / ESF integratsiyasi
 
 ## UX g'oyalari manbasi

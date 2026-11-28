@@ -6,7 +6,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, status
 from fastapi.responses import Response
 from sqlalchemy import func, select
 
-from app.api.deps import Session, Staff, StaffCtx, require_roles
+from app.api.deps import Offline, Session, Staff, StaffCtx, begin_operation, require_roles
 from app.models import (
     Order,
     OrderChannel,
@@ -18,11 +18,11 @@ from app.models import (
 )
 from app.schemas import (
     DashboardOut,
-    OrderCreateIn,
     OrderOut,
     OrderPatch,
     OrderStatusIn,
     Page,
+    PanelOrderIn,
 )
 from app.services import notify
 from app.services.orders import LineIn, OrderError, change_status, create_order
@@ -96,8 +96,17 @@ async def get_order(order_id: UUID, ctx: Staff, session: Session):
 
 
 @router.post("/orders", response_model=OrderOut, status_code=201)
-async def create_panel_order(body: OrderCreateIn, session: Session, ctx: StaffCtx = operator):
+async def create_panel_order(body: PanelOrderIn, session: Session, meta: Offline, ctx: StaffCtx = operator):
     """Operator telefon orqali qabul qilgan buyurtmani kiritadi."""
+    op = await begin_operation(session, ctx, meta, "order.create")
+    if op.replay is not None:
+        # Kalit shu xodimniki: o'zi kiritgan buyurtma (kuryerga biriktirilmagan bo'lsa ham)
+        done = await session.scalar(
+            select(Order).where(Order.id == UUID(op.replay["order_id"]), Order.tenant_id == ctx.tenant.id)
+        )
+        if done is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND)
+        return order_out(done)
     try:
         order = await create_order(
             session,
@@ -105,10 +114,16 @@ async def create_panel_order(body: OrderCreateIn, session: Session, ctx: StaffCt
             [LineIn(i.product_id, i.qty) for i in body.items],
             customer_id=None,
             channel=OrderChannel.PANEL,
-            **body.model_dump(exclude={"items"}),
+            **body.model_dump(exclude={"items", "expected_total"}),
         )
     except OrderError as e:
         raise order_error(e) from e
+    # Offline kiritilgan buyurtma: mijozga aytilgan summa o'zgargan bo'lsa, operator ko'radi
+    if body.expected_total is not None and body.expected_total != order.total:
+        raise HTTPException(status.HTTP_409_CONFLICT, {"code": "price_changed", "detail": str(order.total)})
+    if op.occurred_at:
+        order.created_at = op.occurred_at
+    op.finish(order_id=str(order.id))
     await session.commit()
     await session.refresh(order)
     return order_out(order)
@@ -120,18 +135,34 @@ async def set_status(
     body: OrderStatusIn,
     background: BackgroundTasks,
     session: Session,
+    meta: Offline,
     ctx: StaffCtx = operator,
 ):
+    op = await begin_operation(session, ctx, meta, f"order.status:{order_id}:{body.status}")
+    if op.replay is not None:
+        return order_out(await _get_order(session, ctx, order_id))
     order = await _get_order(session, ctx, order_id, lock=True)
     if courier_only(ctx.user) and body.status not in COURIER_STATUSES:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "courier_cannot_set_status")
-    try:
-        await change_status(session, ctx.tenant, order, body.status, user_id=ctx.user.id)
-    except OrderError as e:
-        raise order_error(e) from e
+    # Navbatdagi amal kechikib kelganda holat allaqachon shunday bo'lishi mumkin
+    changed = not (meta.key and order.status == body.status)
+    if changed:
+        try:
+            await change_status(
+                session,
+                ctx.tenant,
+                order,
+                body.status,
+                user_id=ctx.user.id,
+                occurred_at=op.occurred_at,
+            )
+        except OrderError as e:
+            raise order_error(e) from e
+    op.finish()
     await session.commit()
     await session.refresh(order)
-    background.add_task(notify.order_status_to_customer, order.id)
+    if changed and not (op.stale and body.status == OrderStatus.DELIVERING):
+        background.add_task(notify.order_status_to_customer, order.id)
     return order_out(order)
 
 
@@ -141,8 +172,12 @@ async def patch_order(
     body: OrderPatch,
     background: BackgroundTasks,
     session: Session,
+    meta: Offline,
     ctx: StaffCtx = operator,
 ):
+    op = await begin_operation(session, ctx, meta, f"order.patch:{order_id}")
+    if op.replay is not None:
+        return order_out(await _get_order(session, ctx, order_id))
     order = await _get_order(session, ctx, order_id, lock=True)
     data = body.model_dump(exclude_unset=True)
     # Kuryer faqat naqd pul olinganini belgilaydi
@@ -162,6 +197,7 @@ async def patch_order(
         order.total = order.subtotal + fee
     for k, v in data.items():
         setattr(order, k, v)
+    op.finish()
     await session.commit()
     await session.refresh(order)
     if data.get("courier_id"):

@@ -1,8 +1,10 @@
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Annotated
+from uuid import UUID
 
 import jwt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -10,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.db import get_session
 from app.core.security import decode_token, subject_id
 from app.models import Customer, Role, Tenant, User
+from app.services import operations
 
 Session = Annotated[AsyncSession, Depends(get_session)]
 bearer = HTTPBearer(auto_error=False)
@@ -51,6 +54,30 @@ async def current_staff(
 
 
 Staff = Annotated[StaffCtx, Depends(current_staff)]
+
+
+def _offline_meta(
+    idempotency_key: Annotated[UUID | None, Header()] = None,
+    x_occurred_at: Annotated[datetime | None, Header()] = None,
+    x_sent_at: Annotated[datetime | None, Header()] = None,
+) -> operations.OfflineMeta:
+    return operations.OfflineMeta(key=idempotency_key, occurred_at=x_occurred_at, sent_at=x_sent_at)
+
+
+Offline = Annotated[operations.OfflineMeta, Depends(_offline_meta)]
+
+
+async def begin_operation(
+    session: AsyncSession, ctx: StaffCtx, meta: operations.OfflineMeta, name: str
+) -> operations.Operation:
+    """`name` — amal va uning obyekti; boshqa amalga ishlatilgan kalit rad etiladi."""
+    try:
+        return await operations.begin(
+            session, tenant_id=ctx.tenant.id, user_id=ctx.user.id, meta=meta, name=name
+        )
+    except operations.OperationError as e:
+        code = status.HTTP_409_CONFLICT if e.code == "idempotency_key_reused" else 422
+        raise HTTPException(code, e.code) from e
 
 
 def require_roles(*roles: Role):

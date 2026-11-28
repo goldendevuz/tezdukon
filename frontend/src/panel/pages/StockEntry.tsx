@@ -8,6 +8,7 @@ import { pick } from "../../shared/i18n";
 import type { Category, StockProgress, StockRow } from "../../shared/types";
 import { Button, Card, Spinner } from "../../shared/ui";
 import { useMe } from "../App";
+import { submit } from "../offline/outbox";
 import { api } from "../session";
 import { downloadCsv, parseCsv, parseQty } from "../csv";
 import { BackLink, CheckPill, Chip, ChipRow, Notice, PageHeader, SearchInput } from "../components/kit";
@@ -119,22 +120,23 @@ export function StockEntry() {
         }));
       let saved = 0;
       let unchanged = 0;
+      let queued = 0;
       for (let i = 0; i < items.length; i += CHUNK) {
-        const res = await api.post<{ saved: number; unchanged: number }>("/api/stock/bulk", {
-          mode,
-          items: items.slice(i, i + CHUNK),
-        });
-        saved += res.saved;
-        unchanged += res.unchanged;
+        const part = items.slice(i, i + CHUNK);
+        const res = await submit<{ saved: number; unchanged: number }>({ kind: "stock.bulk", body: { mode, items: part } });
+        saved += res?.saved ?? 0;
+        unchanged += res?.unchanged ?? 0;
+        queued += res ? 0 : part.length;
         // Saqlangan qismni qoralamadan darhol olib tashlaymiz: xato bo'lsa takror yozilmaydi
         const done = new Set(items.slice(i, i + CHUNK).map((x) => x.product_id));
         setDrafts((prev) => ({ ...prev, [mode]: Object.fromEntries(Object.entries(prev[mode]).filter(([id]) => !done.has(id))) }));
       }
-      return { saved, unchanged };
+      return { saved, unchanged, queued };
     },
     onSuccess: (res) => {
-      setMessage({ tone: "ok", text: t("stockEntry.saved", res) });
       setExpiry({});
+      if (res.queued) return setMessage({ tone: "warn", text: t("offline.queued", { n: res.queued }) });
+      setMessage({ tone: "ok", text: t("stockEntry.saved", res) });
       ["stock", "stock-progress", "tasks", "products"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
     },
     onError: () => setMessage({ tone: "error", text: t("common.error") }),

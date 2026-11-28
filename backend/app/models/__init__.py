@@ -12,10 +12,12 @@ from app.models.order import (
     PaymentStatus,
 )
 from app.models.platform import ShopApplication
+from app.models.sync import AppliedOperation
 from app.models.tasks import TaskState
 from app.models.tenant import Customer, Role, Tenant, User
 
 __all__ = [
+    "AppliedOperation",
     "Attendance",
     "Expense",
     "ExpenseCategory",

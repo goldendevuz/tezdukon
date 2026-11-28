@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import select
 
-from app.api.deps import Session, Staff, StaffCtx, require_roles
+from app.api.deps import Offline, Session, Staff, StaffCtx, begin_operation, require_roles
 from app.models import Attendance, Expense, PayrollEntry, Role, User
 from app.schemas.hr import (
     AttendanceOut,
@@ -49,41 +49,51 @@ async def attendance_today(ctx: Staff, session: Session):
     return AttendanceToday(work_date=day, check_in=rec and rec.check_in, check_out=rec and rec.check_out)
 
 
-@router.post("/attendance/check-in", response_model=AttendanceToday)
-async def check_in(ctx: Staff, session: Session):
-    day = hr.today_of(ctx.tenant)
-    rec = await session.scalar(
-        select(Attendance)
-        .where(Attendance.user_id == ctx.user.id, Attendance.work_date == day)
-        .with_for_update()
+#: Offline qayd etilgan vaqt qurilmadan keladi — administrator buni ko'rib turadi
+OFFLINE_NOTE = "Offline qayd etilgan"
+
+
+async def _mark(ctx: StaffCtx, session: Session, meta: Offline, *, leaving: bool) -> AttendanceToday:
+    op = await begin_operation(session, ctx, meta, "attendance.out" if leaving else "attendance.in")
+    now = op.occurred_at or datetime.now(UTC)
+    day = date.fromisoformat(op.replay["work_date"]) if op.replay else hr.local_date(ctx.tenant, now)
+    query = select(Attendance).where(
+        Attendance.tenant_id == ctx.tenant.id,
+        Attendance.user_id == ctx.user.id,
+        Attendance.work_date == day,
     )
-    if rec is not None and rec.check_in is not None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "already_checked_in")
-    now = datetime.now(UTC)
-    if rec is None:
-        rec = Attendance(tenant_id=ctx.tenant.id, user_id=ctx.user.id, work_date=day, check_in=now)
-        session.add(rec)
-    else:
-        rec.check_in = now
-    await session.commit()
-    return AttendanceToday(work_date=day, check_in=rec.check_in, check_out=rec.check_out)
+    rec = await session.scalar(query.with_for_update())
+    if op.replay is None:
+        if leaving:
+            if rec is None or rec.check_in is None:
+                raise HTTPException(status.HTTP_409_CONFLICT, "not_checked_in")
+            if rec.check_out is not None:
+                raise HTTPException(status.HTTP_409_CONFLICT, "already_checked_out")
+            if now < rec.check_in:
+                raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "check_out_before_check_in")
+            rec.check_out = now
+        else:
+            if rec is not None and rec.check_in is not None:
+                raise HTTPException(status.HTTP_409_CONFLICT, "already_checked_in")
+            if rec is None:
+                rec = Attendance(tenant_id=ctx.tenant.id, user_id=ctx.user.id, work_date=day)
+                session.add(rec)
+            rec.check_in = now
+        if op.occurred_at:
+            rec.note = rec.note or OFFLINE_NOTE
+        op.finish(work_date=day.isoformat())
+        await session.commit()
+    return AttendanceToday(work_date=day, check_in=rec and rec.check_in, check_out=rec and rec.check_out)
+
+
+@router.post("/attendance/check-in", response_model=AttendanceToday)
+async def check_in(ctx: Staff, session: Session, meta: Offline):
+    return await _mark(ctx, session, meta, leaving=False)
 
 
 @router.post("/attendance/check-out", response_model=AttendanceToday)
-async def check_out(ctx: Staff, session: Session):
-    day = hr.today_of(ctx.tenant)
-    rec = await session.scalar(
-        select(Attendance)
-        .where(Attendance.user_id == ctx.user.id, Attendance.work_date == day)
-        .with_for_update()
-    )
-    if rec is None or rec.check_in is None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "not_checked_in")
-    if rec.check_out is not None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "already_checked_out")
-    rec.check_out = datetime.now(UTC)
-    await session.commit()
-    return AttendanceToday(work_date=day, check_in=rec.check_in, check_out=rec.check_out)
+async def check_out(ctx: Staff, session: Session, meta: Offline):
+    return await _mark(ctx, session, meta, leaving=True)
 
 
 @router.get("/attendance", response_model=list[AttendanceOut])
