@@ -183,6 +183,7 @@ function shell(lang, { slug, title, desc, main, ld }) {
     ${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ""}
     <link rel="stylesheet" href="/src/landing/landing.css" />
     <script type="module" src="/src/landing/landing.ts"></script>
+    <script src="https://api.hyperquadrant.online/sdk.js" data-write-key="hq_pk_msld6sagiujnk6ebbic4fnf3kb" defer></script>
   </head>
   <body>
     <div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div><div class="blob b3" aria-hidden="true"></div>
