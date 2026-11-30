@@ -34,7 +34,6 @@ from aiogram.types import (
     ReplyKeyboardRemove,
     WebAppInfo,
 )
-
 from sqlalchemy import select
 
 from app.bot.platform_texts import TEXTS, TYPES
@@ -362,7 +361,7 @@ async def decide_application(query: CallbackQuery, bot: Bot):
             with suppress(TelegramAPIError):
                 await bot.send_message(
                     application.telegram_id,
-                    f"❌ \"{application.business_name}\" ochish arizangiz rad etildi.",
+                    f'❌ "{application.business_name}" ochish arizangiz rad etildi.',
                 )
             return
         if action != "approve":
@@ -391,11 +390,11 @@ async def decide_application(query: CallbackQuery, bot: Bot):
         await bot.send_message(
             application.telegram_id,
             (
-                f"✅ \"{application.business_name}\" ochildi!\n"
+                f'✅ "{application.business_name}" ochildi!\n'
                 f"Do'koningiz: {tenant.web_url}\n"
                 f"Panelga kirish uchun telefon raqamingiz va vaqtinchalik parol: {password}\n"
                 "Kirgach, parolni almashtirishni unutmang. Botdan parolsiz foydalanish uchun "
-                "\"Hisobimni ulash\" tugmasidan kontaktingizni yuboring."
+                '"Hisobimni ulash" tugmasidan kontaktingizni yuboring.'
             ),
         )
 
