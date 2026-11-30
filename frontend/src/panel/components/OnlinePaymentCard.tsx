@@ -25,8 +25,8 @@ export function OnlinePaymentCard() {
     onSuccess: done,
   });
   const disconnect = useMutation({ mutationFn: () => api.delete<Tenant>("/api/tenant/inpay"), onSuccess: done });
-  const platform = useMutation({
-    mutationFn: (on: boolean) => api.patch<Tenant>("/api/tenant", { platform_payments: on }),
+  const disable = useMutation({
+    mutationFn: (on: boolean) => api.patch<Tenant>("/api/tenant", { online_payment_disabled: on }),
     onSuccess: done,
   });
   const owner = user.roles.includes("owner");
@@ -46,18 +46,28 @@ export function OnlinePaymentCard() {
         </IconBadge>
         <div>
           <h2 className="text-lg font-extrabold tracking-tight">{t("settings.online")}</h2>
-          <p className="text-sm text-zinc-500">{t(tenant.own_inpay ? "settings.onlineOn" : tenant.online_payment ? "settings.onlinePlatformOn" : "settings.onlineOff")}</p>
+          <p className="text-sm text-zinc-500">
+            {t(
+              tenant.online_payment_disabled
+                ? "settings.onlineDisabledByOwner"
+                : tenant.own_inpay
+                  ? "settings.onlineOn"
+                  : tenant.online_payment
+                    ? "settings.onlinePlatformOn"
+                    : "settings.onlineOff",
+            )}
+          </p>
         </div>
       </div>
       {!tenant.own_inpay && tenant.platform_available && (
-        <div className="space-y-2">
-          <CheckPill checked={tenant.platform_payments} onChange={(v) => platform.mutate(v)}>
-            {t("settings.platformEnable")}
-          </CheckPill>
-          <p className="text-sm font-medium text-zinc-500">
-            {t("settings.platformHint", { fee: tenant.platform_fee_percent })}
-          </p>
-        </div>
+        <p className="text-sm font-medium text-zinc-500">
+          {t("settings.platformHint", { fee: tenant.platform_fee_percent })}
+        </p>
+      )}
+      {(tenant.own_inpay || tenant.platform_available) && (
+        <CheckPill checked={!tenant.online_payment_disabled} onChange={(v) => disable.mutate(!v)}>
+          {t("settings.platformKeepEnabled")}
+        </CheckPill>
       )}
       {!!payouts.data?.orders && (
         <Notice tone="ok">

@@ -70,8 +70,7 @@ async def test_pending_shop_works_but_paid_resources_wait(client, sent, monkeypa
     assert any("moderatsiyada" in getattr(m, "text", "") for m in sent)
     assert (await client.get("/api/shop/gul-dokon/catalog")).status_code == 200
     assert (await client.post("/api/shop/gul-dokon/auth/guest")).status_code == 200
-    r = await client.patch("/api/tenant", json={"platform_payments": True}, headers=headers)
-    assert r.json()["online_payment"] is False
+    assert (await client.get("/api/tenant", headers=headers)).json()["online_payment"] is False
 
 
 async def test_validation_and_duplicates(client, owner):

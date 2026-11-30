@@ -108,7 +108,7 @@ async def get_tenant(ctx: Staff):
 
 @router.patch("/tenant", response_model=TenantOut)
 async def update_tenant(body: TenantUpdate, session: Session, ctx: StaffCtx = admin):
-    if body.platform_payments is not None and not ctx.user.is_owner:
+    if body.online_payment_disabled is not None and not ctx.user.is_owner:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "only_owner_can_change_payments")
     for k, v in body.model_dump(exclude_unset=True).items():
         setattr(ctx.tenant, k, v)

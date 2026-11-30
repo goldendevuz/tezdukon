@@ -7,7 +7,7 @@ import { Notice } from "./kit";
 export function PlatformGraceBanner() {
   const { t } = useTranslation();
   const { tenant, user } = useMe();
-  if (!user.roles.includes("owner") || tenant.own_inpay || !tenant.platform_payments || !tenant.platform_until) {
+  if (!user.roles.includes("owner") || tenant.own_inpay || !tenant.platform_until) {
     return null;
   }
   const until = new Date(tenant.platform_until);

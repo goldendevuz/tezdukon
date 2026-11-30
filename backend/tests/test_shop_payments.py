@@ -70,7 +70,8 @@ async def connect(client, headers, key=KEY):
     return await client.post("/api/tenant/inpay", json={"api_key": key}, headers=headers)
 
 
-async def test_only_owner_connects_and_key_is_never_returned(client, owner, provider):
+async def test_only_owner_connects_and_key_is_never_returned(client, owner, provider, monkeypatch):
+    monkeypatch.setattr(get_settings(), "inpay_api_key", None)
     tenant, headers = owner
     await make_user(tenant, "+998907776611", [Role.ADMIN])
     admin = await login(client, "90 777 66 11")
@@ -84,7 +85,8 @@ async def test_only_owner_connects_and_key_is_never_returned(client, owner, prov
     assert r.json()["online_payment"] is False
 
 
-async def test_online_order_needs_connected_shop(client, owner, provider):
+async def test_online_order_needs_connected_shop(client, owner, provider, monkeypatch):
+    monkeypatch.setattr(get_settings(), "inpay_api_key", None)
     tenant, _ = owner
     customer, order = await shop(client, tenant)
     r = await client.post(f"/api/shop/{tenant.slug}/orders", json=order, headers=customer)
@@ -173,20 +175,15 @@ async def test_payment_is_isolated_between_shops_and_customers(client, owner, pr
     assert r.json()["payment_status"] == "unpaid"
 
 
-async def test_platform_kassa_needs_owner_consent_and_tracks_debt(client, owner, provider, monkeypatch):
+async def test_platform_kassa_default_without_own_key_tracks_debt(client, owner, provider, monkeypatch):
     payments, keys = provider
     tenant, headers = owner
     monkeypatch.setattr(get_settings(), "inpay_api_key", "sk_live_" + "p" * 32)
     monkeypatch.setattr(get_settings(), "inpay_webhook_secret", None)
     customer, body = await shop(client, tenant)
     base = f"/api/shop/{tenant.slug}"
-    # Rozilik berilmaguncha Tezdukon kassasi ishlatilmaydi
-    assert (await client.post(f"{base}/orders", json=body, headers=customer)).status_code == 422
-    await make_user(tenant, "+998907776633", [Role.ADMIN])
-    admin = await login(client, "90 777 66 33")
-    r = await client.patch("/api/tenant", json={"platform_payments": True}, headers=admin)
-    assert r.status_code == 403
-    r = await client.patch("/api/tenant", json={"platform_payments": True}, headers=headers)
+    # O'z kaliti bo'lmasa, Tezdukon kassasi qo'shimcha rozilikisiz ishlaydi
+    r = await client.get("/api/tenant", headers=headers)
     assert r.json()["online_payment"] is True and r.json()["own_inpay"] is False
 
     order = (await client.post(f"{base}/orders", json=body, headers=customer)).json()
@@ -215,7 +212,6 @@ async def test_platform_kassa_expires_after_grace_with_warnings(client, owner, p
         texts.append(text)
 
     monkeypatch.setattr(platform_grace, "_deliver", deliver)
-    await client.patch("/api/tenant", json={"platform_payments": True}, headers=headers)
     customer, body = await shop(client, tenant)
     base = f"/api/shop/{tenant.slug}"
     order = (await client.post(f"{base}/orders", json=body, headers=customer)).json()

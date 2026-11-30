@@ -21,10 +21,10 @@ export interface Tenant {
   moderation: "pending" | "approved" | "rejected";
   moderation_note: string | null;
   own_inpay: boolean;
-  platform_payments: boolean;
   platform_available: boolean;
   platform_fee_percent: number;
   platform_until: string | null;
+  online_payment_disabled: boolean;
   delivery_fee: number;
   free_delivery_km: number | null;
   delivery_note_uz: string | null;

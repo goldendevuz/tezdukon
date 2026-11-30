@@ -48,12 +48,12 @@ class Tenant(IdMixin, TimestampMixin, Base):
     inpay_api_key: Mapped[str | None] = mapped_column(String(100))
     inpay_webhook_secret: Mapped[str | None] = mapped_column(String(100))
 
-    #: O'z kaliti bo'lmasa, egasi roziligi bilan Tezdukon kassasi orqali qabul qilish
-    platform_payments: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
-
     #: Tezdukon kassasiga birinchi to'lov vaqti va oxirgi yuborilgan ogohlantirish (qolgan kun)
     platform_since: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     platform_warned: Mapped[int | None] = mapped_column(Integer)
+
+    #: Egasi onlayn to'lovni butunlay o'chirib qo'ygan (o'z kaliti bo'lsa ham, Tezdukon kassasi ham)
+    online_payment_disabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
     delivery_fee: Mapped[int] = mapped_column(BigInteger, default=0)
     #: Shu masofagacha yetkazish bepul; uzoqroqqa narx kelishiladi. Bo'sh — masofa cheklovi yo'q
@@ -71,7 +71,13 @@ class Tenant(IdMixin, TimestampMixin, Base):
 
     @property
     def online_payment(self) -> bool:
-        return bool(self.inpay_api_key) or bool(self.platform_payments and self.platform_available)
+        """O'z kaliti bo'lmasa, tasdiqlangan do'konda standart bo'yicha Tezdukon kassasi ishlaydi.
+
+        Egasi xohlasa onlayn to'lovni butunlay o'chirib, faqat naqd/karta bilan savdo qilishi mumkin.
+        """
+        if self.online_payment_disabled:
+            return False
+        return bool(self.inpay_api_key) or self.platform_available
 
     @property
     def own_inpay(self) -> bool:

@@ -391,8 +391,9 @@ const ru: Messages = {
     graceOver: "Срок кассы Tezdukon истёк {{date}}, онлайн-оплата отключена.",
     graceConnect: "Подключите свою кассу",
     onlinePlatformOn: "Работает через кассу Tezdukon",
-    platformEnable: "Принимать через кассу Tezdukon",
+    onlineDisabledByOwner: "Отключено: продаёте только наличными/картой",
     platformHint: "Работает сразу, без своей кассы (10 дней с первой оплаты): деньги поступают в кассу Tezdukon, удерживается комиссия {{fee}}%, остальное перечисляется вам.",
+    platformKeepEnabled: "Держать онлайн-оплату включённой",
     payoutDue: "К перечислению вам: {{sum}} (заказов: {{n}})",
     web: "Веб-витрина",
     webHint: "Магазин открывается и в браузере, покупатель заказывает без Telegram.",
@@ -485,6 +486,7 @@ const ru: Messages = {
     back: "Назад",
     continue: "Продолжить покупки",
     openInTelegram: "Магазин открывается внутри Telegram",
+    notFound: "Магазин с таким адресом не найден",
   },
 };
 

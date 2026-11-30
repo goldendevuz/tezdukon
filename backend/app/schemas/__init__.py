@@ -59,11 +59,11 @@ class TenantOut(ORM):
     moderation_note: str | None
     #: Do'konning o'z kassasi ulangan
     own_inpay: bool
-    platform_payments: bool
     #: Tezdukon kassasi orqali qabul qilish mumkinmi va komissiya foizi
     platform_available: bool
     platform_fee_percent: float
     platform_until: datetime | None
+    online_payment_disabled: bool
 
 
 class TenantUpdate(BaseModel):
@@ -78,7 +78,7 @@ class TenantUpdate(BaseModel):
     min_order_total: int | None = Field(None, ge=0)
     allow_negative_stock: bool | None = None
     web_store_enabled: bool | None = None
-    platform_payments: bool | None = None
+    online_payment_disabled: bool | None = None
     work_days_per_month: int | None = Field(None, ge=1, le=31)
 
 

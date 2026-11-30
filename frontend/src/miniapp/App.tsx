@@ -113,7 +113,7 @@ export function App() {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-3 p-8 text-center">
         <Store className="size-12 text-[var(--mx-hint)]" />
-        <p className="font-semibold">{t("shop.openInTelegram")}</p>
+        <p className="font-semibold">{t(slug ? "shop.notFound" : "shop.openInTelegram")}</p>
       </div>
     );
   }

@@ -11,6 +11,10 @@ Tenant (do'kon) botlaridan alohida Dispatcher ishlatadi. Webhook yo'li: POST /tg
 import hashlib
 import hmac
 import logging
+import re
+import secrets
+from contextlib import suppress
+from datetime import UTC, datetime
 from html import escape
 from uuid import UUID
 
@@ -31,12 +35,14 @@ from aiogram.types import (
     WebAppInfo,
 )
 
+from sqlalchemy import select
+
 from app.bot.platform_texts import TEXTS, TYPES
 from app.bot.texts import money
 from app.core.config import get_settings
 from app.core.db import SessionLocal
-from app.core.security import normalize_phone
-from app.models import Role, ShopApplication, Tenant
+from app.core.security import hash_password, normalize_phone
+from app.models import Role, ShopApplication, Tenant, User
 from app.services import billing, cabinet, moderation, onboarding
 from app.services.hr import tz_of
 
@@ -300,11 +306,98 @@ async def apply_phone(message: Message, state: FSMContext, bot: Bot):
         f"📞 {escape(application.phone)}\n"
         f"👤 {escape(username)}"
     )
+    keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(text="✅ Tasdiqlash", callback_data=f"apr:approve:{application.id}"),
+                InlineKeyboardButton(text="❌ Rad etish", callback_data=f"apr:reject:{application.id}"),
+            ]
+        ]
+    )
     for admin_id in get_settings().platform_admin_ids:
         try:
-            await bot.send_message(admin_id, note)
+            await bot.send_message(admin_id, note, reply_markup=keyboard)
         except TelegramAPIError:
             log.exception("Ariza haqida xabar yuborilmadi")
+
+
+def _slugify(name: str) -> str:
+    base = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:30] or "dokon"
+    if len(base) < 3:
+        base = f"{base}-dokon"
+    return base
+
+
+async def _unique_slug(session, name: str) -> str:
+    base = _slugify(name)
+    slug = base
+    n = 2
+    while await session.scalar(select(Tenant.id).where(Tenant.slug == slug)):
+        slug = f"{base}-{n}"
+        n += 1
+    return slug
+
+
+@router.callback_query(F.data.startswith("apr:"))
+async def decide_application(query: CallbackQuery, bot: Bot):
+    await query.answer()
+    if query.from_user.id not in get_settings().platform_admin_ids or query.message is None:
+        return
+    _, action, app_id = query.data.split(":", 2)
+    try:
+        key = UUID(app_id)
+    except ValueError:
+        return
+    async with SessionLocal() as session:
+        application = await session.get(ShopApplication, key, with_for_update=True)
+        if application is None:
+            return
+        if application.decided_at is not None:
+            await query.message.answer("Bu ariza allaqachon ko'rib chiqilgan.")
+            return
+        application.decided_at = datetime.now(UTC)
+        if action == "reject":
+            await session.commit()
+            await query.message.answer(f"{escape(application.business_name)}: ❌ rad etildi")
+            with suppress(TelegramAPIError):
+                await bot.send_message(
+                    application.telegram_id,
+                    f"❌ \"{application.business_name}\" ochish arizangiz rad etildi.",
+                )
+            return
+        if action != "approve":
+            return
+        slug = await _unique_slug(session, application.business_name)
+        password = secrets.token_urlsafe(9)
+        tenant = Tenant(slug=slug, name=application.business_name.strip())
+        session.add(tenant)
+        await session.flush()
+        session.add(
+            User(
+                tenant_id=tenant.id,
+                phone=application.phone,
+                full_name=application.business_name.strip(),
+                password_hash=hash_password(password),
+                roles=[Role.OWNER.value],
+            )
+        )
+        await session.commit()
+    await query.message.answer(
+        f"{escape(application.business_name)}: ✅ tasdiqlandi\n"
+        f"🔗 {escape(tenant.web_url)}\n"
+        f"📞 Kirish: {escape(application.phone)} / {escape(password)}"
+    )
+    with suppress(TelegramAPIError):
+        await bot.send_message(
+            application.telegram_id,
+            (
+                f"✅ \"{application.business_name}\" ochildi!\n"
+                f"Do'koningiz: {tenant.web_url}\n"
+                f"Panelga kirish uchun telefon raqamingiz va vaqtinchalik parol: {password}\n"
+                "Kirgach, parolni almashtirishni unutmang. Botdan parolsiz foydalanish uchun "
+                "\"Hisobimni ulash\" tugmasidan kontaktingizni yuboring."
+            ),
+        )
 
 
 class Reject(StatesGroup):

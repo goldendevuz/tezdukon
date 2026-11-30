@@ -389,8 +389,9 @@ const uz = {
     graceOver: "Tezdukon kassasi muddati {{date}} da tugadi, onlayn to'lov o'chiq.",
     graceConnect: "O'z kassangizni ulang",
     onlinePlatformOn: "Tezdukon kassasi orqali ishlayapti",
-    platformEnable: "Tezdukon kassasi orqali qabul qilish",
+    onlineDisabledByOwner: "O'chirilgan: faqat naqd/karta bilan savdo qilyapsiz",
     platformHint: "O'z kassangiz bo'lmasa darhol ishlaydi (birinchi to'lovdan boshlab 10 kun): pul Tezdukon kassasiga tushadi, {{fee}}% komissiya ushlanib, qolgani sizga o'tkazib beriladi.",
+    platformKeepEnabled: "Onlayn to'lovni yoqib turish",
     payoutDue: "Sizga o'tkazilishi kerak: {{sum}} ({{n}} buyurtma)",
     web: "Veb-vitrina",
     webHint: "Do'koningiz brauzerda ham ochiladi, xaridor Telegramsiz buyurtma beradi.",
@@ -483,6 +484,7 @@ const uz = {
     back: "Orqaga",
     continue: "Xaridni davom ettirish",
     openInTelegram: "Do'kon Telegram ichida ochiladi",
+    notFound: "Bu manzilda do'kon topilmadi",
   },
 };
 
