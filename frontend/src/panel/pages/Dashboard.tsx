@@ -44,9 +44,10 @@ export function Dashboard() {
       {!s ? (
         <Spinner />
       ) : (
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
           <StatTile accent="sun" icon={<ReceiptText />} label={t("dashboard.ordersToday")} value={s.orders_today} />
           <StatTile accent="mint" icon={<Wallet />} label={t("dashboard.revenueToday")} value={money(s.revenue_today)} />
+          <StatTile accent="aqua" icon={<Wallet />} label={t("dashboard.expectedToday")} value={money(s.expected_today)} />
           <StatTile
             hero={s.new_orders > 0}
             icon={<Bell />}

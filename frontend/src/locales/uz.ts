@@ -246,6 +246,7 @@ const uz = {
     hello: "Xush kelibsiz, {{name}}",
     ordersToday: "Bugungi buyurtmalar",
     revenueToday: "Bugungi tushum",
+    expectedToday: "Kutilayotgan tushum",
     newOrders: "Yangi buyurtmalar",
     delivering: "Yo'lda",
     pendingChecks: "Tekshirilmagan cheklar",

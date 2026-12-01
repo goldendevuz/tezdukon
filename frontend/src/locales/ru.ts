@@ -248,6 +248,7 @@ const ru: Messages = {
     hello: "Добро пожаловать, {{name}}",
     ordersToday: "Заказы сегодня",
     revenueToday: "Выручка сегодня",
+    expectedToday: "Ожидаемая выручка",
     newOrders: "Новые заказы",
     delivering: "В пути",
     pendingChecks: "Непроверенные чеки",

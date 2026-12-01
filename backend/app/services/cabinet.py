@@ -6,7 +6,7 @@ from datetime import datetime, time
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Order, OrderStatus, Role, Tenant, User
+from app.models import Order, OrderStatus, PaymentStatus, Role, Tenant, User
 from app.services.hr import tz_of
 
 
@@ -57,7 +57,12 @@ async def shop_card(session: AsyncSession, user: User, tenant: Tenant) -> ShopCa
     zone = tz_of(tenant)
     start = datetime.combine(datetime.now(zone).date(), time.min, zone)
     mine = Order.tenant_id == tenant.id
-    today = (mine, Order.created_at >= start, Order.status != OrderStatus.CANCELLED)
+    today = (
+        mine,
+        Order.created_at >= start,
+        Order.status != OrderStatus.CANCELLED,
+        Order.payment_status == PaymentStatus.PAID,
+    )
     count, revenue = (
         await session.execute(
             select(func.count(Order.id), func.coalesce(func.sum(Order.total), 0)).where(*today)

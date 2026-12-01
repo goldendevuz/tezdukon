@@ -381,6 +381,7 @@ class Page[T](BaseModel):
 class DashboardOut(BaseModel):
     orders_today: int
     revenue_today: int
+    expected_today: int
     new_orders: int
     delivering: int
     pending_payment_checks: int

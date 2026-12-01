@@ -145,6 +145,7 @@ export interface Page<T> {
 export interface Dashboard {
   orders_today: number;
   revenue_today: number;
+  expected_today: number;
   new_orders: number;
   delivering: number;
   pending_payment_checks: number;

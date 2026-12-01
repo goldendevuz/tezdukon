@@ -238,9 +238,21 @@ async def dashboard(ctx: Staff, session: Session):
     async def count(*where) -> int:
         return await session.scalar(select(func.count(Order.id)).where(Order.tenant_id == tid, *where)) or 0
 
+    # Tushum — faqat to'langan buyurtmalar; to'lanmaganlari "kutilayotgan" alohida ko'rsatiladi
     revenue = await session.scalar(
         select(func.coalesce(func.sum(Order.total), 0)).where(
-            Order.tenant_id == tid, Order.created_at >= start, not_cancelled
+            Order.tenant_id == tid,
+            Order.created_at >= start,
+            not_cancelled,
+            Order.payment_status == PaymentStatus.PAID,
+        )
+    )
+    expected = await session.scalar(
+        select(func.coalesce(func.sum(Order.total), 0)).where(
+            Order.tenant_id == tid,
+            Order.created_at >= start,
+            not_cancelled,
+            Order.payment_status != PaymentStatus.PAID,
         )
     )
     no_price = await session.scalar(
@@ -251,6 +263,7 @@ async def dashboard(ctx: Staff, session: Session):
     return DashboardOut(
         orders_today=await count(Order.created_at >= start, not_cancelled),
         revenue_today=int(revenue or Decimal(0)),
+        expected_today=int(expected or Decimal(0)),
         new_orders=await count(Order.status == OrderStatus.NEW),
         delivering=await count(Order.status == OrderStatus.DELIVERING),
         pending_payment_checks=await count(
