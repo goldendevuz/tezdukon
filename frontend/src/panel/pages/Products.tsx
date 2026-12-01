@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { Eye, EyeOff, ImagePlus, Loader2, Package, Plus, X } from "lucide-react";
+import { Eye, EyeOff, ImagePlus, Loader2, Package, Pencil, Plus, X } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
@@ -20,6 +20,7 @@ export function Products() {
   const categoryId = params.get("category") ?? "";
   const [q, setQ] = useState("");
   const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<Product | null>(null);
 
   const categories = useQuery({ queryKey: ["categories"], queryFn: () => api.get<Category[]>("/api/categories") });
   const search = new URLSearchParams({ limit: "500" });
@@ -83,6 +84,9 @@ export function Products() {
       {creating && categories.data && (
         <NewProduct categories={categories.data} onClose={() => setCreating(false)} />
       )}
+      {editing && categories.data && (
+        <EditProduct key={editing.id} product={editing} categories={categories.data} onClose={() => setEditing(null)} />
+      )}
 
       <Card className="overflow-hidden">
         {products.isLoading ? (
@@ -133,6 +137,9 @@ export function Products() {
                       <PriceInput key={p.price} value={p.price} onSave={(price) => update.mutate({ id: p.id, price })} />
                     </td>
                     <td className="px-1 py-2.5 text-center sm:px-4">
+                      <button type="button" title={t("common.edit")} onClick={() => setEditing(p)} className="rounded-full border-2 border-transparent p-1.5 text-zinc-500 transition hover:border-[var(--line)] hover:bg-white dark:hover:bg-ink-800">
+                        <Pencil className="size-4" />
+                      </button>
                       <button
                         type="button"
                         title={p.show_in_shop ? t("products.inShop") : t("products.hidden")}
@@ -306,6 +313,81 @@ function NewProduct({ categories, onClose }: { categories: Category[]; onClose: 
           <Button type="button" variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
+        </div>
+      </form>
+    </Card>
+  );
+}
+
+function EditProduct({ product, categories, onClose }: { product: Product; categories: Category[]; onClose: () => void }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const [form, setForm] = useState({
+    name_uz: product.name_uz,
+    name_ru: product.name_ru,
+    category_id: product.category_id ?? "",
+    unit: product.unit,
+    price: String(product.price ?? ""),
+  });
+  const save = useMutation({
+    mutationFn: () =>
+      api.patch<Product>(`/api/products/${product.id}`, {
+        name_uz: form.name_uz.trim(),
+        name_ru: form.name_ru.trim(),
+        category_id: form.category_id || null,
+        unit: form.unit,
+        price: Number(form.price) || 0,
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["products"] });
+      qc.invalidateQueries({ queryKey: ["dashboard"] });
+      onClose();
+    },
+  });
+  const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
+
+  return (
+    <Card className="p-5">
+      <form
+        onSubmit={(e: FormEvent) => {
+          e.preventDefault();
+          save.mutate();
+        }}
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5"
+      >
+        <Field label={t("products.nameUz")}>
+          <Input value={form.name_uz} onChange={set("name_uz")} required />
+        </Field>
+        <Field label={t("products.nameRu")}>
+          <Input value={form.name_ru} onChange={set("name_ru")} required />
+        </Field>
+        <Field label={t("products.category")}>
+          <Select value={form.category_id} onChange={set("category_id")}>
+            <option value="">—</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {pick(c)}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field label={t("products.unit")}>
+          <Select value={form.unit} onChange={set("unit")}>
+            <option value="pcs">{t("common.pcs")}</option>
+            <option value="kg">{t("common.kg")}</option>
+          </Select>
+        </Field>
+        <Field label={t("products.price")}>
+          <Input inputMode="numeric" value={form.price} onChange={set("price")} />
+        </Field>
+        <div className="flex flex-wrap items-end gap-2 sm:col-span-2 lg:col-span-5">
+          <Button type="submit" disabled={save.isPending}>
+            {t("common.save")}
+          </Button>
+          <Button type="button" variant="secondary" onClick={onClose}>
+            {t("common.cancel")}
+          </Button>
+          {save.isError && <p className="text-sm font-semibold text-red-600">{t("common.error")}</p>}
         </div>
       </form>
     </Card>

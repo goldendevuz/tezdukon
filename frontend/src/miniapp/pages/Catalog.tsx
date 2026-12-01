@@ -51,8 +51,11 @@ export function Catalog({
     [data],
   );
 
+  // Toifasiz mahsulotlar (yoki hech qanday toifa bo'lmasa) ham ko'rinsin
+  const loose = useMemo(() => data.products.filter((p) => !p.category_id && p.image_url), [data.products]);
+
   const needle = q.trim().toLowerCase();
-  const grid = !!needle || tab === "catalog";
+  const grid = !!needle || tab === "catalog" || groups.length === 0;
   const visible = data.products.filter(
     (p) =>
       (needle || category === null || p.category_id === category) &&
@@ -144,6 +147,22 @@ export function Catalog({
               </div>
             </section>
           ))}
+
+          {loose.length > 0 && (
+            <section className="pt-6">
+              <div className="flex items-center justify-between gap-3 px-4">
+                <h2 className="text-lg font-extrabold tracking-tight">{t("shop.other")}</h2>
+                <button type="button" onClick={() => showCategory(null)} className="flex shrink-0 items-center text-sm font-bold text-[var(--mx-accent)]">
+                  {t("shop.all")} <ChevronRight className="size-4" />
+                </button>
+              </div>
+              <div className="mx-rail gap-3 px-3.5 pt-3 pb-2">
+                {loose.slice(0, RAIL).map((p) => (
+                  <ProductCard key={p.id} product={p} qty={cart[p.id] ?? 0} onOpen={open} className="w-40" />
+                ))}
+              </div>
+            </section>
+          )}
         </>
       )}
 

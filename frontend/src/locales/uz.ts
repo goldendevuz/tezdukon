@@ -483,6 +483,7 @@ const uz = {
     saved: "Saqlandi",
   },
   shop: {
+    other: "Boshqalar",
     phoneRequired: "Telefon raqamingizni to'liq yozing.",
     tooMany: "Juda ko'p buyurtma yuborildi. Birozdan so'ng urinib ko'ring.",
     online: "Onlayn to'lov",
