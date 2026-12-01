@@ -11,6 +11,8 @@ Boshqaruv buyruqlari:
     uv run python -m app.cli payouts                             # do'konlarga qarz (Tezdukon kassasi)
     uv run python -m app.cli moderate <slug> approve|reject|block --reason "..."
     uv run python -m app.cli payout <slug>                       # o'tkazib berilganini belgilash
+    uv run python -m app.cli tenants [--status pending]          # do'konlar ro'yxati
+    uv run python -m app.cli broadcast "matn" [--dry-run]        # barcha faol do'kon egalariga xabar
 """
 
 import argparse
@@ -151,6 +153,30 @@ async def moderate(a) -> None:
         print(f"{tenant.slug}: {tenant.moderation}, faol={tenant.is_active}")
 
 
+async def tenants(a) -> None:
+    async with SessionLocal() as session:
+        query = select(Tenant).order_by(Tenant.created_at.desc())
+        if a.status == "blocked":
+            query = query.where(Tenant.is_active.is_(False))
+        elif a.status != "all":
+            query = query.where(Tenant.moderation == a.status, Tenant.is_active.is_(True))
+        for t in (await session.scalars(query)).all():
+            flag = "" if t.is_active else " [bloklangan]"
+            print(f"{t.slug:<24} {t.moderation:<9} {t.name}{flag}")
+
+
+async def broadcast_cmd(a) -> None:
+    from app.services import broadcast
+
+    chats = await broadcast.owner_chats()
+    if a.dry_run:
+        print(f"qabul qiluvchilar: {len(chats)}")
+        return
+    sent = await broadcast.send(chats, a.text)
+    await runtime.close_all()
+    print(f"yuborildi: {sent} / {len(chats)}")
+
+
 async def setup_platform_bot(_a) -> None:
     from app.bot.platform_profile import apply_profile
 
@@ -220,6 +246,15 @@ def main() -> None:
     c.add_argument("action", choices=["approve", "reject", "block"])
     c.add_argument("--reason")
     c.set_defaults(fn=moderate)
+
+    c = sub.add_parser("tenants", help="do'konlar ro'yxati (holat bo'yicha filtr)")
+    c.add_argument("--status", choices=["all", "pending", "approved", "rejected", "blocked"], default="all")
+    c.set_defaults(fn=tenants)
+
+    c = sub.add_parser("broadcast", help="faol do'kon egalariga platforma xabari")
+    c.add_argument("text")
+    c.add_argument("--dry-run", action="store_true", help="faqat qabul qiluvchilar sonini ko'rsatadi")
+    c.set_defaults(fn=broadcast_cmd)
 
     c = sub.add_parser("setup-platform-bot")
     c.set_defaults(fn=setup_platform_bot)

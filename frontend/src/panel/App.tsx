@@ -6,6 +6,7 @@ import { Spinner } from "../shared/ui";
 import { Shell } from "./Shell";
 import { Attendance } from "./pages/Attendance";
 import { Billing } from "./pages/Billing";
+import { PlatformAdmin } from "./pages/PlatformAdmin";
 import { Dashboard } from "./pages/Dashboard";
 import { Deliveries } from "./pages/Deliveries";
 import { Login } from "./pages/Login";
@@ -87,6 +88,7 @@ function Authenticated() {
           <Route path="reports" element={canSeeReports(me.data.user) ? <Reports /> : <Navigate to="/" replace />} />
           <Route path="staff" element={<Staff />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="platform" element={<PlatformAdmin />} />
           <Route path="billing" element={isAdmin(me.data.user) ? <Billing /> : <Navigate to="/" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

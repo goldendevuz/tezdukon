@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import {
   Boxes,
+  ShieldCheck,
   CreditCard,
   LayoutDashboard,
   CalendarCheck,
@@ -51,16 +52,18 @@ const NAV: NavItem[] = [
   { to: "/staff", key: "staff", icon: Users },
   { to: "/settings", key: "settings", icon: SettingsIcon },
   { to: "/billing", key: "billing", icon: CreditCard },
+  { to: "/platform", key: "platform", icon: ShieldCheck },
 ];
 
 /** Kuryer roli bo'lsa "Yetkazishlarim" ko'rinadi; faqat kuryer bo'lsa — faqat shu va buyurtmalar. */
-function navFor(user: User): NavItem[] {
+function navFor(user: User, platformAdmin: boolean): NavItem[] {
   if (isCourierOnly(user)) return NAV.filter((n) => ["deliveries", "orders", "attendance", "payroll"].includes(n.key));
   const courier = user.roles.includes("courier");
   const admin = user.roles.includes("owner") || user.roles.includes("admin");
   return NAV.filter((n) => {
     if (n.key === "deliveries") return courier;
     if (n.key === "reports") return canSeeReports(user);
+    if (n.key === "platform") return platformAdmin;
     // «Xodimlar» va «Sozlamalar» faqat ega/administrator uchun
     if (["staff", "settings", "billing"].includes(n.key)) return admin;
     return true;
@@ -76,7 +79,13 @@ export function Shell() {
   const qc = useQueryClient();
   const [theme, setThemeState] = useState(getTheme);
   const ThemeIcon = THEME_ICON[theme];
-  const nav = navFor(user);
+  const platform = useQuery({
+    queryKey: ["platform-me"],
+    queryFn: () => api.get<{ is_platform_admin: boolean }>("/api/admin/me"),
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+  const nav = navFor(user, platform.data?.is_platform_admin ?? false);
   const [moreOpen, setMoreOpen] = useState(false);
   const location = useLocation();
 
