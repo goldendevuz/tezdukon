@@ -47,6 +47,12 @@ export function Settings() {
   });
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
 
+  // Naqd to'lov faqat egasi o'zgartiradi; boshqa maydonlar bilan birga yuborilmaydi
+  const flag = useMutation({
+    mutationFn: (body: { cash_disabled?: boolean; ask_address?: boolean }) => api.patch<Tenant>("/api/tenant", body),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["me"] }),
+  });
+
   const [botToken, setBotToken] = useState("");
   const setBot = useMutation({
     mutationFn: () => api.post<Tenant>("/api/tenant/bot", { token: botToken.trim() }),
@@ -134,6 +140,14 @@ export function Settings() {
               <Input value={form.payment_card_holder} onChange={set("payment_card_holder")} />
             </Field>
           </div>
+          {user.roles.includes("owner") && (
+            <CheckPill checked={!tenant.cash_disabled} onChange={(on) => flag.mutate({ cash_disabled: !on })}>
+              {t("settings.cashOn")}
+            </CheckPill>
+          )}
+          <CheckPill checked={tenant.ask_address} onChange={(on) => flag.mutate({ ask_address: on })}>
+            {t("settings.askAddress")}
+          </CheckPill>
         </Card>
         <Card className="space-y-3 p-5">
           <h2 className="text-lg font-extrabold tracking-tight">{t("settings.web")}</h2>

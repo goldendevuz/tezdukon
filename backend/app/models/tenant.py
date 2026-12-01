@@ -11,6 +11,7 @@ from sqlalchemy import (
     String,
     UniqueConstraint,
     false,
+    true,
 )
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
@@ -54,6 +55,10 @@ class Tenant(IdMixin, TimestampMixin, Base):
 
     #: Egasi onlayn to'lovni butunlay o'chirib qo'ygan (o'z kaliti bo'lsa ham, Tezdukon kassasi ham)
     online_payment_disabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    #: Egasi naqd to'lovni o'chirib qo'yishi mumkin (faqat karta/onlayn)
+    cash_disabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    #: Mijozdan yetkazib berish manzilini so'rash (o'chirilsa, manzil va joylashuv so'ralmaydi)
+    ask_address: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
 
     delivery_fee: Mapped[int] = mapped_column(BigInteger, default=0)
     #: Shu masofagacha yetkazish bepul; uzoqroqqa narx kelishiladi. Bo'sh — masofa cheklovi yo'q

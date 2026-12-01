@@ -14,6 +14,8 @@ import { Success } from "./pages/Success";
 import { resolveSlug, tg } from "./telegram";
 
 export interface ShopInfo {
+  cash_disabled: boolean;
+  ask_address: boolean;
   slug: string;
   name: string;
   default_locale: "uz" | "ru";

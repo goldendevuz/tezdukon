@@ -16,6 +16,8 @@ export interface Tenant {
   payment_card_number: string | null;
   payment_card_holder: string | null;
   online_payment: boolean;
+  cash_disabled: boolean;
+  ask_address: boolean;
   web_store_enabled: boolean;
   web_url: string;
   moderation: "pending" | "approved" | "rejected";

@@ -36,7 +36,7 @@ export function NewOrder() {
   const [q, setQ] = useState("");
   const [picked, setLines] = useState<Line[]>([]);
   const [form, setForm] = useState({ contact_name: "", contact_phone: "+998 ", address: "", comment: "" });
-  const [payment, setPayment] = useState<PaymentMethod>("cash");
+  const [payment, setPayment] = useState<PaymentMethod>(tenant.cash_disabled ? "card_transfer" : "cash");
   const [error, setError] = useState<string | null>(null);
 
   const products = useQuery(catalogQuery);
@@ -183,7 +183,9 @@ export function NewOrder() {
             <Field label={t("orders.comment")}>
               <Input value={form.comment} onChange={set("comment")} />
             </Field>
-            <Segmented value={payment} onChange={setPayment} options={(["cash", "card_transfer"] as const).map((m) => ({ value: m, label: t(`payment.${m}`) }))} />
+            <Segmented value={payment} onChange={setPayment} options={(["cash", "card_transfer"] as const)
+                .filter((m) => m !== "cash" || !tenant.cash_disabled)
+                .map((m) => ({ value: m, label: t(`payment.${m}`) }))} />
           </Card>
 
           {error && <Notice tone="error">{error}</Notice>}

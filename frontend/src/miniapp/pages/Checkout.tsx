@@ -34,7 +34,7 @@ export function Checkout({
   const [address, setAddress] = useState(customer?.address ?? "");
   const [location, setLocation] = useState<{ latitude: number; longitude: number } | null>(null);
   const [comment, setComment] = useState("");
-  const [payment, setPayment] = useState<PaymentMethod>("cash");
+  const [payment, setPayment] = useState<PaymentMethod>(shop.cash_disabled ? "card_transfer" : "cash");
   const [error, setError] = useState<string | null>(null);
 
   const sharePhone = async () => {
@@ -138,12 +138,14 @@ export function Checkout({
               <TextInput placeholder={t("shop.phone")} value={phone} onChange={setPhone} type="tel" autoComplete="tel" required={!customer} />
               {canShareContact && <ShareButton onClick={sharePhone}>{t("shop.sharePhone")}</ShareButton>}
             </div>
-            <div className="flex gap-2">
-              <TextInput placeholder={`${t("shop.address")} — ${t("shop.addressHint")}`} value={address} onChange={setAddress} minLength={3} />
-              {canShareLocation && (
-                <ShareButton onClick={shareLocation}>{location ? t("shop.locationShared") : t("shop.shareLocation")}</ShareButton>
-              )}
-            </div>
+            {shop.ask_address && (
+              <div className="flex gap-2">
+                <TextInput placeholder={`${t("shop.address")} — ${t("shop.addressHint")}`} value={address} onChange={setAddress} minLength={3} />
+                {canShareLocation && (
+                  <ShareButton onClick={shareLocation}>{location ? t("shop.locationShared") : t("shop.shareLocation")}</ShareButton>
+                )}
+              </div>
+            )}
             <TextInput placeholder={t("shop.comment")} value={comment} onChange={setComment} />
           </div>
         </Section>
@@ -159,7 +161,9 @@ export function Checkout({
                 hint={t("shop.onlineHint")}
               />
             )}
-            <PayOption active={payment === "cash"} onClick={() => setPayment("cash")} icon={<Banknote className="size-5" />} title={t("shop.cash")} hint={t("shop.cashHint")} />
+            {!shop.cash_disabled && (
+              <PayOption active={payment === "cash"} onClick={() => setPayment("cash")} icon={<Banknote className="size-5" />} title={t("shop.cash")} hint={t("shop.cashHint")} />
+            )}
             {shop.payment_card_number && (
               <PayOption
                 active={payment === "card_transfer"}

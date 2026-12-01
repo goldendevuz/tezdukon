@@ -472,6 +472,8 @@ const uz = {
     deliveryFee: "Yetkazish narxi",
     minOrder: "Minimal buyurtma summasi",
     negative: "Inventarizatsiyagacha manfiy qoldiqqa ruxsat",
+    cashOn: "Naqd to'lovni qabul qilish",
+    askAddress: "Mijozdan manzil va joylashuvni so'rash",
     bot: "Telegram bot",
     botNotSet: "Bot ulanmagan",
     botChange: "Almashtirish",
