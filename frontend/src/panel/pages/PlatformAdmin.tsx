@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Navigate } from "react-router";
 import { ApiError } from "../../shared/api";
 import { Badge, Button, Card, Empty, Input, Spinner } from "../../shared/ui";
 import { PageHeader } from "../components/kit";
@@ -54,8 +55,9 @@ export function PlatformAdmin() {
   });
 
   if (me.isLoading) return <Spinner />;
+  // Admin bo'lmagan foydalanuvchi uchun bu sahifa mavjud emas: oddiy noma'lum manzil kabi bosh sahifaga qaytadi
   if (!me.data?.is_platform_admin) {
-    return <Empty title={t("platform.denied")} />;
+    return <Navigate to="/" replace />;
   }
 
   return (

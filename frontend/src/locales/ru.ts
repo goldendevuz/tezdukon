@@ -343,7 +343,6 @@ const ru: Messages = {
   platform: {
     title: "Администрирование платформы",
     subtitle: "Все магазины, пользователи и модерация",
-    denied: "Этот раздел только для администраторов платформы.",
     tabs: { stats: "Статистика", shops: "Магазины", users: "Пользователи", broadcast: "Рассылка" },
     filter: { pending: "На модерации", approved: "Одобрены", rejected: "Отклонены", blocked: "Заблокированы", all: "Все" },
     status: { pending: "На модерации", approved: "Одобрен", rejected: "Отклонён", blocked: "Заблокирован" },

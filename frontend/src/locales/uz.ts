@@ -341,7 +341,6 @@ const uz = {
   platform: {
     title: "Platforma admini",
     subtitle: "Barcha do'konlar, foydalanuvchilar va moderatsiya",
-    denied: "Bu bo'lim faqat platforma administratorlari uchun.",
     tabs: { stats: "Statistika", shops: "Do'konlar", users: "Foydalanuvchilar", broadcast: "Xabar" },
     filter: { pending: "Moderatsiyada", approved: "Tasdiqlangan", rejected: "Rad etilgan", blocked: "Bloklangan", all: "Hammasi" },
     status: { pending: "Moderatsiyada", approved: "Tasdiqlangan", rejected: "Rad etilgan", blocked: "Bloklangan" },
