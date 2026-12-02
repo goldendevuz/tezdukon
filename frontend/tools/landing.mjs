@@ -24,12 +24,12 @@ const T = {
     floats: ["Yangi buyurtma", "Kuryer yo‘lda", "Qoldiq yangilandi"],
     featuresTitle: "Savdo uchun kerakli narsalar — bitta joyda",
     features: [
-      ["Telegram do‘kon", "O‘z botingiz va Mini App: katalog, qidiruv, savat va buyurtma. Mijoz Telegram’dan chiqmaydi."],
+      ["Telegram do‘kon", "O‘z botingiz va Mini App (Telegram ichida ochiladigan do‘kon oynasi): katalog, qidiruv, savat va buyurtma. Mijoz Telegram’dan chiqmaydi."],
       ["Ombor va qoldiq", "Kirim, hisobdan chiqarish, inventarizatsiya. Buyurtma tasdiqlanganda qoldiq o‘zi kamayadi."],
       ["Yetkazib berish", "Kuryer biriktiring va holatni kuzating. Mijozga har qadamda xabar boradi."],
       ["Xodimlar va rollar", "Operator, omborchi, kassir, kuryer — har kim o‘z ishini ko‘radi."],
       ["O‘zbek va rus tilida", "Do‘kon ham, panel ham ikki tilda ishlaydi."],
-      ["To‘lov", "Naqd yoki kartaga o‘tkazma: mijoz chekni botga yuboradi, siz panelda tasdiqlaysiz."],
+      ["To‘lov", "Naqd yoki kartaga o‘tkazma: mijoz chekni botga yuboradi, siz panelda tasdiqlaysiz. Pul to‘g‘ridan-to‘g‘ri sizga tushadi, Tezdukon komissiya olmaydi."],
     ],
     howTitle: "Qanday boshlanadi",
     steps: [
@@ -41,7 +41,7 @@ const T = {
     pricesTitle: "Tariflar", pricesLead: "Kichik do‘kon bepul boshlaydi. Ro‘yxatdan o‘tganda 30 kun «Biznes» sinovi, karta so‘ralmaydi.",
     month: "so‘m/oy", year: "so‘m/yil", monthly: "Oylik", yearly: "Yillik · 2 oy bepul", popular: "Eng ko‘p narsa shu yerda",
     plans: [
-      { name: "Boshlang‘ich", price: ["0", "0"], list: ["1 ta do‘kon", "3 tagacha faol xodim (egasi bilan)", "Mahsulot va buyurtmalar cheklovsiz", "Telegram bot, Mini App va brauzer vitrinasi", "Ombor, yetkazib berish va hisobotlar", "Panel internetsiz ham ochiladi"], cta: ["Bepul boshlash", "/panel/register"] },
+      { name: "Boshlang‘ich", price: ["0", "0"], list: ["1 ta do‘kon", "3 tagacha faol xodim (egasi bilan)", "Mahsulot va buyurtmalar cheklovsiz", "Telegram bot, Mini App va brauzer vitrinasi", "Ombor, yetkazib berish va hisobotlar", "Internet uzilsa ham panel ochiladi, buyurtmalar internet qaytganda yuboriladi"], cta: ["Bepul boshlash", "/panel/register"] },
       { name: "Biznes", price: ["199 000", "1 990 000"], list: ["Boshlang‘ichdagi hammasi", "Cheksiz xodim", "30 kun bepul sinov", "1, 3 yoki 12 oyga oldindan to‘lov"], cta: ["30 kun sinab ko‘rish", "/panel/register"] },
       { name: "Tarmoq", price: "Kelishuv asosida", list: ["Bir nechta do‘kon yoki filial", "Biznes tarifidagi hammasi", "Ulash va sozlashda yordam", "CRM integratsiyasi — zaruratga qarab"], cta: ["Bog‘lanish", SUPPORT] },
     ],
@@ -63,12 +63,12 @@ const T = {
     floats: ["Новый заказ", "Курьер в пути", "Остаток обновлён"],
     featuresTitle: "Всё нужное для продаж — в одном месте",
     features: [
-      ["Магазин в Telegram", "Свой бот и Mini App: каталог, поиск, корзина и заказ. Клиент не выходит из Telegram."],
+      ["Магазин в Telegram", "Свой бот и Mini App (окно магазина внутри Telegram): каталог, поиск, корзина и заказ. Клиент не выходит из Telegram."],
       ["Склад и остатки", "Приход, списание, инвентаризация. После подтверждения заказа остаток уменьшается сам."],
       ["Доставка", "Назначьте курьера и следите за статусом. Клиент получает уведомления."],
       ["Сотрудники и роли", "Оператор, кладовщик, кассир, курьер — каждый видит свою работу."],
       ["Узбекский и русский", "Магазин и панель работают на двух языках."],
-      ["Оплата", "Наличные или перевод на карту: клиент присылает чек боту, вы подтверждаете в панели."],
+      ["Оплата", "Наличные или перевод на карту: клиент присылает чек боту, вы подтверждаете в панели. Деньги поступают напрямую вам, Tezdukon комиссию не берёт."],
     ],
     howTitle: "С чего начать",
     steps: [
@@ -80,7 +80,7 @@ const T = {
     pricesTitle: "Тарифы", pricesLead: "Небольшой магазин начинает бесплатно. После регистрации 30 дней пробного «Бизнеса», карта не нужна.",
     month: "сум/мес", year: "сум/год", monthly: "Помесячно", yearly: "За год · 2 месяца бесплатно", popular: "Больше всего возможностей",
     plans: [
-      { name: "Начальный", price: ["0", "0"], list: ["1 магазин", "До 3 активных сотрудников (с владельцем)", "Товары и заказы без ограничений", "Telegram-бот, Mini App и витрина в браузере", "Склад, доставка и отчёты", "Панель открывается и без интернета"], cta: ["Начать бесплатно", "/panel/register"] },
+      { name: "Начальный", price: ["0", "0"], list: ["1 магазин", "До 3 активных сотрудников (с владельцем)", "Товары и заказы без ограничений", "Telegram-бот, Mini App и витрина в браузере", "Склад, доставка и отчёты", "Если интернет пропал, панель всё равно откроется, заказы отправятся, когда связь вернётся"], cta: ["Начать бесплатно", "/panel/register"] },
       { name: "Бизнес", price: ["199 000", "1 990 000"], list: ["Всё из «Начального»", "Сотрудники без ограничений", "30 дней бесплатно", "Предоплата на 1, 3 или 12 месяцев"], cta: ["Попробовать 30 дней", "/panel/register"] },
       { name: "Сеть", price: "По договорённости", list: ["Несколько магазинов или филиалов", "Всё из тарифа «Бизнес»", "Помощь с подключением и настройкой", "Интеграция с CRM — по необходимости"], cta: ["Связаться", SUPPORT] },
     ],
@@ -102,12 +102,12 @@ const T = {
     floats: ["New order", "Courier on the way", "Stock updated"],
     featuresTitle: "What you need to sell, in one place",
     features: [
-      ["Telegram store", "Your bot and Mini App: catalogue, search, cart and checkout without leaving Telegram."],
+      ["Telegram store", "Your bot and Mini App (a store window that opens inside Telegram): catalogue, search, cart and checkout without leaving Telegram."],
       ["Stock", "Receipts, write-offs and stock counts. Stock goes down when an order is confirmed."],
       ["Delivery", "Assign a courier and follow the status. The customer is notified at each step."],
       ["Staff and roles", "Operator, warehouse, cashier, courier: everyone sees their own work."],
       ["Languages", "The store and panel currently work in Uzbek and Russian. English is not available inside them yet."],
-      ["Payments", "Cash or card transfer: the customer sends the receipt to the bot and you confirm it."],
+      ["Payments", "Cash or card transfer: the customer sends the receipt to the bot and you confirm it. The money goes straight to you and Tezdukon takes no commission."],
     ],
     howTitle: "How to start",
     steps: [
@@ -119,7 +119,7 @@ const T = {
     pricesTitle: "Pricing", pricesLead: "A small store starts free. You get a 30-day Business trial when you register, no card needed. Prices are in Uzbek so‘m.",
     month: "UZS/month", year: "UZS/year", monthly: "Monthly", yearly: "Yearly · 2 months free", popular: "Most complete for one store",
     plans: [
-      { name: "Starter", price: ["0", "0"], list: ["1 store", "Up to 3 active staff (owner included)", "Unlimited products and orders", "Telegram bot, Mini App and browser storefront", "Stock, delivery and reports", "The panel opens offline too"], cta: ["Start free", "/panel/register"] },
+      { name: "Starter", price: ["0", "0"], list: ["1 store", "Up to 3 active staff (owner included)", "Unlimited products and orders", "Telegram bot, Mini App and browser storefront", "Stock, delivery and reports", "If the internet drops, the panel still opens and orders are sent when you are back online"], cta: ["Start free", "/panel/register"] },
       { name: "Business", price: ["199,000", "1,990,000"], list: ["Everything in Starter", "Unlimited staff", "30-day free trial", "Prepay for 1, 3 or 12 months"], cta: ["Try 30 days", "/panel/register"] },
       { name: "Chain", price: "Custom", list: ["Several stores or branches", "Everything in Business", "Help with setup", "CRM integration where needed"], cta: ["Contact us", SUPPORT] },
     ],
