@@ -141,7 +141,8 @@ async def test_staff_flow_and_visibility(client, owner):
     assert (await client.post(url, json={"status": "done"}, headers=mine)).status_code == 409
     assert (await client.post(url, json={"status": "in_service"}, headers=theirs)).status_code == 403
     assert (await client.post(url, json={"status": "in_service"}, headers=mine)).status_code == 200
-    assert (await client.post(url, json={"status": "done"}, headers=mine)).json()["status"] == "done"
+    done = await client.post(url, json={"status": "done", "payment_method": "cash"}, headers=mine)
+    assert done.json()["status"] == "done"
     assert (await client.post(url, json={"status": "nonsense"}, headers=mine)).status_code == 422
 
 
@@ -202,3 +203,52 @@ async def test_reminder_skips_cancelled_and_late_bookings(client, owner, monkeyp
     appt = (await client.post("/api/shop/azizon/booking/appointments", json=body, headers=cust)).json()
     await client.post(f"/api/shop/azizon/booking/appointments/{appt['id']}/cancel", headers=cust)
     assert await br.remind_due(now=datetime.fromisoformat(first) - timedelta(minutes=90)) == 0
+
+
+async def _booked(client, owner):
+    tenant, staff, b1, b2, _, day, service = await _setup(client, owner)
+    cust = await _customer(client)
+    slots = await _slots(client, b1, service, day)
+    out = []
+    for s in slots[:3:2]:  # ikki alohida navbat
+        body = {"staff_id": str(b1.id), "service_id": service["id"], "starts_at": s}
+        out.append(
+            (await client.post("/api/shop/azizon/booking/appointments", json=body, headers=cust)).json()
+        )
+    return staff, b1, out, {"day": datetime.fromisoformat(slots[0]).date().isoformat()}
+
+
+async def test_done_requires_payment_method(client, owner):
+    staff, b1, appts, _ = await _booked(client, owner)
+    mine = await login(client, PHONE_BARBER)
+    url = f"/api/booking/appointments/{appts[0]['id']}/status"
+    await client.post(url, json={"status": "in_service"}, headers=mine)
+    r = await client.post(url, json={"status": "done"}, headers=mine)
+    assert r.status_code == 422 and r.json()["detail"] == "payment_required"
+    r = await client.post(url, json={"status": "done", "payment_method": "bitcoin"}, headers=mine)
+    assert r.status_code == 422
+    r = await client.post(url, json={"status": "done", "payment_method": "cash"}, headers=mine)
+    assert r.status_code == 200 and r.json()["payment_method"] == "cash"
+
+
+async def test_cashbox_counts_only_paid(client, owner):
+    staff, b1, appts, day = await _booked(client, owner)
+    mine = await login(client, PHONE_BARBER)
+    first, second = appts
+    url = lambda a: f"/api/booking/appointments/{a['id']}/status"  # noqa: E731
+    await client.post(url(first), json={"status": "in_service"}, headers=mine)
+    await client.post(url(first), json={"status": "done", "payment_method": "card_transfer"}, headers=mine)
+
+    box = (await client.get("/api/booking/cashbox", params=day, headers=staff)).json()
+    # birinchisi to'langan (50 000), ikkinchisi hali kutilmoqda
+    assert box["collected_total"] == 50000 and box["by_method"] == {"card_transfer": 50000}
+    assert box["done_count"] == 1 and box["expected_total"] == 50000
+    assert box["by_barber"][0]["staff_name"] == b1.full_name and box["by_barber"][0]["total"] == 50000
+
+    other = await login(client, PHONE_BARBER2)  # boshqa sartarosh o'zining nolini ko'radi
+    nobox = (await client.get("/api/booking/cashbox", params=day, headers=other)).json()
+    assert nobox["collected_total"] == 0 and nobox["by_barber"] == []
+
+    await client.post(url(second), json={"status": "no_show"}, headers=mine)
+    box = (await client.get("/api/booking/cashbox", params=day, headers=staff)).json()
+    assert box["expected_total"] == 0 and box["no_show_count"] == 1

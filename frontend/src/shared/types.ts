@@ -327,10 +327,22 @@ export interface Appointment {
   ends_at: string;
   status: AppointmentStatus;
   price: number;
+  payment_method: "cash" | "card_transfer" | null;
 }
 
 export interface WorkingHour {
   weekday: number;
   start_time: string;
   end_time: string;
+}
+
+export interface Cashbox {
+  day: string;
+  collected_total: number;
+  by_method: Record<string, number>;
+  done_count: number;
+  no_show_count: number;
+  cancelled_count: number;
+  expected_total: number;
+  by_barber: { staff_id: string; staff_name: string; done_count: number; total: number }[];
 }
