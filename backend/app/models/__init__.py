@@ -1,6 +1,7 @@
 from app.models.ai import AIConversation, AIUsage
 from app.models.base import Base
 from app.models.billing import SubscriptionPayment
+from app.models.booking import Appointment, AppointmentStatus, BookingService, WorkingHours
 from app.models.catalog import Brand, Category, Product, Unit
 from app.models.hr import Attendance, Expense, ExpenseCategory, PayrollEntry, PayrollKind
 from app.models.inventory import MovementKind, StockLevel, StockMovement, Warehouse
@@ -19,6 +20,10 @@ from app.models.tasks import TaskState
 from app.models.tenant import Customer, Moderation, Role, Tenant, User
 
 __all__ = [
+    "Appointment",
+    "AppointmentStatus",
+    "BookingService",
+    "WorkingHours",
     "AppliedOperation",
     "AIConversation",
     "AIUsage",
