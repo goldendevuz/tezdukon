@@ -7,6 +7,7 @@ import { ApiError } from "../../shared/api";
 import { money } from "../../shared/format";
 import type { Appointment, Barber, BookingService } from "../../shared/types";
 import { Badge, Spinner } from "../../shared/ui";
+import { setLocale } from "../../shared/i18n";
 import { shopApi } from "../App";
 import { Screen } from "./Checkout";
 
@@ -125,6 +126,27 @@ export function BookingFlow({
   const [tab, setTab] = useState<"new" | "mine">("new");
   return (
     <Screen title={t("booking.tab")} onBack={onBack}>
+      <div
+        className="mb-2 flex justify-end gap-1"
+        role="group"
+        aria-label="Til / Язык"
+      >
+        {(["uz", "ru"] as const).map((l) => (
+          <button
+            key={l}
+            type="button"
+            onClick={() => setLocale(l)}
+            className={clsx(
+              "rounded-full px-3 py-1 text-xs font-extrabold uppercase",
+              L(lang) === l
+                ? "bg-[var(--mx-accent)] text-white"
+                : "bg-[var(--mx-sep)] text-[var(--mx-hint)]",
+            )}
+          >
+            {l}
+          </button>
+        ))}
+      </div>
       <div className="mb-3 grid grid-cols-2 gap-1 rounded-full bg-[var(--mx-sep)] p-1 text-sm font-bold">
         {(["new", "mine"] as const).map((k) => (
           <button
