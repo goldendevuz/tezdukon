@@ -7,6 +7,10 @@ TEXTS: dict[str, dict[str, str]] = {
         "ru": "👋 Здравствуйте! Добро пожаловать в <b>{shop}</b>.\n\n"
         "Выбирайте товары, добавляйте в корзину и заказывайте — всё прямо здесь 👇",
     },
+    "booking_reminder": {
+        "uz": "⏰ <b>{shop}</b>: navbatingizga oz qoldi.\n🕒 {time} · {service}\n✂️ {barber}",
+        "ru": "⏰ <b>{shop}</b>: скоро ваша запись.\n🕒 {time} · {service}\n✂️ {barber}",
+    },
     "open_shop": {"uz": "🛍 Do'konni ochish", "ru": "🛍 Открыть магазин"},
     "menu": {"uz": "Do'kon", "ru": "Магазин"},
     "receipt_saved": {

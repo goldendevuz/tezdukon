@@ -22,7 +22,7 @@ from app.api import (
 )
 from app.bot import runtime
 from app.core.config import get_settings
-from app.services import platform_grace
+from app.services import booking_reminders, platform_grace
 from app.services.media import media_root
 
 
@@ -34,8 +34,10 @@ async def lifespan(_: FastAPI):
     runtime.setup()
     # Muddatli ogohlantirishlar (soatiga bir tekshiruv)
     grace = asyncio.create_task(platform_grace.run())
+    reminders = asyncio.create_task(booking_reminders.run())
     yield
     grace.cancel()
+    reminders.cancel()
     await runtime.close_all()
 
 

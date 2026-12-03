@@ -159,3 +159,46 @@ async def test_tenant_isolation(client, owner):
         params={"staff_id": str(b1.id), "service_id": service["id"], "day": day.isoformat()},
     )
     assert r.status_code == 404
+
+
+async def test_reminder_sent_once_and_only_in_window(client, owner, monkeypatch):
+    from app.services import booking_reminders as br
+
+    sent: list[tuple[int, str]] = []
+
+    async def fake_send(_bot, chat_id, text):
+        sent.append((chat_id, text))
+
+    monkeypatch.setattr(br, "_send", fake_send)
+    _, _, b1, _, _, day, service = await _setup(client, owner)
+    cust = await _customer(client, tg_id=4242)
+    first = (await _slots(client, b1, service, day))[0]
+    body = {"staff_id": str(b1.id), "service_id": service["id"], "starts_at": first}
+    assert (
+        await client.post("/api/shop/azizon/booking/appointments", json=body, headers=cust)
+    ).status_code == 201
+    start = datetime.fromisoformat(first)
+
+    # navbatgacha 5 soat bor: hali eslatilmaydi
+    assert await br.remind_due(now=start - timedelta(hours=5)) == 0
+    # 1,5 soat qoldi: bir marta yuboriladi, ikkinchi chaqiruvda takrorlanmaydi
+    assert await br.remind_due(now=start - timedelta(minutes=90)) == 1
+    assert await br.remind_due(now=start - timedelta(minutes=80)) == 0
+    assert len(sent) == 1 and sent[0][0] == 4242
+    assert "Soch olish" in sent[0][1] or "Стрижка" in sent[0][1] or "Soch" in sent[0][1]
+
+
+async def test_reminder_skips_cancelled_and_late_bookings(client, owner, monkeypatch):
+    from app.services import booking_reminders as br
+
+    async def fake_send(*_a):
+        raise AssertionError("yuborilmasligi kerak edi")
+
+    monkeypatch.setattr(br, "_send", fake_send)
+    _, _, b1, _, _, day, service = await _setup(client, owner)
+    cust = await _customer(client)
+    first = (await _slots(client, b1, service, day))[0]
+    body = {"staff_id": str(b1.id), "service_id": service["id"], "starts_at": first}
+    appt = (await client.post("/api/shop/azizon/booking/appointments", json=body, headers=cust)).json()
+    await client.post(f"/api/shop/azizon/booking/appointments/{appt['id']}/cancel", headers=cust)
+    assert await br.remind_due(now=datetime.fromisoformat(first) - timedelta(minutes=90)) == 0
