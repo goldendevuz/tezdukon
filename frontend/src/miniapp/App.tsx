@@ -3,10 +3,11 @@ import { Store } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { createClient } from "../shared/api";
-import type { Order } from "../shared/types";
+import type { BookingService, Order } from "../shared/types";
 import { Spinner } from "../shared/ui";
 import { initCart } from "./cart";
 import { loadGuest, saveGuest } from "./guest";
+import { BookingFlow } from "./pages/BookingFlow";
 import { Catalog, type CatalogData } from "./pages/Catalog";
 import { Checkout } from "./pages/Checkout";
 import { MyOrders } from "./pages/MyOrders";
@@ -58,7 +59,7 @@ export async function ensureSession(shopSlug: string): Promise<void> {
   saveGuest(shopSlug, token);
 }
 
-export type View = { name: "catalog" } | { name: "checkout" } | { name: "orders" } | { name: "success"; order: Order };
+export type View = { name: "catalog" } | { name: "checkout" } | { name: "orders" } | { name: "booking" } | { name: "success"; order: Order };
 
 const slug = slugFromUrl;
 if (slug) initCart(slug);
@@ -76,6 +77,12 @@ export function App() {
   const catalog = useQuery({
     queryKey: ["catalog", slug],
     queryFn: () => shopApi.get<CatalogData>(`${base}/catalog`),
+    enabled: !!slug,
+  });
+  // Navbat tabi faqat xizmat qo'shgan do'konlarda ko'rinadi
+  const bookingServices = useQuery({
+    queryKey: ["bk-services", slug],
+    queryFn: () => shopApi.get<BookingService[]>(`${base}/booking/services`),
     enabled: !!slug,
   });
   const auth = useQuery({
@@ -138,6 +145,8 @@ export function App() {
       );
     case "success":
       return <Success shop={shop.data} order={view.order} onContinue={() => setView({ name: "catalog" })} />;
+    case "booking":
+      return <BookingFlow base={base} onBack={() => setView({ name: "catalog" })} />;
     case "orders":
       return <MyOrders base={base} onBack={() => setView({ name: "catalog" })} />;
     default:
@@ -148,6 +157,8 @@ export function App() {
           canOrder={!!auth.data || (web && !!token)}
           onCheckout={() => setView({ name: "checkout" })}
           onOrders={() => setView({ name: "orders" })}
+          hasBooking={!!bookingServices.data?.length}
+          onBooking={() => setView({ name: "booking" })}
         />
       );
   }

@@ -5,7 +5,7 @@ export type Locale = "uz" | "ru";
 export type OrderStatus = "new" | "confirmed" | "delivering" | "delivered" | "cancelled";
 export type PaymentMethod = "cash" | "card_transfer" | "online";
 export type PaymentStatus = "unpaid" | "pending_check" | "paid";
-export type Role = "owner" | "admin" | "operator" | "warehouse" | "cashier" | "courier";
+export type Role = "owner" | "admin" | "operator" | "warehouse" | "cashier" | "courier" | "barber";
 
 export interface Tenant {
   id: string;
@@ -298,4 +298,39 @@ export interface Billing {
   active: boolean;
   trial: boolean;
   payments: SubscriptionPayment[];
+}
+
+export type AppointmentStatus = "booked" | "arrived" | "in_service" | "done" | "cancelled" | "no_show";
+
+export interface BookingService {
+  id: string;
+  name: string;
+  duration_min: number;
+  price: number;
+  is_active: boolean;
+}
+
+export interface Barber {
+  id: string;
+  full_name: string;
+}
+
+export interface Appointment {
+  id: string;
+  staff_id: string;
+  staff_name: string;
+  service_id: string;
+  service_name: string;
+  customer_name: string;
+  customer_phone: string | null;
+  starts_at: string;
+  ends_at: string;
+  status: AppointmentStatus;
+  price: number;
+}
+
+export interface WorkingHour {
+  weekday: number;
+  start_time: string;
+  end_time: string;
 }
