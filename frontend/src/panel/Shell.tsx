@@ -30,7 +30,7 @@ import { NavLink, Outlet, useLocation } from "react-router";
 import { currentLocale, setLocale } from "../shared/i18n";
 import { getTheme, setTheme, type ThemeMode } from "../shared/theme";
 import { Logo } from "../shared/ui";
-import type { Task, User } from "../shared/types";
+import type { BusinessType, Task, User } from "../shared/types";
 import { canSeeReports, isAdmin, isCourierOnly, useMe } from "./App";
 import { BillingBanner } from "./components/BillingBanner";
 import { ModerationBanner } from "./components/ModerationBanner";
@@ -60,7 +60,16 @@ const NAV: NavItem[] = [
 ];
 
 /** Kuryer roli bo'lsa "Yetkazishlarim" ko'rinadi; faqat kuryer bo'lsa — faqat shu va buyurtmalar. */
-function navFor(user: User, platformAdmin: boolean): NavItem[] {
+/** Do'kon va sartaroshxona bo'limlari ajratilgan: har tur faqat o'ziga tegishlisini ko'radi. */
+const SHOP_ONLY = ["dashboard", "tasks", "deliveries", "orders", "products", "stock", "reports"];
+const BARBERSHOP_ONLY = ["bookings", "bookingSetup"];
+
+function navFor(user: User, platformAdmin: boolean, type: BusinessType): NavItem[] {
+  const byType = (n: NavItem) => (type === "barbershop" ? !SHOP_ONLY.includes(n.key) : !BARBERSHOP_ONLY.includes(n.key));
+  return navForRole(user, platformAdmin).filter(byType);
+}
+
+function navForRole(user: User, platformAdmin: boolean): NavItem[] {
   if (isCourierOnly(user)) return NAV.filter((n) => ["deliveries", "orders", "attendance", "payroll"].includes(n.key));
   const courier = user.roles.includes("courier");
   const admin = user.roles.includes("owner") || user.roles.includes("admin");
@@ -91,7 +100,7 @@ export function Shell() {
     staleTime: 5 * 60_000,
     retry: false,
   });
-  const nav = navFor(user, platform.data?.is_platform_admin ?? false);
+  const nav = navFor(user, platform.data?.is_platform_admin ?? false, tenant.business_type);
   const [moreOpen, setMoreOpen] = useState(false);
   const location = useLocation();
 

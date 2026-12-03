@@ -26,6 +26,13 @@ class Moderation(StrEnum):
     REJECTED = "rejected"
 
 
+class BusinessType(StrEnum):
+    """Biznes turi: har turning o'z imkoniyatlari bor (do'kon: katalog va buyurtma; sartaroshxona: navbat)."""
+
+    SHOP = "shop"
+    BARBERSHOP = "barbershop"
+
+
 class Tenant(IdMixin, TimestampMixin, Base):
     """Tenant — bitta biznes (masalan, diler). Har tenant o'z Telegram botiga ega."""
 
@@ -34,6 +41,7 @@ class Tenant(IdMixin, TimestampMixin, Base):
     slug: Mapped[str] = mapped_column(String(64), unique=True)
     name: Mapped[str] = mapped_column(String(200))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    business_type: Mapped[str] = mapped_column(String(16), default=BusinessType.SHOP, server_default="shop")
     default_locale: Mapped[str] = mapped_column(String(5), default="uz")
 
     # Telegram bot (mijozlar shu bot va uning Mini App'i orqali buyurtma beradi)

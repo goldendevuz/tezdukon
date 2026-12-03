@@ -1,5 +1,6 @@
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -39,6 +40,7 @@ class TenantOut(ORM):
     id: UUID
     slug: str
     name: str
+    business_type: str
     default_locale: str
     bot_username: str | None
     payment_card_number: str | None
@@ -95,6 +97,7 @@ class TenantInpayIn(BaseModel):
 
 
 class ShopInfoOut(ORM):
+    business_type: str
     web_store_enabled: bool
     online_payment: bool
     cash_disabled: bool
@@ -122,6 +125,7 @@ class UserOut(ORM):
 
 
 class RegisterIn(BaseModel):
+    business_type: Literal["shop", "barbershop"] = "shop"
     shop_name: str = Field(min_length=2, max_length=100)
     slug: str = Field(min_length=3, max_length=32)
     full_name: str = Field(min_length=2, max_length=200)

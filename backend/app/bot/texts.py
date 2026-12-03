@@ -11,6 +11,10 @@ TEXTS: dict[str, dict[str, str]] = {
         "uz": "⏰ <b>{shop}</b>: navbatingizga oz qoldi.\n🕒 {time} · {service}\n✂️ {barber}",
         "ru": "⏰ <b>{shop}</b>: скоро ваша запись.\n🕒 {time} · {service}\n✂️ {barber}",
     },
+    "booking_invoice": {
+        "uz": "🧾 <b>{shop}</b>: hisob\n✂️ {service} · {barber}\n💰 <b>{amount} so'm</b>\nRahmat!",
+        "ru": "🧾 <b>{shop}</b>: счёт\n✂️ {service} · {barber}\n💰 <b>{amount} сум</b>\nСпасибо!",
+    },
     "open_shop": {"uz": "🛍 Do'konni ochish", "ru": "🛍 Открыть магазин"},
     "menu": {"uz": "Do'kon", "ru": "Магазин"},
     "receipt_saved": {

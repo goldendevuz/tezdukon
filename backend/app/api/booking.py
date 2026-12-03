@@ -3,11 +3,20 @@
 from datetime import date, datetime, time, timedelta
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import any_, select
 
 from app.api.deps import Session, ShopCustomer, ShopTenant, Staff, require_roles
-from app.models import Appointment, AppointmentStatus, BookingService, Customer, Role, User, WorkingHours
+from app.models import (
+    Appointment,
+    AppointmentStatus,
+    BookingService,
+    BusinessType,
+    Customer,
+    Role,
+    User,
+    WorkingHours,
+)
 from app.schemas.booking import (
     AppointmentIn,
     AppointmentOut,
@@ -16,16 +25,33 @@ from app.schemas.booking import (
     CashboxOut,
     HoursIn,
     HoursOut,
+    InvoiceIn,
     ServiceIn,
     ServiceOut,
     SlotsOut,
     StatusIn,
 )
 from app.services import booking as svc
+from app.services import booking_invoice
 from app.services.hr import tz_of
 
-shop = APIRouter(prefix="/api/shop/{slug}/booking", tags=["booking"])
-panel = APIRouter(prefix="/api/booking", tags=["booking"])
+
+def _barbershop_only(tenant) -> None:
+    """Navbat faqat sartaroshxona turidagi bizneslarda ishlaydi; do'konda bu bo'lim yo'q."""
+    if tenant.business_type != BusinessType.BARBERSHOP:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "not_available")
+
+
+async def _shop_gate(tenant: ShopTenant) -> None:
+    _barbershop_only(tenant)
+
+
+async def _panel_gate(ctx: Staff) -> None:
+    _barbershop_only(ctx.tenant)
+
+
+shop = APIRouter(prefix="/api/shop/{slug}/booking", tags=["booking"], dependencies=[Depends(_shop_gate)])
+panel = APIRouter(prefix="/api/booking", tags=["booking"], dependencies=[Depends(_panel_gate)])
 
 _HTTP = {
     "staff_not_found": status.HTTP_404_NOT_FOUND,
@@ -35,6 +61,8 @@ _HTTP = {
     "too_late_to_cancel": status.HTTP_409_CONFLICT,
     "naive_datetime": status.HTTP_422_UNPROCESSABLE_ENTITY,
     "payment_required": status.HTTP_422_UNPROCESSABLE_ENTITY,
+    "already_closed": status.HTTP_409_CONFLICT,
+    "customer_unreachable": status.HTTP_409_CONFLICT,
 }
 
 
@@ -268,6 +296,28 @@ async def cashbox(ctx: Staff, session: Session, day: date):
             for sid, (n, total) in sorted(per_barber.items(), key=lambda kv: -kv[1][1])
         ],
     )
+
+
+@panel.post("/appointments/{appointment_id}/invoice", response_model=AppointmentOut)
+async def send_invoice(appointment_id: UUID, body: InvoiceIn, ctx: Staff, session: Session):
+    """Sartarosh mijoz uchun narxni belgilab, hisobni Telegram orqali yuboradi.
+    Narx yopilgan (tugagan, bekor qilingan) navbatda o'zgarmaydi."""
+    appt = await session.get(Appointment, appointment_id)
+    if appt is None or appt.tenant_id != ctx.tenant.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "appointment_not_found")
+    if appt.staff_id != ctx.user.id and not ctx.user.has_any(Role.ADMIN, Role.OPERATOR):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "forbidden")
+    if appt.status not in (
+        AppointmentStatus.BOOKED,
+        AppointmentStatus.ARRIVED,
+        AppointmentStatus.IN_SERVICE,
+    ):
+        raise _err(svc.BookingError("already_closed"))
+    appt.price = body.price
+    await session.commit()  # narx hisob yetib bormasa ham saqlanadi
+    if not await booking_invoice.send_invoice(session, appt):
+        raise _err(svc.BookingError("customer_unreachable"))
+    return (await _out(session, [appt]))[0]
 
 
 @panel.post("/appointments/{appointment_id}/status", response_model=AppointmentOut)

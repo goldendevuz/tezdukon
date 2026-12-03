@@ -3,7 +3,7 @@ import { Store } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { createClient } from "../shared/api";
-import type { BookingService, Order } from "../shared/types";
+import type { BusinessType, Order } from "../shared/types";
 import { Spinner } from "../shared/ui";
 import { initCart } from "./cart";
 import { loadGuest, saveGuest } from "./guest";
@@ -15,6 +15,7 @@ import { Success } from "./pages/Success";
 import { resolveSlug, tg } from "./telegram";
 
 export interface ShopInfo {
+  business_type: BusinessType;
   cash_disabled: boolean;
   ask_address: boolean;
   slug: string;
@@ -59,7 +60,7 @@ export async function ensureSession(shopSlug: string): Promise<void> {
   saveGuest(shopSlug, token);
 }
 
-export type View = { name: "catalog" } | { name: "checkout" } | { name: "orders" } | { name: "booking" } | { name: "success"; order: Order };
+export type View = { name: "catalog" } | { name: "checkout" } | { name: "orders" } | { name: "success"; order: Order };
 
 const slug = slugFromUrl;
 if (slug) initCart(slug);
@@ -77,13 +78,8 @@ export function App() {
   const catalog = useQuery({
     queryKey: ["catalog", slug],
     queryFn: () => shopApi.get<CatalogData>(`${base}/catalog`),
-    enabled: !!slug,
-  });
-  // Navbat tabi faqat xizmat qo'shgan do'konlarda ko'rinadi
-  const bookingServices = useQuery({
-    queryKey: ["bk-services", slug],
-    queryFn: () => shopApi.get<BookingService[]>(`${base}/booking/services`),
-    enabled: !!slug,
+    // Sartaroshxonada katalog yo'q
+    enabled: !!slug && shop.data?.business_type === "shop",
   });
   const auth = useQuery({
     queryKey: ["auth", slug],
@@ -126,7 +122,15 @@ export function App() {
       </div>
     );
   }
-  if (!shop.data || !catalog.data) return <Spinner className="min-h-dvh items-center" />;
+  if (!shop.data || (shop.data.business_type === "shop" && !catalog.data)) {
+    return <Spinner className="min-h-dvh items-center" />;
+  }
+
+  // Sartaroshxona: bosh ekran — navbat olish
+  if (shop.data.business_type === "barbershop") {
+    return <BookingFlow base={base} onBack={() => (tg ? tg.close() : window.history.back())} />;
+  }
+  const catalogData = catalog.data!;
 
   const web = !tg && shop.data.web_store_enabled;
   const canOrder = !!auth.data || web;
@@ -145,20 +149,16 @@ export function App() {
       );
     case "success":
       return <Success shop={shop.data} order={view.order} onContinue={() => setView({ name: "catalog" })} />;
-    case "booking":
-      return <BookingFlow base={base} onBack={() => setView({ name: "catalog" })} />;
     case "orders":
       return <MyOrders base={base} onBack={() => setView({ name: "catalog" })} />;
     default:
       return (
         <Catalog
           shop={shop.data}
-          data={catalog.data}
+          data={catalogData}
           canOrder={!!auth.data || (web && !!token)}
           onCheckout={() => setView({ name: "checkout" })}
           onOrders={() => setView({ name: "orders" })}
-          hasBooking={!!bookingServices.data?.length}
-          onBooking={() => setView({ name: "booking" })}
         />
       );
   }

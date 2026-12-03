@@ -108,6 +108,14 @@ async def ai_seller(a) -> None:
         print("Diqqat: AI_BASE_URL yoki AI_API_KEY bo'sh — AI javob bermaydi")
 
 
+async def set_type(a) -> None:
+    async with SessionLocal() as session:
+        tenant = await _tenant(session, a.slug)
+        tenant.business_type = a.business_type
+        await session.commit()
+        print(f"{tenant.slug}: biznes turi = {tenant.business_type}")
+
+
 async def extend(a) -> None:
     async with SessionLocal() as session:
         tenant = await _tenant(session, a.slug)
@@ -228,6 +236,11 @@ def main() -> None:
     c.add_argument("slug")
     c.add_argument("state", choices=["on", "off"])
     c.set_defaults(fn=ai_seller)
+
+    c = sub.add_parser("set-type", help="biznes turini belgilash: do'kon yoki sartaroshxona")
+    c.add_argument("slug")
+    c.add_argument("business_type", choices=["shop", "barbershop"])
+    c.set_defaults(fn=set_type)
 
     c = sub.add_parser("extend", help="obuna muddatini to'lovsiz uzaytirish (pilot do'konlar)")
     c.add_argument("slug")

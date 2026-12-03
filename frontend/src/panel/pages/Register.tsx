@@ -14,7 +14,7 @@ const toSlug = (v: string) =>
 export function Register() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ shop_name: "", slug: "", full_name: "", phone: "+998 ", password: "" });
+  const [form, setForm] = useState({ business_type: "shop" as "shop" | "barbershop", shop_name: "", slug: "", full_name: "", phone: "+998 ", password: "" });
   const [slugEdited, setSlugEdited] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -53,6 +53,23 @@ export function Register() {
             <span className="marker">{t("signup.title")}</span>
           </h1>
           <p className="mt-1 text-sm text-zinc-500">{t("signup.subtitle")}</p>
+        </div>
+        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t("signup.type")}>
+          {(["shop", "barbershop"] as const).map((k) => (
+            <button
+              key={k}
+              type="button"
+              role="radio"
+              aria-checked={form.business_type === k}
+              onClick={() => setForm((f) => ({ ...f, business_type: k }))}
+              className={`rounded-2xl border-2 px-3 py-3 text-left text-sm font-bold ${
+                form.business_type === k ? "border-ink-950 bg-brand-50 dark:bg-ink-800" : "border-ink-950/20"
+              }`}
+            >
+              {t(`signup.type_${k}`)}
+              <span className="mt-0.5 block text-xs font-medium text-zinc-500">{t(`signup.type_${k}_hint`)}</span>
+            </button>
+          ))}
         </div>
         <Field label={t("signup.shopName")}>
           <Input value={form.shop_name} onChange={set("shop_name")} required minLength={2} maxLength={100} />
