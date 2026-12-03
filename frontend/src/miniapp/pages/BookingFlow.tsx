@@ -138,7 +138,7 @@ export function BookingFlow({
             onClick={() => setLocale(l)}
             className={clsx(
               "rounded-full px-3 py-1 text-xs font-extrabold uppercase",
-              L(lang) === l
+              L(i18n.language) === l
                 ? "bg-[var(--mx-accent)] text-white"
                 : "bg-[var(--mx-sep)] text-[var(--mx-hint)]",
             )}
