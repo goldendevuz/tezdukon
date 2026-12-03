@@ -17,9 +17,10 @@ from app.models.order import (
 from app.models.platform import ShopApplication
 from app.models.sync import AppliedOperation
 from app.models.tasks import TaskState
-from app.models.tenant import Customer, Moderation, Role, Tenant, User
+from app.models.tenant import BusinessType, Customer, Moderation, Role, Tenant, User
 
 __all__ = [
+    "BusinessType",
     "Appointment",
     "AppointmentStatus",
     "BookingService",

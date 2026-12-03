@@ -1,8 +1,19 @@
 from datetime import UTC, datetime, time, timedelta
 
+import pytest
+
 from app.models import Role
 from tests.conftest import login, make_tenant, make_user
 from tests.test_flow import _customer
+
+
+@pytest.fixture
+async def owner(client):
+    """Bu fayldagi testlar sartaroshxona turidagi tenantda ishlaydi."""
+    tenant = await make_tenant(business_type="barbershop")
+    await make_user(tenant, "+998901112233", [Role.OWNER])
+    return tenant, await login(client, "90 111 22 33")
+
 
 PHONE_BARBER = "+998905550040"
 PHONE_BARBER2 = "+998905550041"
@@ -148,7 +159,7 @@ async def test_staff_flow_and_visibility(client, owner):
 
 async def test_tenant_isolation(client, owner):
     _, _, b1, _, _, day, service = await _setup(client, owner)
-    other = await make_tenant("melek")
+    other = await make_tenant("melek", business_type="barbershop")
     await make_user(other, "+998905550099", [Role.OWNER])
     other_staff = await login(client, "+998905550099")
 
@@ -252,3 +263,71 @@ async def test_cashbox_counts_only_paid(client, owner):
     await client.post(url(second), json={"status": "no_show"}, headers=mine)
     box = (await client.get("/api/booking/cashbox", params=day, headers=staff)).json()
     assert box["expected_total"] == 0 and box["no_show_count"] == 1
+
+
+async def test_shop_type_has_no_booking(client):
+    """Do'kon turidagi biznesda navbat bo'limi yo'q: ham mijoz, ham xodim tomonida."""
+    tenant = await make_tenant("dukon")
+    await make_user(tenant, "+998905550077", [Role.OWNER])
+    staff = await login(client, "+998905550077")
+    r = await client.get("/api/booking/services", headers=staff)
+    assert r.status_code == 404 and r.json()["detail"] == "not_available"
+    assert (await client.get("/api/shop/dukon/booking/services")).status_code == 404
+    assert (await client.get("/api/shop/dukon")).json()["business_type"] == "shop"
+
+
+async def test_register_chooses_business_type(client):
+    body = {
+        "shop_name": "Usta Aziz",
+        "slug": "usta-aziz",
+        "full_name": "Aziz",
+        "phone": "+998905550088",
+        "password": "secret123",
+        "business_type": "barbershop",
+    }
+    r = await client.post("/api/auth/register", json=body)
+    assert r.status_code == 201, r.text
+    me = (
+        await client.get("/api/auth/me", headers={"Authorization": f"Bearer {r.json()['access_token']}"})
+    ).json()
+    assert me["tenant"]["business_type"] == "barbershop"
+    body2 = {**body, "slug": "oddiy-dukon", "phone": "+998905550089"}
+    del body2["business_type"]
+    r = await client.post("/api/auth/register", json=body2)
+    me = (
+        await client.get("/api/auth/me", headers={"Authorization": f"Bearer {r.json()['access_token']}"})
+    ).json()
+    assert me["tenant"]["business_type"] == "shop"
+
+
+async def test_barber_sets_price_and_sends_invoice(client, owner, monkeypatch):
+    from app.services import booking_reminders as br
+
+    sent: list[tuple[int, str]] = []
+
+    async def fake_send(_bot, chat_id, text):
+        sent.append((chat_id, text))
+
+    monkeypatch.setattr(br, "_send", fake_send)
+    _, _, b1, b2, _, day, service = await _setup(client, owner)
+    cust = await _customer(client, tg_id=5151)
+    first = (await _slots(client, b1, service, day))[0]
+    body = {"staff_id": str(b1.id), "service_id": service["id"], "starts_at": first}
+    appt = (await client.post("/api/shop/azizon/booking/appointments", json=body, headers=cust)).json()
+    mine, theirs = await login(client, PHONE_BARBER), await login(client, PHONE_BARBER2)
+    url = f"/api/booking/appointments/{appt['id']}/invoice"
+
+    assert (await client.post(url, json={"price": 70000}, headers=theirs)).status_code == 403
+    assert (await client.post(url, json={"price": -5}, headers=mine)).status_code == 422
+    r = await client.post(url, json={"price": 70000}, headers=mine)
+    assert r.status_code == 200 and r.json()["price"] == 70000
+    assert len(sent) == 1 and sent[0][0] == 5151 and "70 000" in sent[0][1]
+
+    # kassa sartarosh belgilagan narxni oladi
+    s = f"/api/booking/appointments/{appt['id']}/status"
+    await client.post(s, json={"status": "in_service"}, headers=mine)
+    await client.post(s, json={"status": "done", "payment_method": "cash"}, headers=mine)
+    box = (await client.get("/api/booking/cashbox", params={"day": first[:10]}, headers=mine)).json()
+    assert box["collected_total"] == 70000
+    # yopilgan navbatda narx o'zgarmaydi
+    assert (await client.post(url, json={"price": 1}, headers=mine)).status_code == 409

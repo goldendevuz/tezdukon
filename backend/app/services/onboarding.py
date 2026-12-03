@@ -17,7 +17,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import hash_password, normalize_phone
-from app.models import Moderation, Role, Tenant, User
+from app.models import BusinessType, Moderation, Role, Tenant, User
 from app.services import inventory
 
 SLUG = re.compile(r"[a-z0-9](?:[a-z0-9-]{1,30}[a-z0-9])")
@@ -54,7 +54,14 @@ def check_slug(slug: str) -> str:
 
 
 async def register(
-    session: AsyncSession, *, shop_name: str, slug: str, full_name: str, phone: str, password: str
+    session: AsyncSession,
+    *,
+    shop_name: str,
+    slug: str,
+    full_name: str,
+    phone: str,
+    password: str,
+    business_type: str = BusinessType.SHOP,
 ) -> User:
     slug = check_slug(slug)
     phone = normalize_phone(phone)
@@ -85,6 +92,7 @@ async def register(
     tenant = Tenant(
         slug=slug,
         name=shop_name.strip(),
+        business_type=business_type,
         moderation=Moderation.PENDING,
         self_registered=True,
         web_store_enabled=True,
@@ -102,7 +110,8 @@ async def register(
         roles=[Role.OWNER.value],
     )
     session.add(user)
-    await inventory.default_warehouse(session, tenant.id)
+    if business_type == BusinessType.SHOP:
+        await inventory.default_warehouse(session, tenant.id)
     await session.commit()
     return user
 

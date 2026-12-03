@@ -51,6 +51,11 @@ const uz = {
     theme: "Mavzu",
   },
   signup: {
+    type: "Biznes turi",
+    type_shop: "Do'kon",
+    type_shop_hint: "Mahsulot sotasiz",
+    type_barbershop: "Sartaroshxona",
+    type_barbershop_hint: "Navbat olasiz",
     link: "Do'koningiz yo'qmi? Bepul oching",
     title: "Do'kon ochish",
     subtitle: "Bepul. Darhol ishlaydi, moderatsiya parallel o'tadi.",
@@ -101,6 +106,7 @@ const uz = {
     weekdays: ["Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba", "Yakshanba"],
     min: "daq.",
     payHow: "Qanday to'landi?",
+    invoice: { price: "Narx (so'm)", send: "Hisob yuborish", sent: "Hisob mijozga yuborildi" },
     pay: { cash: "Naqd", card_transfer: "Karta" },
     cashbox: "Kassa",
     collected: "Yig'ilgan",
@@ -128,6 +134,8 @@ const uz = {
       too_late_to_cancel: "Navbatga 1 soatdan kam qoldi, bekor qilib bo'lmaydi. Bizga qo'ng'iroq qiling.",
       bad_transition: "Bu holatga o'tib bo'lmaydi",
       bad_hours: "Ish vaqti noto'g'ri",
+      customer_unreachable: "Narx saqlandi, lekin mijozga Telegram orqali yetkazib bo'lmadi",
+      already_closed: "Navbat yopilgan, narxni o'zgartirib bo'lmaydi",
     },
   },
   nav: {

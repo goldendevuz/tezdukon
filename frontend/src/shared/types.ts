@@ -7,10 +7,13 @@ export type PaymentMethod = "cash" | "card_transfer" | "online";
 export type PaymentStatus = "unpaid" | "pending_check" | "paid";
 export type Role = "owner" | "admin" | "operator" | "warehouse" | "cashier" | "courier" | "barber";
 
+export type BusinessType = "shop" | "barbershop";
+
 export interface Tenant {
   id: string;
   slug: string;
   name: string;
+  business_type: BusinessType;
   default_locale: Locale;
   bot_username: string | null;
   payment_card_number: string | null;

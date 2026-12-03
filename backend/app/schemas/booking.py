@@ -57,6 +57,11 @@ class AppointmentOut(BaseModel):
     payment_method: str | None = None
 
 
+class InvoiceIn(BaseModel):
+    #: Sartarosh mijoz uchun o'zi belgilagan narx (butun so'm)
+    price: int = Field(ge=0, le=100_000_000)
+
+
 class StatusIn(BaseModel):
     status: str
     #: "done" uchun majburiy: cash | card_transfer

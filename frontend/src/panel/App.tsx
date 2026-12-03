@@ -76,7 +76,18 @@ function Authenticated() {
     <MeContext.Provider value={me.data}>
       <Routes>
         <Route element={<Shell />}>
-          <Route index element={isCourierOnly(me.data.user) ? <Navigate to="/deliveries" replace /> : <Dashboard />} />
+          <Route
+            index
+            element={
+              me.data.tenant.business_type === "barbershop" ? (
+                <Navigate to="/bookings" replace />
+              ) : isCourierOnly(me.data.user) ? (
+                <Navigate to="/deliveries" replace />
+              ) : (
+                <Dashboard />
+              )
+            }
+          />
           <Route path="deliveries" element={<Deliveries />} />
           <Route path="orders" element={<Orders />} />
           <Route path="orders/new" element={<NewOrder />} />
