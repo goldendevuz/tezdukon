@@ -6,6 +6,8 @@ import {
   CreditCard,
   LayoutDashboard,
   CalendarCheck,
+  CalendarClock,
+  Scissors,
   ListChecks,
   LogOut,
   MoreHorizontal,
@@ -42,6 +44,8 @@ type NavItem = { to: string; key: string; icon: typeof Truck; end?: boolean; pri
 const NAV: NavItem[] = [
   { to: "/", key: "dashboard", icon: LayoutDashboard, end: true, primary: true },
   { to: "/tasks", key: "tasks", icon: ListChecks, primary: true },
+  { to: "/bookings", key: "bookings", icon: CalendarClock, primary: true },
+  { to: "/booking-setup", key: "bookingSetup", icon: Scissors },
   { to: "/deliveries", key: "deliveries", icon: Truck, primary: true },
   { to: "/orders", key: "orders", icon: ReceiptText, primary: true },
   { to: "/products", key: "products", icon: Package },
@@ -62,6 +66,8 @@ function navFor(user: User, platformAdmin: boolean): NavItem[] {
   const admin = user.roles.includes("owner") || user.roles.includes("admin");
   return NAV.filter((n) => {
     if (n.key === "deliveries") return courier;
+    if (n.key === "bookings") return admin || user.roles.includes("operator") || user.roles.includes("barber");
+    if (n.key === "bookingSetup") return admin;
     if (n.key === "reports") return canSeeReports(user);
     if (n.key === "platform") return platformAdmin;
     // «Xodimlar» va «Sozlamalar» faqat ega/administrator uchun

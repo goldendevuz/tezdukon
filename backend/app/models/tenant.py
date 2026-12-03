@@ -156,6 +156,7 @@ class Role(StrEnum):
     WAREHOUSE = "warehouse"
     CASHIER = "cashier"
     COURIER = "courier"
+    BARBER = "barber"  # navbat oladigan xodim (sartarosh, usta)
 
 
 class User(IdMixin, TenantMixin, TimestampMixin, Base):

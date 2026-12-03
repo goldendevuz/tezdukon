@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { ChevronRight, Home, LayoutGrid, ReceiptText, Search, ShoppingBag, X } from "lucide-react";
+import { CalendarClock, ChevronRight, Home, LayoutGrid, ReceiptText, Search, ShoppingBag, X } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { money } from "../../shared/format";
@@ -26,12 +26,16 @@ export function Catalog({
   canOrder,
   onCheckout,
   onOrders,
+  hasBooking,
+  onBooking,
 }: {
   shop: ShopInfo;
   data: CatalogData;
   canOrder: boolean;
   onCheckout: () => void;
   onOrders: () => void;
+  hasBooking: boolean;
+  onBooking: () => void;
 }) {
   const { t } = useTranslation();
   const cart = useCart();
@@ -209,6 +213,7 @@ export function Catalog({
           <Tab active={grid} icon={<LayoutGrid className="size-6" />} label={t("shop.catalog")} onClick={() => showCategory(null)} />
           <Tab icon={<ShoppingBag className="size-6" />} label={t("shop.cart")} badge={items.length} onClick={checkout} />
           <Tab icon={<ReceiptText className="size-6" />} label={t("shop.orders")} disabled={!canOrder} onClick={onOrders} />
+          {hasBooking && <Tab icon={<CalendarClock className="size-6" />} label={t("booking.tab")} disabled={!canOrder} onClick={onBooking} />}
         </nav>
       </div>
 

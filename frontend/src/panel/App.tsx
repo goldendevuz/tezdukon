@@ -5,6 +5,8 @@ import type { Tenant, User } from "../shared/types";
 import { Spinner } from "../shared/ui";
 import { Shell } from "./Shell";
 import { Attendance } from "./pages/Attendance";
+import { BookingSetup } from "./pages/BookingSetup";
+import { Bookings } from "./pages/Bookings";
 import { Billing } from "./pages/Billing";
 import { PlatformAdmin } from "./pages/PlatformAdmin";
 import { Dashboard } from "./pages/Dashboard";
@@ -82,6 +84,8 @@ function Authenticated() {
           <Route path="products" element={<Products />} />
           <Route path="stock" element={<Stock />} />
           <Route path="stock/entry" element={<StockEntry />} />
+          <Route path="bookings" element={<Bookings />} />
+          <Route path="booking-setup" element={isAdmin(me.data.user) ? <BookingSetup /> : <Navigate to="/" replace />} />
           <Route path="tasks" element={<Tasks />} />
           <Route path="attendance" element={<Attendance />} />
           <Route path="payroll" element={<Payroll />} />

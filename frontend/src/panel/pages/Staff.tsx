@@ -11,7 +11,7 @@ import { monthOf, todayIn } from "../hr";
 import { api } from "../session";
 import { Avatar, CheckPill, Chip, Notice, PageHeader } from "../components/kit";
 
-const ROLES: Role[] = ["admin", "operator", "warehouse", "cashier", "courier", "owner"];
+const ROLES: Role[] = ["admin", "operator", "warehouse", "cashier", "courier", "barber", "owner"];
 
 export function Staff() {
   const { t } = useTranslation();

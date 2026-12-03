@@ -5,10 +5,24 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.api import admin, ai, auth, billing, catalog, hr, inventory, orders, shop, tasks, telegram, users
+from app.api import (
+    admin,
+    ai,
+    auth,
+    billing,
+    booking,
+    catalog,
+    hr,
+    inventory,
+    orders,
+    shop,
+    tasks,
+    telegram,
+    users,
+)
 from app.bot import runtime
 from app.core.config import get_settings
-from app.services import platform_grace
+from app.services import booking_reminders, platform_grace
 from app.services.media import media_root
 
 
@@ -20,8 +34,10 @@ async def lifespan(_: FastAPI):
     runtime.setup()
     # Muddatli ogohlantirishlar (soatiga bir tekshiruv)
     grace = asyncio.create_task(platform_grace.run())
+    reminders = asyncio.create_task(booking_reminders.run())
     yield
     grace.cancel()
+    reminders.cancel()
     await runtime.close_all()
 
 
@@ -34,7 +50,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for r in (admin, ai, auth, billing, catalog, inventory, orders, hr, tasks, users, shop, telegram):
+for r in (admin, ai, auth, billing, booking, catalog, inventory, orders, hr, tasks, users, shop, telegram):
     app.include_router(r.router)
 
 
