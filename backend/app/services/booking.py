@@ -10,6 +10,7 @@ from app.models import Customer, Role, Tenant, User
 from app.models.booking import (
     ACTIVE_STATUSES,
     APPOINTMENT_TRANSITIONS,
+    PAYMENT_METHODS,
     Appointment,
     AppointmentStatus,
     BookingService,
@@ -119,9 +120,20 @@ async def book(
     return appt
 
 
-def change_status(appt: Appointment, new: AppointmentStatus) -> None:
+def change_status(
+    appt: Appointment,
+    new: AppointmentStatus,
+    payment_method: str | None = None,
+    now: datetime | None = None,
+) -> None:
     if new not in APPOINTMENT_TRANSITIONS.get(appt.status, ()):
         raise BookingError("bad_transition")
+    if new == AppointmentStatus.DONE:
+        # Tugatish = pul olindi: to'lov turisiz yopib bo'lmaydi
+        if payment_method not in PAYMENT_METHODS:
+            raise BookingError("payment_required")
+        appt.payment_method = payment_method
+        appt.paid_at = now or datetime.now(UTC)
     appt.status = new
 
 

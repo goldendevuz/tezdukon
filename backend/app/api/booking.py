@@ -12,6 +12,8 @@ from app.schemas.booking import (
     AppointmentIn,
     AppointmentOut,
     BarberOut,
+    BarberTotal,
+    CashboxOut,
     HoursIn,
     HoursOut,
     ServiceIn,
@@ -32,6 +34,7 @@ _HTTP = {
     "bad_transition": status.HTTP_409_CONFLICT,
     "too_late_to_cancel": status.HTTP_409_CONFLICT,
     "naive_datetime": status.HTTP_422_UNPROCESSABLE_ENTITY,
+    "payment_required": status.HTTP_422_UNPROCESSABLE_ENTITY,
 }
 
 
@@ -70,6 +73,7 @@ async def _out(session: Session, appts: list[Appointment]) -> list[AppointmentOu
             ends_at=a.ends_at,
             status=a.status,
             price=a.price,
+            payment_method=a.payment_method,
         )
         for a in appts
     ]
@@ -221,6 +225,51 @@ async def list_appointments(ctx: Staff, session: Session, day: date):
     return await _out(session, list(rows))
 
 
+@panel.get("/cashbox", response_model=CashboxOut)
+async def cashbox(ctx: Staff, session: Session, day: date):
+    """Kunlik kassa: to'langan (tugagan) navbatlar daromad, qolganlari kutilayotgan.
+    Administrator va kassir hammasini, sartarosh faqat o'zinikini ko'radi."""
+    start = datetime.combine(day, time.min, tzinfo=tz_of(ctx.tenant))
+    q = select(Appointment).where(
+        Appointment.tenant_id == ctx.tenant.id,
+        Appointment.starts_at >= start,
+        Appointment.starts_at < start + timedelta(days=1),
+    )
+    if not ctx.user.has_any(Role.ADMIN, Role.CASHIER):
+        q = q.where(Appointment.staff_id == ctx.user.id)
+    rows = list(await session.scalars(q))
+    names = {
+        u.id: u.full_name
+        for u in await session.scalars(select(User).where(User.id.in_({a.staff_id for a in rows})))
+    }
+
+    by_method: dict[str, int] = {}
+    per_barber: dict[UUID, list[int]] = {}
+    expected = 0
+    for a in rows:
+        if a.status == AppointmentStatus.DONE:
+            by_method[a.payment_method or "cash"] = by_method.get(a.payment_method or "cash", 0) + a.price
+            tally = per_barber.setdefault(a.staff_id, [0, 0])
+            tally[0] += 1
+            tally[1] += a.price
+        elif a.status in (AppointmentStatus.BOOKED, AppointmentStatus.ARRIVED, AppointmentStatus.IN_SERVICE):
+            expected += a.price
+    count = lambda s: sum(1 for a in rows if a.status == s)  # noqa: E731
+    return CashboxOut(
+        day=day,
+        collected_total=sum(by_method.values()),
+        by_method=by_method,
+        done_count=count(AppointmentStatus.DONE),
+        no_show_count=count(AppointmentStatus.NO_SHOW),
+        cancelled_count=count(AppointmentStatus.CANCELLED),
+        expected_total=expected,
+        by_barber=[
+            BarberTotal(staff_id=sid, staff_name=names.get(sid, ""), done_count=n, total=total)
+            for sid, (n, total) in sorted(per_barber.items(), key=lambda kv: -kv[1][1])
+        ],
+    )
+
+
 @panel.post("/appointments/{appointment_id}/status", response_model=AppointmentOut)
 async def set_status(appointment_id: UUID, body: StatusIn, ctx: Staff, session: Session):
     appt = await session.get(Appointment, appointment_id)
@@ -230,7 +279,7 @@ async def set_status(appointment_id: UUID, body: StatusIn, ctx: Staff, session: 
         raise HTTPException(status.HTTP_403_FORBIDDEN, "forbidden")
     try:
         new = AppointmentStatus(body.status)
-        svc.change_status(appt, new)
+        svc.change_status(appt, new, body.payment_method)
     except ValueError as e:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "bad_status") from e
     except svc.BookingError as e:

@@ -55,6 +55,8 @@ class AppointmentStatus(StrEnum):
 
 
 #: Vaqtni band qiladigan holatlar
+PAYMENT_METHODS = ("cash", "card_transfer")
+
 ACTIVE_STATUSES = (AppointmentStatus.BOOKED, AppointmentStatus.ARRIVED, AppointmentStatus.IN_SERVICE)
 
 APPOINTMENT_TRANSITIONS: dict[str, tuple[str, ...]] = {
@@ -91,3 +93,6 @@ class Appointment(IdMixin, TenantMixin, TimestampMixin, Base):
     #: Navbat olingan paytdagi narx: keyin xizmat narxi o'zgarsa ham tarix buzilmaydi
     price: Mapped[int] = mapped_column(BigInteger, default=0)
     reminded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    #: Kassa: xizmat tugaganda qanday to'langani va qachon. Daromad faqat to'langan navbatlardan.
+    payment_method: Mapped[str | None] = mapped_column(String(16))
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

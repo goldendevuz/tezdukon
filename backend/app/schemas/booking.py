@@ -54,7 +54,28 @@ class AppointmentOut(BaseModel):
     ends_at: datetime
     status: str
     price: int
+    payment_method: str | None = None
 
 
 class StatusIn(BaseModel):
     status: str
+    #: "done" uchun majburiy: cash | card_transfer
+    payment_method: str | None = None
+
+
+class BarberTotal(BaseModel):
+    staff_id: UUID
+    staff_name: str
+    done_count: int
+    total: int
+
+
+class CashboxOut(BaseModel):
+    day: date
+    collected_total: int
+    by_method: dict[str, int]
+    done_count: int
+    no_show_count: int
+    cancelled_count: int
+    expected_total: int
+    by_barber: list[BarberTotal]
